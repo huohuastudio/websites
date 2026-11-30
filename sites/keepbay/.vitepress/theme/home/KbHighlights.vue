@@ -8,7 +8,7 @@ import KbShot from '../visuals/KbShot.vue'
 const items = [
   { name: 'viewer', title: '查看器。', text: '照片、视频、PDF、Office 文档，直接在网页中预览。', alt: '查看器：显示京都伏见稻荷鸟居的照片' },
   { name: 'music', title: '音乐。', text: '封面和滚动歌词，播完自动播放下一首。', alt: '音乐播放器正在播放，显示封面和滚动的歌词' },
-  { name: 'video', title: '视频。', text: '同名的字幕自动加载，电视录制的 TS 视频也能在线播放。', alt: '查看器中播放一段海边的视频' },
+  { name: 'video', title: '视频。', text: '同名的字幕自动加载，TS、MKV 视频也能在线播放。', alt: '查看器中播放一段海边的视频' },
   { name: 'slides', title: '在线编辑。', text: '接好 ONLYOFFICE 或 Collabora Online，多人同时编辑。', alt: '在查看器中用 ONLYOFFICE 编辑演示文稿' },
   { name: 'share', title: '分享页面。', text: '对方不需要帐号，打开链接就能浏览和下载。', alt: '打开分享链接看到的相册，照片排成网格，可以下载' },
   { name: 'desk', title: 'AI 桌面。', text: '用聊天的方式查资料，回答附上相关的文件。专业版。', alt: 'AI 桌面：问家里哪些电器还在保修期内，回答列出保修期限和对应的文件' },

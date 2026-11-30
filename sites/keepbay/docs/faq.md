@@ -339,7 +339,7 @@ Syncthing 同步时的临时文件、群晖和威联通生成的缩略图目录�
 
 ### 视频没有缩略图，HEIC 照片打不开？ {#ffmpeg}
 
-这两项功能都依赖系统中的 ffmpeg，TS 视频的在线播放也需要它。Keepbay 不附带 ffmpeg（HEVC 解码涉及专利授权），安装即可：
+这两项功能都依赖系统中的 ffmpeg，TS、MKV 等视频的在线播放也需要它。Keepbay 不附带 ffmpeg（HEVC 解码涉及专利授权），安装即可：
 
 ```bash
 sudo apt install ffmpeg      # Debian、Ubuntu
@@ -401,9 +401,9 @@ Keepbay 可以读取这种写法。升级后，Keepbay 自动补读已有照片�
 
 ### MKV、AVI、TS 视频播放不了？ {#mkv}
 
-Keepbay 不提供视频的转码播放（实况照片中几秒的视频除外）。MP4、MOV、WebM 等浏览器支持的格式可以直接播放，TS 视频由服务器转换封装格式后播放，见[TS 视频](./files#ts)。
+MP4、MOV、WebM 等浏览器支持的格式可以直接播放。TS、MKV、AVI、FLV 由服务器转换封装格式后播放，画面不重新编码，要求服务器装有 ffmpeg，视频是 H.264、HEVC、VP9 或 AV1 编码，见[TS、MKV 等视频](./files#ts)。查看器会说明不能播放的原因和视频的编码。
 
-MKV、AVI 请下载后用播放器打开。转码需要大量 CPU 资源，在 NAS 上运行会很慢，所以目前不提供。
+MPEG-2、DivX、Xvid 等编码需要重新编码才能在浏览器中播放。转码需要大量 CPU 资源，在 NAS 上运行会很慢，所以目前不提供，请下载后用播放器打开。HEVC 视频在不支持它的浏览器中同样如此，可以换用 Safari，或有硬件解码的 Chrome、Edge。
 
 ### 能看压缩包里有什么吗？ {#archive}
 
