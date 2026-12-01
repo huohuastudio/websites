@@ -16,7 +16,7 @@ sudo docker logs keepbay    # 日志中有首次设置的令牌
 ```yaml
 services:
   keepbay:
-    image: 0xxb/keepbay:<版本>   # 修改：最新的版本号
+    image: 0xxb/keepbay:1.0.0-rc.1
     container_name: keepbay
     restart: unless-stopped
     ports:
@@ -42,7 +42,7 @@ services:
       extra_params: --o:ssl.enable=false
 ```
 
-`<版本>` 换成最新的版本号，在 [Docker Hub](https://hub.docker.com/r/0xxb/keepbay/tags) 上查看。内测期间只发布带完整版本号的镜像，没有 `latest`。
+示例中的 `1.0.0-rc.1` 是当前的最新版本，以后的版本在 [Docker Hub](https://hub.docker.com/r/0xxb/keepbay/tags) 上查看。正式版 1.0.0 发布前只发布带完整版本号的镜像，没有 `latest`。
 
 然后在浏览器中打开 `http://<服务器地址>:8899`，输入日志中的设置令牌，创建所有者帐号。之后在 设置 › 存储 中添加文件夹，填写容器内的路径（如 `/files/photos`），页面上会列出挂载进容器的目录供选择。
 
@@ -54,7 +54,7 @@ services:
 sudo docker run -d --name keepbay --restart unless-stopped -p 8899:8899 \
   -e TZ=Asia/Shanghai -e PUID=1000 -e PGID=1000 \
   -v /opt/keepbay/data:/data -v /srv/files:/files \
-  0xxb/keepbay:<版本>
+  0xxb/keepbay:1.0.0-rc.1
 ```
 
 ## 数据在哪里 {#data}
