@@ -70,7 +70,7 @@ flowchart TD
 
 | 类型 | 命令 |
 |---|---|
-| 在线命令：服务在运行时由服务执行，未运行时由命令行执行 | `status`、`doctor`、`user:list`、`user:unlock`、`user:2fa-off`、`db:backup`、`db:check`、`mount:list`、`index:status`、`update:check` |
+| 在线命令：服务在运行时由服务执行，未运行时由命令行执行 | `status`、`doctor`、`user:list`、`user:unlock`、`user:2fa-off`、`db:backup`、`db:export`、`db:check`、`mount:list`、`index:status`、`update:check` |
 | 离线命令：要独占数据库，必须先停止服务 | `user:reset-password`、`db:restore`、`db:vacuum` |
 | 只能由运行中的服务执行 | `index:rescan`、`setup:token`、`update` |
 
@@ -109,6 +109,7 @@ flowchart TD
 | 命令 | 说明 |
 |---|---|
 | `db:backup` | 立即备份数据库 |
+| `db:export` | 生成加密的完整备份，用于迁移到新服务器 |
 | `db:restore` | 用备份恢复数据库（需要先停止服务） |
 | `db:check` | 完整检查数据库 |
 | `db:vacuum` | 压缩数据库（需要先停止服务） |
@@ -344,9 +345,39 @@ sudo systemctl start keepbay
 | `pre-migrate-<时间>-v<版本>.db` | 升级数据库前 |
 | `before-restore-<时间>.db` | 用 `db:restore` 恢复前 |
 
+### db:export {#db-export}
+
+生成一份加密的完整备份，用于迁移到新服务器。服务运行时也可以执行，不影响使用。
+
+```bash
+sudo -u keepbay /opt/keepbay/keepbay db:export /path/to/keepbay.keepbay-backup
+```
+
+完整备份是一个用备份密码加密的文件，包含数据库、`secret.key`、授权证书和头像，不包含文件夹中的文件和缩略图。在新服务器上用 `db:restore` 或设置向导中的「从备份恢复」导入，见[备份和维护](./backup#restore)。
+
+| 选项 | 说明 |
+|---|---|
+| `--password-stdin` | 从标准输入读取备份密码（一行） |
+
+- 不指定文件时，写到当前目录，文件名为 `keepbay-<时间>.keepbay-backup`
+- 指定的文件已经存在时报错，不会覆盖。文件不能写在添加给 Keepbay 的文件夹里
+- 在终端中运行时，输入两次备份密码，至少 12 个字符。这个密码可以与「系统设置 › 备份」中的备份密码不同
+- 忘记备份密码就无法恢复，Keepbay 和我们都无法找回
+
+不在终端里运行时，用 `--password-stdin`：
+
+```bash
+echo "$BACKUP_PASSWORD" | sudo -u keepbay /opt/keepbay/keepbay db:export --password-stdin /path/to/keepbay.keepbay-backup
+```
+
 ### db:restore {#db-restore}
 
-用备份恢复数据库，要先停止服务。不指定备份文件时，在终端中列出所有备份供选择。
+用备份恢复数据库，要先停止服务。不指定备份文件时，在终端中列出备份目录中的数据库备份供选择。
+
+| 选项 | 说明 |
+|---|---|
+| `--force` | 不再确认，直接恢复 |
+| `--password-stdin` | 从标准输入读取完整备份的密码（一行） |
 
 ```bash
 sudo systemctl stop keepbay
@@ -362,9 +393,19 @@ sudo systemctl start keepbay
 
 备份文件本身不会被改动。旧版本的备份在下次启动时自动升级到当前版本。
 
-::: warning secret.key 不在备份中
-恢复到另一台设备时，请把数据目录中的 `secret.key` 一并复制过去，否则 AI 厂商的 API Key 等配置要重新填写，开了两步验证的帐号要用恢复码登录。详见[备份和维护](./backup#secret-key)。
+::: warning 数据库备份不含 secret.key
+用数据库备份恢复到另一台设备时，请把数据目录中的 `secret.key` 一并复制过去，否则 AI 厂商的 API Key 等配置要重新填写，开了两步验证的帐号要用恢复码登录。详见[备份和维护](./backup#secret-key)。
 :::
+
+**用完整备份恢复**：指定 `db:export` 或异地备份生成的 `.keepbay-backup` 文件，`db:restore` 按文件内容认出完整备份，要求输入备份密码。密码不对时可以在终端中重新输入，最多 3 次。
+
+```bash
+sudo -u keepbay /opt/keepbay/keepbay db:restore /path/to/keepbay.keepbay-backup
+```
+
+- 数据库、`secret.key`、授权证书和头像都换成备份中的。原来的先保存到 `backups/` 中，文件名以 `before-restore-` 开头
+- 密码不对、文件被改动或不完整、备份来自更新的版本时拒绝，数据目录不变
+- 恢复后列出在这台机器上不存在的文件夹路径。这些文件夹启动后显示为离线：把磁盘挂到原来的路径后重启服务即可恢复；路径不同时，启动后在「系统设置 › 存储」中为它们[修改路径](./folders#relink)
 
 ### db:check {#db-check}
 

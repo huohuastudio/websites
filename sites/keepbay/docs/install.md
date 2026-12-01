@@ -205,9 +205,7 @@ sudo /opt/keepbay/keepbay mount:grant --read-only /srv/data   # 只读，添加�
 
 里面每个文件和子目录的作用、能否删除，见[目录和文件](./directories#data-dir)。
 
-迁移到新设备时，建议复制整个数据目录。已激活专业版的，在新设备上启动后会自动联网重新激活，见[专业版](./pro#rebind)。
-
-如果只用备份恢复数据库，请另外复制 `secret.key`，原因见[备份和维护](./backup#secret-key)。
+迁移到新服务器的方法见[迁移到新服务器](#migrate)。
 
 ## 可选组件 {#optional}
 
@@ -258,10 +256,59 @@ Keepbay 默认不在没有隔离的情况下解码照片和视频。因此在这
 | 查看日志 | `sudo journalctl -u keepbay -f` |
 | 停止、启动、重启 | `sudo systemctl stop keepbay`（`start`、`restart`） |
 | 立即备份数据库 | `sudo -u keepbay /opt/keepbay/keepbay db:backup` |
+| 生成完整备份（迁移用） | `sudo -u keepbay /opt/keepbay/keepbay db:export /path/to/keepbay.keepbay-backup` |
 | 忘记密码（先停止服务） | `sudo -u keepbay /opt/keepbay/keepbay user:reset-password <用户名>` |
 | 全部命令 | `/opt/keepbay/keepbay help` |
 
 数据目录不是 `/var/lib/keepbay` 时，命令需要加 `--data-dir <目录>`。全部命令见[命令行](./cli)。
+
+## 迁移到新服务器 {#migrate}
+
+迁移有两种方法：用完整备份恢复，或复制整个数据目录。两种方法都不包含您的文件夹中的文件，它们用 rsync、restic 或 NAS 自带的工具另外复制。
+
+### 用完整备份 {#migrate-backup}
+
+完整备份（1.0.0-beta.19 起）是一个用备份密码加密的文件，包含数据库、`secret.key`、授权证书和头像。缩略图、本地 AI 模型不在其中，在新服务器上重新生成或下载。
+
+完整备份可以这样得到：
+
+- 在「系统设置 › 备份」中设置了[异地备份](./backup#offsite)的，存储中已有定期上传的完整备份
+- 在旧服务器上运行 `db:export` 当场生成一份，服务运行时也可以执行，按提示设置这份备份的密码（至少 12 个字符）：
+
+```bash
+sudo -u keepbay /opt/keepbay/keepbay db:export /tmp/keepbay.keepbay-backup
+```
+
+在新服务器上恢复，可以用浏览器，也可以用命令行：
+
+- **在设置向导中恢复**：按[安装步骤](#steps)的第 1、2 步装好程序，用 `service:install` 安装并启动服务，不运行 `setup`。在浏览器中打开后，设置向导中选择「从备份恢复」，输入设置令牌，上传完整备份，或从异地备份的存储中选一份下载，再输入备份密码。Keepbay 自动重新启动，换上备份中的数据，之后用原来的帐号登录。见[首次设置](./setup#restore)
+- **用命令行恢复**：按安装步骤的第 1、2 步装好程序，不运行 `setup`。把备份复制过来后导入，再安装为系统服务：
+
+```bash
+sudo -u keepbay /opt/keepbay/keepbay db:restore /tmp/keepbay.keepbay-backup
+sudo /opt/keepbay/keepbay service:install --user keepbay
+```
+
+几点说明：
+
+- 忘记备份密码就无法恢复，Keepbay 和我们都无法找回
+- 两种方式都会核对备份：密码不对、文件被改动或不完整、来自更新的版本时拒绝，数据目录不变。来自更新的版本时，先升级新服务器上的 Keepbay
+- 数据目录所在的磁盘要放得下备份文件和解出的数据库
+- 新服务器的数据目录中原来有数据时，原来的数据库、`secret.key`、授权证书和头像先保存到 `backups/` 中
+- 不在终端里运行时，用 `--password-stdin` 从标准输入读取备份密码，见[命令行](./cli#db-export)
+
+### 复制数据目录 {#migrate-copy}
+
+停止旧服务器上的服务，把整个数据目录复制到新服务器。在新服务器上按[安装步骤](#steps)的第 1、2 步装好程序，确认数据目录属于 `keepbay` 用户，再用 `service:install` 安装服务并启动；数据目录不在 `/var/lib/keepbay` 时加 `--data-dir`。
+
+数据目录中包含 `secret.key`。只复制数据库备份、不复制 `secret.key` 时，AI 厂商的 API Key 等配置要重新填写，原因见[备份和维护](./backup#secret-key)。
+
+### 迁移之后 {#migrate-after}
+
+- 用原来的帐号登录，设置、标签、相册、分享链接等都在
+- 文件夹按原来的路径查找。把磁盘挂到相同的路径最简单；路径不存在的文件夹显示为离线，在「系统设置 › 存储」中点「修改路径」填写现在的路径，Keepbay 按文件的名称、大小和修改时间对上原来的索引，标签、AI 结果等随之保留，见[修改路径](./folders#relink)
+- 新服务器上运行 Keepbay 的用户要有这些文件夹的权限，见[给文件夹权限](#permissions)
+- 已激活专业版的，在新服务器上启动后会自动联网重新激活，见[专业版](./pro#rebind)
 
 ## 卸载 {#uninstall}
 

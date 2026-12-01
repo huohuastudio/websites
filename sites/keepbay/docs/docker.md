@@ -66,7 +66,7 @@ sudo docker run -d --name keepbay --restart unless-stopped -p 8899:8899 \
 | 你的文件 | 挂载进容器的文件夹 | 原样留在原处。回收站 `.keepbay-trash` 也在各文件夹中 |
 | Keepbay 的数据 | 挂载到 `/data` 的目录 | 数据库、缩略图和预览图、`secret.key` 和授权证书、日志、本地模型和 ONNX Runtime、yt-dlp、上传和离线下载的临时文件 |
 
-建议把 `/data` 挂到宿主机上明确的路径（如上面的 `/opt/keepbay/data`），不用匿名卷，方便查看和备份。备份 Keepbay 就是备份这个目录（先停止容器，或用 `keepbay db:backup` 备份数据库）。
+建议把 `/data` 挂到宿主机上明确的路径（如上面的 `/opt/keepbay/data`），不用匿名卷，方便查看和备份。备份 Keepbay 就是备份这个目录（先停止容器，或用 `keepbay db:backup` 备份数据库）。也可以在「系统设置 › 备份」中设置[异地备份](./backup#offsite)，把加密的完整备份定期上传到 WebDAV、S3 兼容存储或 SFTP。
 
 `/data` 和容器的 `/tmp` 不能以 `noexec` 挂载：Keepbay 自己下载的 yt-dlp、Deno 要从这里运行。
 
@@ -121,6 +121,24 @@ Keepbay 在容器中以 `PUID`、`PGID`（默认 1000）这个用户读写文件
 
 宿主机上要有 `/etc/machine-id` 这个文件（使用 systemd 的 Linux 都有）。没有时不要加这一行，否则 Docker 会在宿主机上建一个同名的空目录。
 
+## 在新服务器上从备份恢复 {#restore}
+
+完整备份包含数据库、`secret.key`、授权证书和头像，来自[异地备份](./backup#offsite)或 `keepbay db:export`（见下方常用命令）。
+
+用 Docker 安装到新服务器后，在浏览器中打开 Keepbay，在设置向导中选择「从备份恢复」：输入设置令牌（`docker exec keepbay keepbay setup:token`），上传完整备份，或从 WebDAV、S3、SFTP 中选一份下载，再输入备份密码。Keepbay 在容器中自动重新启动，换上备份中的数据，之后用原来的帐号登录。步骤见[首次设置](./setup#restore)。
+
+也可以用命令行恢复。容器已经在运行时，先用 `docker compose stop keepbay` 停止。把备份放进 `/data` 对应的宿主机目录（如 `/opt/keepbay/data`），然后：
+
+```sh
+docker compose run --rm -it keepbay db:restore /data/keepbay.keepbay-backup
+docker compose up -d
+```
+
+容器中的文件夹路径是容器内的路径（如 `/files/photos`）。原来不是用 Docker 安装的，或挂载的路径不同时，恢复后这些文件夹显示为离线。处理方法有两种：
+
+- 在 compose.yaml 中把磁盘挂到原来的路径，再运行 `docker compose up -d`
+- 挂到容器内的其他路径，在「系统设置 › 存储」中为离线的文件夹点「修改路径」，填写新的容器内路径。Keepbay 按文件的名称、大小和修改时间对上原来的索引，标签、AI 结果等随之保留，见[修改路径](./folders#relink)
+
 ## 常用命令 {#commands}
 
 在容器中运行 `keepbay` 命令，自动以 `PUID` 这个用户运行：
@@ -132,6 +150,7 @@ Keepbay 在容器中以 `PUID`、`PGID`（默认 1000）这个用户读写文件
 | 日志 | `docker logs -f keepbay` |
 | 首次设置的令牌 | `docker exec keepbay keepbay setup:token` |
 | 备份数据库 | `docker exec keepbay keepbay db:backup` |
+| 生成完整备份（迁移用） | `docker exec -it keepbay keepbay db:export /data/keepbay.keepbay-backup`，文件在 `/data` 对应的宿主机目录中，导入见[从备份恢复](#restore) |
 | 重设密码（先停止服务） | `docker compose stop keepbay`<br>`docker compose run --rm -it keepbay user:reset-password <用户名>`<br>`docker compose start keepbay` |
 
 容器内看到的地址和端口不一定是浏览器访问的地址，以 compose.yaml 中的 `ports` 为准。

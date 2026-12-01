@@ -2,7 +2,7 @@
 
 本页列出 Keepbay 在服务器上、在您添加的文件夹中、在远程存储上创建的全部目录和文件，以及每一项的作用和能否手动删除。
 
-Keepbay 创建的内容集中在以下位置：安装目录、数据目录、系统服务文件、您设置的备份目录，以及文件夹和远程存储中以 `.keepbay-` 开头的项。除此之外，Keepbay 不在其他位置写入。
+Keepbay 创建的内容集中在以下位置：安装目录、数据目录、系统服务文件、您设置的备份目录、异地备份的存储，以及文件夹和远程存储中以 `.keepbay-` 开头的项。除此之外，Keepbay 不在其他位置写入。
 
 ## 安装目录 {#install-dir}
 
@@ -63,8 +63,10 @@ Keepbay 创建的内容集中在以下位置：安装目录、数据目录、系
 | `tools/` | Keepbay 安装的 yt-dlp 和 Deno，每个程序一个子目录 | 可以删除，需要时在「系统设置 › 离线下载」中重新安装 |
 | `stage/` | 远程文件夹的暂存，每个远程文件夹一个子目录：中转上传，以及解压、离线下载到远程文件夹的临时文件夹（其中的 `.keepbay-publish` 记录上传到存储后的名称）。中断后重启会继续传输 | 运行中不要删除。移除远程文件夹时自动删除对应的子目录 |
 | `tmp/` | 临时文件：处理远程文件夹中的文件时从存储下载的副本、编辑图片的结果、远程文件夹上传的记录（S3 分片上传的 `s3-parts/`，WebDAV、SFTP 上传的 `webdav-up/`、`sftp-up/`） | 停止服务后可以删除，`s3-parts/`、`webdav-up/`、`sftp-up/` 除外：它们记录存储上未完成的上传，删除后 Keepbay 无法清理存储上残留的分片或临时文件，这些内容会继续占用存储空间 |
-| `backups/` | 数据库备份。文件名以 `keepbay-auto-`（自动备份）、`keepbay-manual-`（手动备份）、`pre-migrate-`（升级数据库前）、`before-restore-`（恢复前）开头。在「备份」中设置了其他备份目录的，自动和手动备份写在那个目录中。写到一半的备份名称以 `.keepbay-partial-` 开头，下次备份前自动清理 | 旧的备份可以删除，最近的建议保留 |
-| `keepbay.db.restore-tmp`、`.secret.key-*`、`.license.cert-*` | 恢复数据库、保存密钥和证书时的临时文件，完成后改为正式名称 | 正常情况下不会留下。进程异常退出后残留的，停止服务后可以删除 |
+| `backups/` | 数据库备份。文件名以 `keepbay-auto-`（自动备份）、`keepbay-manual-`（手动备份）、`pre-migrate-`（升级数据库前）、`before-restore-`（恢复前）开头。用完整备份恢复时，被替换下来的 `secret.key`、授权证书和头像也保存在这里，名称以 `before-restore-<时间>` 开头。在「系统设置 › 备份」中设置了其他备份目录的，自动和手动备份写在那个目录中。写到一半的备份名称以 `.keepbay-partial-` 开头，下次备份前自动清理；异地备份上传前生成的临时文件以 `.keepbay-upload-` 开头，上传后删除 | 旧的备份可以删除，最近的建议保留。被替换下来的 `secret.key` 在确认不再需要以前的数据库备份前请保留 |
+| `keepbay.db.restore-tmp`、`.secret.key-*`、`.license.cert-*` | 恢复数据库、保存密钥和证书时的临时文件，完成后改为正式名称 | 正常情况下不会留下。进程异常退出后残留的，停止服务后可以删除（有 `restore-pending.json` 时除外） |
+| `restore-pending.json`、`secret.key.restore-tmp`、`license.cert.restore-tmp`、`avatars.restore-tmp/` | 用完整备份恢复时，从备份中解出、等待换上的文件和恢复标记，完成后标记删除 | 不要删除。恢复中断时，下次启动或下次运行 `db:restore` 时按标记完成恢复 |
+| `.restore-upload-*.keepbay-backup` | 设置向导中[从备份恢复](./setup#restore)时上传或下载的完整备份 | 下次启动时自动清理 |
 | `update/` | 在线更新的状态，以及更新前的数据库副本 | 更新进行中不要删除 |
 | `logs/` | `keepbay.log` 和轮换出来的旧日志，`crash.log` 记录崩溃信息 | 可以删除 |
 
@@ -119,6 +121,8 @@ Keepbay 在您的文件夹中创建的项目，名称都以 `.keepbay-` 开头�
 | 以 `/` 结尾的空对象 | S3 上空文件夹的标记。对象存储没有实际的文件夹，用它记录空文件夹 | 删除后空文件夹会消失 |
 
 中转上传先暂存在本机的 `stage/` 中，再传到存储。S3 的分片上传中断后，存储上未完成的上传由 Keepbay 自动取消。
+
+[异地备份](./backup#offsite)在所设置的位置（S3 的前缀，WebDAV、SFTP 的文件夹）中写入 `keepbay-<时间>-<标识>.keepbay-backup`，按保留份数删除这个 Keepbay 生成的较早的备份，不删除其他文件。测试连接时同样使用 `.keepbay-probe/`。
 
 ## 卸载时删除什么 {#uninstall}
 
