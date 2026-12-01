@@ -304,12 +304,16 @@ sudo -u keepbay /opt/keepbay/keepbay db:export /tmp/keepbay.keepbay-backup
 在新服务器上恢复，可以用浏览器，也可以用命令行：
 
 - **在设置向导中恢复**：按[安装步骤](#steps)的第 1、2 步装好程序，用 `service:install` 安装并启动服务，不运行 `setup`。在浏览器中打开后，设置向导中选择「从备份恢复」，输入设置令牌，上传完整备份，或从异地备份的存储中选一份下载，再输入备份密码。Keepbay 自动重新启动，换上备份中的数据，之后用原来的帐号登录。见[首次设置](./setup#restore)
-- **用命令行恢复**：按安装步骤的第 1、2 步装好程序，不运行 `setup`。把备份复制过来后导入，再安装为系统服务：
+- **用命令行恢复**：按安装步骤的第 1、2 步装好程序，不运行 `setup`。建好数据目录，把复制过来的备份交给 `keepbay` 用户，然后导入，再安装为系统服务：
 
 ```bash
+sudo install -d -o keepbay -g keepbay -m 700 /var/lib/keepbay
+sudo chown keepbay: /tmp/keepbay.keepbay-backup
 sudo -u keepbay /opt/keepbay/keepbay db:restore /tmp/keepbay.keepbay-backup
 sudo /opt/keepbay/keepbay service:install --user keepbay
 ```
+
+第 2 步建专用用户时不会建出数据目录，`keepbay` 用户也没有权限在 `/var/lib` 中创建，所以要先建好。备份文件要放在 `keepbay` 用户能进入的目录中，`/root` 等目录不行。
 
 几点说明：
 
@@ -331,6 +335,8 @@ sudo /opt/keepbay/keepbay service:install --user keepbay
 - 文件夹按原来的路径查找。把磁盘挂到相同的路径最简单；路径不存在的文件夹显示为离线，在「系统设置 › 存储」中点「修改路径」填写现在的路径，Keepbay 按文件的名称、大小和修改时间对上原来的索引，标签、AI 结果等随之保留，见[修改路径](./folders#relink)
 - 新服务器上运行 Keepbay 的用户要有这些文件夹的权限，见[给文件夹权限](#permissions)
 - 已激活专业版的，在新服务器上启动后会自动联网重新激活，见[专业版](./pro#rebind)
+- 旧服务器开着[异地备份](./backup#offsite)的，迁移后先在旧服务器上点「停止异地备份」。新旧两台的备份写在存储的同一个目录中、文件名相同，会按保留份数互相删除
+- 「上次备份」从头算起，新服务器启动后马上做第一次本地备份
 
 ## 卸载 {#uninstall}
 

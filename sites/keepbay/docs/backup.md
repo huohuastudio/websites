@@ -190,11 +190,17 @@ sudo systemctl start keepbay
 在新服务器上按[安装](./install#steps)装好程序，不运行 `setup`。把完整备份复制过来，然后：
 
 ```bash
+# 建好数据目录，把备份文件交给 keepbay 用户
+sudo install -d -o keepbay -g keepbay -m 700 /var/lib/keepbay
+sudo chown keepbay: /path/to/keepbay.keepbay-backup
+# 导入，再安装为系统服务
 sudo -u keepbay /opt/keepbay/keepbay db:restore /path/to/keepbay.keepbay-backup
 sudo /opt/keepbay/keepbay service:install --user keepbay
 ```
 
 `db:restore` 认得完整备份，会要求输入备份密码。服务已经在运行时，先停止服务。
+
+`keepbay` 用户没有权限创建 `/var/lib/keepbay`，所以要先建好。备份文件要放在 `keepbay` 用户能进入的目录中，`/root` 等目录不行。缺少这两步时，`db:restore` 的报错中会给出要运行的命令。
 
 ### 恢复时的检查 {#restore-checks}
 

@@ -102,6 +102,8 @@ sudo systemctl restart keepbay
 
 新版本启动时如果需要升级数据库，会先在 `backups/` 中备份，见[数据库升级](#database)。
 
+以后还想在网页上更新的，手动升级后运行 `sudo chown -R keepbay: /opt/keepbay`。用 `sudo` 解压出的新版本目录属于 root，否则网页上的更新会提示运行服务的用户不能写入安装目录。
+
 出现问题时，把 `current` 指回原来的版本：
 
 ```bash
