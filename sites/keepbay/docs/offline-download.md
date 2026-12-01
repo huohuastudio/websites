@@ -77,7 +77,7 @@ Keepbay 按以下顺序查找 yt-dlp：「视频网站」一节中填写的 yt-d
 | BT 上传速度上限 | BT 下载过程中给其他节点上传的速度 |
 | 附加 tracker | 新建 BT 任务时自动加上的 tracker，默认为空，见[附加 tracker](#trackers) |
 | tracker 订阅 | 按地址订阅公共的 tracker 列表，按更新间隔自动更新，默认不订阅，见[tracker 订阅](#tracker-subs) |
-| yt-dlp 路径 | 选填。留空时使用 Keepbay 安装的，没有时在 PATH 中查找，见[下载视频网站的视频](#yt-dlp) |
+| yt-dlp 路径 | 选填。留空时使用 Keepbay 安装的，没有时在 PATH 中查找，见[下载视频网站的视频](#yt-dlp)。点击「修改路径」填写，保存时要输入登录密码（1.0.0-rc.1 起） |
 | 自动更新 | Keepbay 安装的 yt-dlp 和 Deno 每天检查一次新版本 |
 
 下载完成后不做种，也就是不再给其他人上传。这一项不能修改。
