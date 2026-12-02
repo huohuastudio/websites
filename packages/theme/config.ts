@@ -50,6 +50,8 @@ export interface SiteOptions {
   versions?: Versions
   /** 把 ```mermaid 代码块渲染成图表；打开后站点主题还要注册 Mermaid 组件 */
   mermaid?: boolean
+  /** 软件许可协议的地址（授权中心托管），页脚版权上方显示链接 */
+  licenseUrl?: string
 }
 
 /** 分享标题，照搬 VitePress 生成 <title> 的规则（createTitle）：页面的 titleTemplate 优先，否则为"页面标题 | 站点名" */
@@ -105,7 +107,7 @@ function pagePath(relativePath: string): string {
 }
 
 export function defineSiteConfig(options: SiteOptions) {
-  const { hostname, title, description, dir, logo, ogImage, app, sidebar, keywords, analyticsToken, googleAnalyticsId, versions, mermaid } = options
+  const { hostname, title, description, dir, logo, ogImage, app, sidebar, keywords, analyticsToken, googleAnalyticsId, versions, mermaid, licenseUrl } = options
   const image = ogImage && hostname + ogImage.src
   const year = new Date().getFullYear()
   // head 中写了 robots noindex 的页面（如跳转页），不进 sitemap。
@@ -246,7 +248,10 @@ export function defineSiteConfig(options: SiteOptions) {
         },
       },
 
-      footer: { copyright: `© 2018-${year} Spark Studio` },
+      footer: {
+        message: licenseUrl ? `<a href="${licenseUrl}" target="_blank" rel="noopener">软件许可协议</a>` : undefined,
+        copyright: `© 2018-${year} Spark Studio`,
+      },
 
       editLink: {
         pattern: `${REPO}/edit/main/${dir}/:path`,

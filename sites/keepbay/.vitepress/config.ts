@@ -5,6 +5,7 @@ import { defineSiteConfig } from '../../../packages/theme/config.ts'
 const pro = '<span class="VPBadge tip">专业版</span>'
 
 export default defineSiteConfig({
+  licenseUrl: 'https://huohuastudio.com/products/keepbay/license',
   hostname: 'https://keepbay.app',
   title: 'Keepbay',
   description: '自部署的私有网盘',

@@ -120,7 +120,7 @@ Novaix 目前处于公测阶段，用于生产环境前请做好数据备份。
   ]"
 >
 
-[许可协议](./license) [服务条款](./terms) [隐私政策](./privacy)
+[许可协议](https://huohuastudio.com/products/novaix/license) [服务条款](./terms) [隐私政策](./privacy)
 
 </SxCta>
 </div>

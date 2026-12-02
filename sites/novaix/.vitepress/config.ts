@@ -4,6 +4,7 @@ import { defineSiteConfig } from '../../../packages/theme/config.ts'
 const RELEASES = 'https://github.com/huohuastudio/novaix-releases'
 
 export default defineSiteConfig({
+  licenseUrl: 'https://huohuastudio.com/products/novaix/license',
   hostname: 'https://novaix.cc',
   title: 'Novaix',
   description: '面向中小型 VPS 服务商的 IDC 管理系统',
