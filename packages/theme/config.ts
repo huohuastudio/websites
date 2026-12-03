@@ -3,8 +3,12 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfigWithTheme, type DefaultTheme, type HeadConfig } from 'vitepress'
+import { blogPageData, writeBlogFiles } from './blog/build.ts'
+import { blogMarkdown, KEEP_POST_TITLE } from './blog/markdown.ts'
+import { FEED_PATH, type BlogConfig } from './blog/shared.ts'
 import { mermaidMarkdown } from './mermaid-markdown.ts'
 import { structuredData, type AppInfo } from './structured-data.ts'
+import { summaryOf } from './summary.ts'
 
 const REPO = 'https://github.com/huohuastudio/websites'
 
@@ -23,6 +27,7 @@ export interface Versions {
 
 export interface ThemeConfig extends DefaultTheme.Config {
   versions?: Versions
+  blog?: BlogConfig
 }
 
 export interface SiteOptions {
@@ -52,6 +57,12 @@ export interface SiteOptions {
   mermaid?: boolean
   /** 软件许可协议的地址（授权中心托管），页脚版权上方显示链接 */
   licenseUrl?: string
+  /**
+   * 博客：文章放在站点的 blog/ 目录中，文件名即网址（blog/<slug>.md → /blog/<slug>），
+   * frontmatter 写 date（YYYY-MM-DD）和 category（分类的 slug），可选 description、author。
+   * 列表页 blog/index.md 和分类页 blog/category/[category].md 由站点提供，正文用 <BlogIndex />
+   */
+  blog?: BlogConfig
 }
 
 /** 分享标题，照搬 VitePress 生成 <title> 的规则（createTitle）：页面的 titleTemplate 优先，否则为"页面标题 | 站点名" */
@@ -61,44 +72,9 @@ function shareTitle(pageTitle: string, template: string | boolean | undefined, s
   return pageTitle === suffix.slice(3) ? pageTitle : pageTitle + suffix
 }
 
-/**
- * 页面的描述：取正文中一级标题后的第一段（文档规范要求每页开头用一两句话概述），去掉 Markdown 标记，
- * 超过 120 个字时截到句号。没有这样的段落（如首页）时返回空
- */
+/** 页面的描述：取正文中一级标题后的第一段，规则见 summaryOf */
 function pageSummary(file: string): string {
-  const lines = readFileSync(file, 'utf8')
-    .replace(/^---\n[\s\S]*?\n---\n/, '')
-    .split('\n')
-  const start = lines.findIndex((line) => line.startsWith('# '))
-  if (start < 0) return ''
-  const para: string[] = []
-  for (const line of lines.slice(start + 1)) {
-    if (!line.trim()) {
-      if (para.length) break
-      continue
-    }
-    // 第一段不是普通文字（提示框、引用、列表、表格、代码、HTML、标题）时不取
-    if (!para.length && /^(:::|>|[-*+] |\d+\. |\||```|<|#|!\[)/.test(line.trim())) return ''
-    para.push(line.trim())
-  }
-  // 行内代码先取出来，换成占位符，其中的 <、_ 等不当作标记处理，最后原样放回
-  const codes: string[] = []
-  const text = para
-    // 中文行直接相连；两边都是英文、数字等字符时补一个空格，免得网址、单词粘在一起
-    .join('\n')
-    .replace(/([\x21-\x7e])\n(?=[\x21-\x7e])/g, '$1 ')
-    .replace(/\n/g, '')
-    .replace(/`([^`]+)`/g, (_, code: string) => `\0${codes.push(code) - 1}\0`)
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    // 只去掉 HTML 标签和组件（如 <Badge … />），<服务器地址> 这类占位符保留
-    .replace(/<\/?[A-Za-z][^>]*>/g, '')
-    .replace(/(\*\*|__)(.+?)\1/g, '$2')
-    .replace(/\0(\d+)\0/g, (_, i: string) => codes[Number(i)])
-    .trim()
-  if (text.length <= 120) return text
-  const cut = text.lastIndexOf('。', 120)
-  return cut > 0 ? text.slice(0, cut + 1) : text.slice(0, 120) + '…'
+  return summaryOf(readFileSync(file, 'utf8'))
 }
 
 /** 页面在站点中的地址（cleanUrls）：index.md → /，docs/index.md → /docs/，docs/a.md → /docs/a */
@@ -107,7 +83,7 @@ function pagePath(relativePath: string): string {
 }
 
 export function defineSiteConfig(options: SiteOptions) {
-  const { hostname, title, description, dir, logo, ogImage, app, sidebar, keywords, analyticsToken, googleAnalyticsId, versions, mermaid, licenseUrl } = options
+  const { hostname, title, description, dir, logo, ogImage, app, sidebar, keywords, analyticsToken, googleAnalyticsId, versions, mermaid, licenseUrl, blog } = options
   const image = ogImage && hostname + ogImage.src
   const year = new Date().getFullYear()
   // head 中写了 robots noindex 的页面（如跳转页），不进 sitemap。
@@ -145,7 +121,12 @@ export function defineSiteConfig(options: SiteOptions) {
       transformItems: (items) => items.filter((item) => !noindex.has('/' + item.url)),
     },
 
-    markdown: mermaid ? { config: mermaidMarkdown } : undefined,
+    markdown: {
+      config(md) {
+        if (mermaid) mermaidMarkdown(md)
+        if (blog) blogMarkdown(md)
+      },
+    },
 
     head: [
       ['link', { rel: 'icon', href: logo }],
@@ -160,6 +141,9 @@ export function defineSiteConfig(options: SiteOptions) {
             ['meta', { property: 'og:image:alt', content: ogImage.alt }],
           ] satisfies HeadConfig[])
         : []),
+      ...(blog
+        ? ([['link', { rel: 'alternate', type: 'application/rss+xml', title: `${title} ${blog.title}`, href: FEED_PATH }]] satisfies HeadConfig[])
+        : []),
       // 嵌入模式：在首屏渲染前加上 class，避免导航栏先闪一下
       ['script', {}, `new URLSearchParams(location.search).get('embed')==='1'&&document.documentElement.classList.add('embed-mode')`],
     ],
@@ -167,6 +151,7 @@ export function defineSiteConfig(options: SiteOptions) {
     // 每页的规范地址、描述、关键词、分享信息和结构化数据写进 frontmatter.head：站内跳转时客户端会随页面更新。
     // 页面没写 description 时取正文的第一段（也用于 <meta name="description">）；页面在 frontmatter 中自己写了同名标签时以页面的为准
     transformPageData(pageData, { siteConfig }) {
+      const blogTags = blog ? blogPageData(pageData, blog, siteConfig.srcDir) : []
       const path = pagePath(pageData.relativePath)
       const url = hostname + path
       const pageTitle = shareTitle(pageData.title || title, pageData.titleTemplate ?? pageData.frontmatter.titleTemplate, title)
@@ -186,14 +171,15 @@ export function defineSiteConfig(options: SiteOptions) {
         ['meta', { name: 'twitter:title', content: pageTitle }],
         ['meta', { name: 'twitter:description', content: pageDescription }],
         ...(pageKeywords ? ([['meta', { name: 'keywords', content: pageKeywords }]] satisfies HeadConfig[]) : []),
+        ...blogTags,
       ]
       head.push(...tags.filter(([, attrs]) => !has(keyOf(attrs))))
       head.push([
         'script',
         { type: 'application/ld+json' },
         structuredData(
-          { hostname, title, description, image, app, sidebar },
-          { path, title: pageData.title || title, description: pageDescription, frontmatter: pageData.frontmatter },
+          { hostname, title, description, image, app, sidebar, blog },
+          { path, relativePath: pageData.relativePath, title: pageData.title || title, description: pageDescription, frontmatter: pageData.frontmatter },
         ),
       ])
     },
@@ -220,9 +206,10 @@ export function defineSiteConfig(options: SiteOptions) {
 
     async buildEnd({ outDir }) {
       await writeFile(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${hostname}/sitemap.xml\n`)
+      if (blog) await writeBlogFiles(outDir, { hostname, title }, blog)
       // Cloudflare 默认让所有文件每次都回源校验；/assets/ 下的文件名带哈希，内容变了文件名就变，可以长期缓存。
       // Cloudflare 给 .txt 的类型不带字符集，浏览器会按本地编码显示中文（乱码），llms.txt 要写明 UTF-8
-      await writeFile(join(outDir, '_headers'), '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/llms.txt\n  Content-Type: text/plain; charset=utf-8\n')
+      await writeFile(join(outDir, '_headers'), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/llms.txt\n  Content-Type: text/plain; charset=utf-8\n\n${FEED_PATH}\n  Content-Type: application/rss+xml; charset=utf-8\n`)
     },
 
     themeConfig: {
@@ -231,10 +218,16 @@ export function defineSiteConfig(options: SiteOptions) {
       socialLinks: options.socialLinks,
       sidebar,
       versions,
+      blog,
 
       search: {
         provider: 'local',
         options: {
+          // 与默认的做法相同，只是保留博客文章的一级标题：搜索结果按标题分节，第一个标题之前的内容不进索引
+          async _render(src, env, md) {
+            const html = await md.renderAsync(src, Object.assign(env, { [KEEP_POST_TITLE]: true }))
+            return env.frontmatter?.search === false ? '' : html
+          },
           translations: {
             button: { buttonText: '搜索', buttonAriaLabel: '搜索' },
             modal: {

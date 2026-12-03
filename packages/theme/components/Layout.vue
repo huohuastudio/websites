@@ -3,10 +3,17 @@ import { useData, useRoute } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide } from 'vue'
 import type { ThemeConfig } from '../config'
+import BlogPostFooter from '../blog/BlogPostFooter.vue'
+import BlogPostHeader from '../blog/BlogPostHeader.vue'
+import BlogPostSide from '../blog/BlogPostSide.vue'
+import { postSlug } from '../blog/shared.ts'
 
 const { Layout } = DefaultTheme
-const { isDark, theme } = useData<ThemeConfig>()
+const { isDark, theme, page } = useData<ThemeConfig>()
 const route = useRoute()
+
+// 博客文章（blog/<slug>.md）：正文上方是标题通栏，左侧是作者和前后文章，窄屏时前后文章移到正文下方
+const isPost = computed(() => !!theme.value.blog && !!postSlug(page.value.relativePath))
 
 // 旧版本的页面：顶部提示并链到当前版本
 const archivedVersion = computed(() =>
@@ -87,11 +94,18 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
 
 <template>
   <Layout>
+    <template #doc-top>
+      <BlogPostHeader v-if="isPost" />
+    </template>
     <template #doc-before>
       <p v-if="archivedVersion && theme.versions" class="version-notice" role="note">
         这是旧版本（{{ archivedVersion.text }}）的文档。
         <a :href="theme.versions.current.link">查看当前版本</a>
       </p>
+      <BlogPostSide v-if="isPost" />
+    </template>
+    <template #doc-after>
+      <BlogPostFooter v-if="isPost" />
     </template>
   </Layout>
 </template>

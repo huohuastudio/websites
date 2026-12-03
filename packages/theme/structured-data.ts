@@ -1,4 +1,6 @@
 import type { DefaultTheme } from 'vitepress'
+import { dateOf } from './blog/content.ts'
+import { authorOf, postSlug, BLOG_PATH, type BlogConfig } from './blog/shared.ts'
 
 /** 首页 frontmatter 中价格卡片的一项（SxPlans 的数据），这里只用到名称和价格 */
 interface Plan {
@@ -28,11 +30,14 @@ interface Context {
   image?: string
   app?: AppInfo
   sidebar?: DefaultTheme.Sidebar
+  blog?: BlogConfig
 }
 
 interface Page {
   /** 页面在站点中的地址，如 / 或 /docs/install */
   path: string
+  /** 页面的源文件，如 index.md 或 docs/install.md */
+  relativePath: string
   title: string
   description: string
   frontmatter: Record<string, any>
@@ -84,6 +89,19 @@ function firstLink(item: DefaultTheme.SidebarItem): string | undefined {
   }
 }
 
+/** 面包屑：站点首页 → 各级上级 → 页面 */
+function breadcrumbList(ctx: Context, crumbs: { name: string; path: string }[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: crumb.name,
+      item: ctx.hostname + crumb.path,
+    })),
+  }
+}
+
 /** 文档页的面包屑：站点首页 → 侧栏中的各级分组 → 页面。分组的地址与页面相同时省略这一级 */
 function breadcrumb(ctx: Context, page: Page) {
   const trail = trailOf(sidebarOf(ctx.sidebar, page.path), page.path)
@@ -94,15 +112,32 @@ function breadcrumb(ctx: Context, page: Page) {
     if (link && link !== page.path && group.text) crumbs.push({ name: stripTags(group.text), path: link })
   }
   crumbs.push({ name: page.title, path: page.path })
-  return {
-    '@type': 'BreadcrumbList',
-    itemListElement: crumbs.map((crumb, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: crumb.name,
-      item: ctx.hostname + crumb.path,
-    })),
-  }
+  return breadcrumbList(ctx, crumbs)
+}
+
+/** 博客文章：BlogPosting 和面包屑（站点首页 → 博客 → 文章） */
+function blogPosting(ctx: Context, blog: BlogConfig, page: Page, org: { '@id': string }) {
+  const url = ctx.hostname + page.path
+  const author = authorOf(blog, page.frontmatter)
+  return [
+    {
+      '@type': 'BlogPosting',
+      headline: page.title,
+      description: page.description,
+      datePublished: dateOf(page.frontmatter.date),
+      url,
+      mainEntityOfPage: url,
+      inLanguage: 'zh-Hans',
+      image: ctx.image,
+      author: author ? { '@type': 'Person', name: author.name, url: author.link } : org,
+      publisher: org,
+    },
+    breadcrumbList(ctx, [
+      { name: ctx.title, path: '/' },
+      { name: blog.title, path: BLOG_PATH },
+      { name: page.title, path: page.path },
+    ]),
+  ]
 }
 
 /**
@@ -152,6 +187,8 @@ export function structuredData(ctx: Context, page: Page): string {
         })),
       })
     }
+  } else if (ctx.blog && postSlug(page.relativePath)) {
+    graph.push(...blogPosting(ctx, ctx.blog, page, org))
   } else {
     const crumbs = breadcrumb(ctx, page)
     if (crumbs) graph.push(crumbs)

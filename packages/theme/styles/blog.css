@@ -1,0 +1,523 @@
+/* 博客：列表页、分类页和文章页。正文沿用文档页的排版，这里只写博客自己的部分 */
+
+/* 分类和 RSS */
+.vp-doc .blog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin: 24px 0 8px;
+}
+
+.vp-doc .blog-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vp-doc .blog-categories a {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background-color: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  text-decoration: none;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.vp-doc .blog-categories a:hover {
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .blog-categories a.active {
+  background-color: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc .blog-feed {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.vp-doc .blog-feed:hover {
+  color: var(--vp-c-brand-1);
+}
+
+/* 文章列表：左边日期，右边标题、摘要和分类；窄屏时日期放到标题上方 */
+.vp-doc .blog-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .blog-item {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 4px 24px;
+  margin: 0;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .blog-item time {
+  padding-top: 2px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-doc .blog-item-title {
+  color: var(--vp-c-text-1);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.vp-doc .blog-item-title:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc .blog-item-desc {
+  margin: 8px 0 0;
+  color: var(--vp-c-text-2);
+  line-height: 26px;
+}
+
+.vp-doc .blog-item-category {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--vp-c-text-3);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.vp-doc .blog-item-category:hover {
+  color: var(--vp-c-brand-1);
+}
+
+@media (max-width: 640px) {
+  .vp-doc .blog-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 分页：上一页、页码、下一页 */
+.vp-doc .blog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.vp-doc .blog-pagination a,
+.vp-doc .blog-pagination span {
+  min-width: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+  text-decoration: none;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.vp-doc .blog-pagination a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc .blog-pagination a.active {
+  background-color: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc .blog-pagination .disabled {
+  color: var(--vp-c-text-3);
+}
+
+/* 没有文章时的占位 */
+.vp-doc .blog-empty {
+  margin: 24px 0 0;
+  padding: 48px 24px;
+  border-radius: 12px;
+  background-color: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  text-align: center;
+}
+
+/*
+ * 文章页。顶部是标题通栏（日期、分类、标题，居中，下有分隔线），下面分栏：
+ *   ≥ 1280px：左栏（作者、前后文章、返回列表）、正文、本页目录
+ *   960～1280px：左栏、正文；本页目录收进顶部栏的下拉
+ *   < 960px：单栏；作者在正文上方，前后文章和返回列表在正文下方
+ * 左栏宽 10rem，与正文隔 2rem，放在正文区的左内边距中。选择器比默认主题的多一级，才能覆盖它
+ */
+/* 默认主题在有本页目录时把正文限制在 43rem，文章页改由外层的宽度决定 */
+.VPDoc:has(.blog-post-header) .container .content .content-container {
+  max-width: none;
+}
+
+.blog-post-header {
+  margin: 0 auto 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  text-align: center;
+}
+
+.blog-post-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  color: var(--vp-c-text-2);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.blog-post-header-meta a {
+  color: var(--vp-c-text-2);
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.blog-post-header-meta a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.blog-post-header h1 {
+  /* 从搜索结果跳到标题时不被顶部栏遮住，并露出上方的日期（偏移与正文锚点一致，另加 2rem） */
+  scroll-margin-top: calc(2.9375rem + var(--vp-layout-top-height, 0px) + var(--vp-extra-scroll-margin, 1.5rem) + 2rem);
+  margin: 0;
+  color: var(--vp-c-text-1);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* 作者：头像、名字和一句话简介 */
+.blog-post-author {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.blog-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.blog-post-author-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.blog-post-author .name {
+  color: var(--vp-c-text-1);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.blog-post-author a.name:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.blog-post-author .title {
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* 左栏中的前后文章和返回列表（窄屏时不显示，由正文下方的 .blog-post-footer 显示） */
+.blog-post-side-pager,
+.blog-post-side .blog-post-back {
+  display: none;
+}
+
+.blog-post-side-pager a {
+  display: block;
+}
+
+.blog-post-side-pager a + a {
+  margin-top: 16px;
+}
+
+.blog-post-side-pager .desc,
+.blog-pager-link .desc {
+  display: block;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.blog-post-side-pager .title,
+.blog-pager-link .title {
+  display: block;
+  color: var(--vp-c-brand-1);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.blog-post-side-pager a:hover .title {
+  color: var(--vp-c-brand-2);
+}
+
+.blog-post-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vp-c-brand-1);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.blog-post-back-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+
+.blog-post-back:hover .blog-post-back-icon {
+  transform: translateX(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-post-back-icon {
+    transition: none;
+  }
+}
+
+.blog-post-back:hover {
+  color: var(--vp-c-brand-2);
+}
+
+/* 窄屏：作者在正文上方 */
+.blog-post-side {
+  margin-bottom: 8px;
+}
+
+/* 正文下方的前后文章和返回列表（窄屏） */
+.blog-post-footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.blog-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.blog-pager-link {
+  display: block;
+  padding: 11px 16px 13px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  transition: border-color 0.25s;
+}
+
+.blog-pager-link:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* 只有较早的一篇时也放在右边 */
+.blog-pager-link:only-child:not(:first-child),
+.blog-pager-link + .blog-pager-link {
+  grid-column: 2;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .blog-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-pager-link + .blog-pager-link {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+@media (min-width: 48rem) {
+  .blog-post-header h1 {
+    font-size: 34px;
+    line-height: 44px;
+  }
+}
+
+@media (min-width: 60rem) {
+  /* 标题通栏与下面的分栏同宽，分隔线从左栏画到右栏 */
+  .blog-post-header {
+    max-width: 76rem;
+    margin-bottom: 40px;
+    padding: 8px 0 40px;
+  }
+
+  .blog-post-header h1 {
+    scroll-margin-top: calc(var(--vp-nav-height) + 2.9375rem + var(--vp-layout-top-height, 0px) + var(--vp-extra-scroll-margin, 1.5rem) + 2rem);
+    font-size: 40px;
+    line-height: 52px;
+  }
+
+  /* 960～1280px（本页目录收起）：左栏 12rem，与正文隔 3rem */
+  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container {
+    max-width: 76rem;
+  }
+
+  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container > .content {
+    max-width: none;
+    padding-left: 15rem;
+  }
+
+  .blog-post-side {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 12rem;
+    margin: 0;
+  }
+
+  /* 左栏和本页目录都停在顶部栏下方同一高度 */
+  .blog-post-side-inner {
+    position: sticky;
+    top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 2rem);
+  }
+
+  .blog-post-side-inner > * + * {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--vp-c-divider);
+  }
+
+  .blog-post-side .blog-post-back {
+    display: inline-flex;
+  }
+
+  .blog-post-side-pager {
+    display: block;
+  }
+
+  .blog-post-author {
+    align-items: center;
+  }
+
+  .blog-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .blog-post-footer {
+    display: none;
+  }
+}
+
+/* ≥ 1280px 时没有本页目录的下拉栏，偏移减去它的高度（与默认主题的正文锚点一致） */
+@media (min-width: 80rem) {
+  .blog-post-header h1 {
+    scroll-margin-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + var(--vp-extra-scroll-margin, 1.5rem) + 2rem);
+  }
+}
+
+/*
+ * ≥ 1280px：左栏与本页目录对称，都是 14rem 宽、与正文隔 4rem
+ * （本页目录自带 2rem 左内边距，正文右侧还有 2rem 内边距）
+ */
+@media (min-width: 80rem) {
+  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container > .content {
+    max-width: 60rem;
+    padding-left: 18rem;
+  }
+
+  .blog-post-side {
+    width: 14rem;
+  }
+
+  /*
+   * 本页目录默认是固定定位、从页面顶部开始，会压在标题通栏上。
+   * 文章页改为在标题下方开始，滚动时停在顶部栏下方（与左栏一致）
+   */
+  .VPDoc:has(.blog-post-header) .aside .aside-container {
+    position: sticky;
+    top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 2rem);
+    padding-top: 0;
+    height: auto;
+    max-height: calc(100vh - var(--vp-nav-height) - var(--vp-layout-top-height, 0px) - 4rem);
+  }
+
+  .VPDoc:has(.blog-post-header) .aside .aside-content {
+    min-height: 0;
+  }
+
+  .VPDoc:has(.blog-post-header) .aside .aside-curtain {
+    display: none;
+  }
+}
+
+@media (min-width: 90rem) {
+  .blog-post-header,
+  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container {
+    max-width: 86rem;
+  }
+
+  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container > .content {
+    max-width: 70rem;
+  }
+}
+
+@media (min-width: 100rem) {
+  .blog-post-header,
+  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container {
+    max-width: 90rem;
+  }
+
+  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container > .content {
+    max-width: 74rem;
+  }
+}
+
+/* 列表页和分类页（没有本页目录）：比文档页宽，与文章页的正文接近 */
+@media (min-width: 60rem) {
+  .VPDoc:not(.has-sidebar):has(.blog-index) .container,
+  .VPDoc:not(.has-sidebar):has(.blog-index) .container > .content {
+    max-width: 58rem;
+  }
+}

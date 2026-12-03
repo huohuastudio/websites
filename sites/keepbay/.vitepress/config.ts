@@ -1,5 +1,6 @@
 // 配置文件中的包名导入会被当作外部依赖交给 Node 直接加载（无法加载 .ts），所以用相对路径
 import { defineSiteConfig } from '../../../packages/theme/config.ts'
+import { blog } from './blog.ts'
 
 // 侧栏中专业版功能的标记（侧栏文字按 HTML 渲染，不能用 Badge 组件）
 const pro = '<span class="VPBadge tip">专业版</span>'
@@ -16,8 +17,10 @@ export default defineSiteConfig({
   app: { category: 'UtilitiesApplication', os: 'Linux' },
   keywords: 'Keepbay,私有网盘,自部署网盘,家庭网盘,NAS 网盘,文件管理,照片管理,照片时间线,语义搜索,本地 AI,WebDAV,自托管',
   mermaid: true,
+  blog,
   nav: [
     { text: '文档', link: '/docs/introduce', activeMatch: '^/docs/' },
+    { text: blog.title, link: '/blog/', activeMatch: '^/blog/' },
     { text: '演示', link: 'https://demo.keepbay.app' },
   ],
   socialLinks: [{ icon: 'github', link: 'https://github.com/huohuastudio/keepbay-releases' }],
