@@ -129,7 +129,7 @@ function blogPosting(ctx: Context, blog: BlogConfig, page: Page, org: { '@id': s
       mainEntityOfPage: url,
       inLanguage: 'zh-Hans',
       image: ctx.image,
-      author: author ? { '@type': 'Person', name: author.name, url: author.link } : org,
+      author: author && !author.organization ? { '@type': 'Person', name: author.name, url: author.link } : org,
       publisher: org,
     },
     breadcrumbList(ctx, [

@@ -29,6 +29,8 @@ export interface BlogAuthor {
   avatar?: string
   /** 名字链接到的地址 */
   link?: string
+  /** 作者是发布网站的组织本身（结构化数据中写成该组织，而不是个人） */
+  organization?: boolean
 }
 
 /** GitHub 头像在站点中的地址（构建时下载到这里） */

@@ -4,6 +4,10 @@ import type { BlogConfig } from '../../../packages/theme/blog/shared.ts'
 export const blog: BlogConfig = {
   title: '博客',
   description: 'Keepbay 的版本动态、使用指南、设计说明和开发记录。',
+  authors: {
+    huohuastudio: { name: 'Spark Studio', github: 'huohuastudio', link: 'https://huohuastudio.com', organization: true },
+  },
+  author: 'huohuastudio',
   categories: [
     { slug: 'updates', text: '产品动态', description: 'Keepbay 的版本发布和新功能。' },
     { slug: 'guides', text: '使用指南', description: 'Keepbay 的部署方法和使用场景。' },
