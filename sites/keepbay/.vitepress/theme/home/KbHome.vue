@@ -15,6 +15,7 @@ import KbPrivacy from './KbPrivacy.vue'
 import KbRemote from './KbRemote.vue'
 import KbScrub from './KbScrub.vue'
 import KbSetup from './KbSetup.vue'
+import KbVision from './KbVision.vue'
 import KbWipe from './KbWipe.vue'
 import { links } from './links'
 
@@ -39,6 +40,7 @@ const { frontmatter } = useData()
     <KbRemote />
     <KbNotify />
     <KbSetup />
+    <KbVision />
     <SxPlans
       lead="免费版是一个完整的私有云盘，不限文件夹和文件数量。专业版加上本地 AI、远程文件夹，成员不限。"
       :plans="frontmatter.plans"
