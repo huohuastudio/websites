@@ -23,11 +23,11 @@ export interface BlogAuthor {
   name: string
   /** 一句话简介，如"开发者" */
   title?: string
-  /** GitHub 用户名：构建时下载头像存进站点（国内常常加载不了 GitHub 的图片），没写 link 时名字链接到 GitHub 主页 */
+  /** GitHub 用户名：名字下方显示"@用户名"，链接到 GitHub 主页；构建时下载头像存进站点（国内常常加载不了 GitHub 的图片） */
   github?: string
   /** 头像，站点 public/ 下的图片（如 /blog/authors/xxb.webp），优先于 GitHub 头像。都没有时显示名字的第一个字 */
   avatar?: string
-  /** 名字链接到的地址 */
+  /** 名字链接到的地址，不写时名字不是链接 */
   link?: string
   /** 作者是发布网站的组织本身（结构化数据中写成该组织，而不是个人） */
   organization?: boolean
@@ -71,16 +71,13 @@ export interface Post {
   description: string
 }
 
-/**
- * 文章的作者：frontmatter 的 author 优先（登记的代号，或直接写的作者信息），其次是默认作者。
- * 名字链接到 link，没写时链接到 GitHub 主页
- */
+/** 文章的作者：frontmatter 的 author 优先（登记的代号，或直接写的作者信息），其次是默认作者 */
+/** GitHub 个人主页的地址 */
+export const githubUrl = (user: string) => `https://github.com/${user}`
+
 export function authorOf(blog: BlogConfig | undefined, frontmatter: Record<string, any>): BlogAuthor | undefined {
   const value = frontmatter.author ?? blog?.author
-  const author: BlogAuthor | undefined =
-    typeof value === 'string' ? blog?.authors?.[value] : value && typeof value.name === 'string' ? value : undefined
-  if (!author) return
-  return { ...author, link: author.link ?? (author.github ? `https://github.com/${author.github}` : undefined) }
+  return typeof value === 'string' ? blog?.authors?.[value] : value && typeof value.name === 'string' ? value : undefined
 }
 
 /** 文章的 slug：blog/<slug>.md 返回 slug；列表页（blog/index.md）、分类页和其他页面返回 undefined */

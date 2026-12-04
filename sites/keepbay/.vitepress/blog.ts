@@ -6,6 +6,7 @@ export const blog: BlogConfig = {
   description: 'Keepbay 的版本动态、使用指南、设计说明和开发记录。',
   authors: {
     huohuastudio: { name: 'Spark Studio', github: 'huohuastudio', link: 'https://huohuastudio.com', organization: true },
+    '0xxb': { name: '熊孝兵', github: '0xxb' },
   },
   author: 'huohuastudio',
   categories: [

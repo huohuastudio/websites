@@ -1,6 +1,6 @@
 import type { DefaultTheme } from 'vitepress'
 import { dateOf } from './blog/content.ts'
-import { authorOf, postSlug, BLOG_PATH, type BlogConfig } from './blog/shared.ts'
+import { authorOf, githubUrl, postSlug, BLOG_PATH, type BlogConfig } from './blog/shared.ts'
 
 /** 首页 frontmatter 中价格卡片的一项（SxPlans 的数据），这里只用到名称和价格 */
 interface Plan {
@@ -129,7 +129,7 @@ function blogPosting(ctx: Context, blog: BlogConfig, page: Page, org: { '@id': s
       mainEntityOfPage: url,
       inLanguage: 'zh-Hans',
       image: ctx.image,
-      author: author && !author.organization ? { '@type': 'Person', name: author.name, url: author.link } : org,
+      author: author && !author.organization ? { '@type': 'Person', name: author.name, url: author.link ?? (author.github && githubUrl(author.github)) } : org,
       publisher: org,
     },
     breadcrumbList(ctx, [

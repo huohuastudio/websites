@@ -6,7 +6,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { ThemeConfig } from '../config'
 import { useNeighbors } from './neighbors.ts'
 import BlogBackLink from './BlogBackLink.vue'
-import { authorOf, avatarPath } from './shared.ts'
+import { authorOf, avatarPath, githubUrl } from './shared.ts'
 
 const { frontmatter, theme } = useData<ThemeConfig>()
 const author = computed(() => authorOf(theme.value.blog, frontmatter.value))
@@ -39,6 +39,7 @@ onMounted(() => {
           <a v-if="author.link" class="name" :href="author.link" target="_blank" rel="noopener">{{ author.name }}</a>
           <span v-else class="name">{{ author.name }}</span>
           <span v-if="author.title" class="title">{{ author.title }}</span>
+          <a v-if="author.github" class="title" :href="githubUrl(author.github)" target="_blank" rel="noopener">@{{ author.github }}</a>
         </div>
       </div>
       <nav v-if="newer || older" class="blog-post-side-pager" aria-label="其他文章">

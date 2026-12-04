@@ -244,11 +244,14 @@
   line-height: 22px;
 }
 
+.blog-post-author a.title:hover,
 .blog-post-author a.name:hover {
   color: var(--vp-c-brand-1);
 }
 
 .blog-post-author .title {
+  /* 很长的 GitHub 用户名没有可断行的位置，允许在任意处换行，免得超出左栏 */
+  overflow-wrap: anywhere;
   color: var(--vp-c-text-2);
   font-size: 13px;
   line-height: 18px;
@@ -427,8 +430,9 @@
     border-top: 1px solid var(--vp-c-divider);
   }
 
+  /* 撑满左栏，上方的分隔线才和其他分隔线一样宽 */
   .blog-post-side .blog-post-back {
-    display: inline-flex;
+    display: flex;
   }
 
   .blog-post-side-pager {
@@ -492,6 +496,7 @@
   }
 }
 
+/* 最宽 86rem，与顶部导航栏的内容区（1440px 减去两侧 32px）对齐，更大的屏幕上不再加宽 */
 @media (min-width: 90rem) {
   .blog-post-header,
   .VPDoc:not(.has-sidebar):has(.blog-post-header) .container {
@@ -503,16 +508,6 @@
   }
 }
 
-@media (min-width: 100rem) {
-  .blog-post-header,
-  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container {
-    max-width: 90rem;
-  }
-
-  .VPDoc:not(.has-sidebar):has(.blog-post-header) .container > .content {
-    max-width: 74rem;
-  }
-}
 
 /* 列表页和分类页（没有本页目录）：比文档页宽，与文章页的正文接近 */
 @media (min-width: 60rem) {
