@@ -6,7 +6,7 @@ import { links } from './links'
 
 // 首屏：标题逐字出现；滚动时截图从倾斜放平、升到中央，再缩小，两侧滑入两台手机，底部出现一行说明。
 // 舞台不固定时（窄屏、视口太矮、减少动态效果）按顺序排下来，直接显示最终状态
-const title = '自部署的私有网盘'
+const title = '自部署的私有云盘'
 const chars = [...title]
 
 const root = ref<HTMLElement>()

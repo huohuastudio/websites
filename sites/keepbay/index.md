@@ -1,8 +1,8 @@
 ---
 layout: home
 title: Keepbay
-titleTemplate: 自部署的私有网盘
-description: Keepbay 是自部署的私有网盘，安装在您自己的服务器或 NAS 上，直接管理已有的文件夹。提供文件预览、照片时间线、分享和收集文件、家庭成员权限，专业版另有在本地运行的 AI 搜索和整理。文件和数据不经过我们。
+titleTemplate: 自部署的私有云盘
+description: Keepbay 是自部署的私有云盘，安装在您自己的服务器或 NAS 上，直接管理已有的文件夹。提供文件预览、照片时间线、分享和收集文件、家庭成员权限，专业版另有在本地运行的 AI 搜索和整理。文件和数据不经过我们。
 # 首页不套文档正文样式，版式由 .vitepress/theme/home/ 中的首页组件负责
 markdownStyles: false
 

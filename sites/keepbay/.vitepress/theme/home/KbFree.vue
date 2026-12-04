@@ -32,7 +32,7 @@ useScrollFrame((still) => {
   <section ref="root" class="sx-sec">
     <div class="sx-wrap">
       <div class="sx-head">
-        <h2 class="sx-title">免费版<wbr />就是完整的网盘</h2>
+        <h2 class="sx-title">免费版<wbr />就是完整的私有云盘</h2>
         <p class="sx-lead">不限文件夹和文件数量。下面这些功能都不收费。</p>
       </div>
       <div class="bento">

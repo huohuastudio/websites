@@ -74,7 +74,7 @@ useScrollFrame((still) => {
     <div class="sx-wrap">
       <div class="sx-head">
         <h2 class="sx-title">隐私与安全</h2>
-        <p class="sx-lead">网盘中存放着照片、证件、合同、病历等私密资料，因此隐私与安全是我们设计 Keepbay 时首先考虑的问题。</p>
+        <p class="sx-lead">私有云盘中存放着照片、证件、合同、病历等私密资料，因此隐私与安全是我们设计 Keepbay 时首先考虑的问题。</p>
       </div>
       <div class="cards">
         <div

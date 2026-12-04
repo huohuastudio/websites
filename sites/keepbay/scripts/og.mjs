@@ -31,7 +31,7 @@ const html = `<!doctype html>
   <div class="text">
     <img class="logo" src="${dataUrl('logo.svg', 'image/svg+xml')}" alt="">
     <h1>Keepbay</h1>
-    <p>自部署的私有网盘</p>
+    <p>自部署的私有云盘</p>
   </div>
   <div class="shot"><img src="${dataUrl('screenshots/files-dark.webp', 'image/webp')}" alt=""></div>
 </body></html>`

@@ -40,7 +40,7 @@ const { frontmatter } = useData()
     <KbNotify />
     <KbSetup />
     <SxPlans
-      lead="免费版是一个完整的私有网盘，不限文件夹和文件数量。专业版加上本地 AI、远程文件夹，成员不限。"
+      lead="免费版是一个完整的私有云盘，不限文件夹和文件数量。专业版加上本地 AI、远程文件夹，成员不限。"
       :plans="frontmatter.plans"
       :rows="frontmatter.pricing.rows"
     >
