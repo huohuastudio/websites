@@ -1,5 +1,5 @@
 // @ts-nocheck
-// "接下来的方向"版块的三幕固定舞台：左侧随滚动推进的对话，右侧分级环示意图。
+// "资料分级"版块的三幕固定舞台（AI 桌面 / 敏感级别 / 外部智能体，都已在 1.0.0-rc.2 中提供）：左侧随滚动推进的对话，右侧分级环示意图。
 // 从已选定的原型移植（KbVision 在 onMounted 中调用 mountVision）：宽屏且视口够高（与 showcase 的 isFlat 一致）、没有开减少动态效果时，舞台钉住、随滚动推进；
 // 否则三幕按顺序排下来，各自显示结束时的状态。mountVision 在 onMounted 中调用，返回清理函数
 import { clamp01 as clamp, pinProgress, seg } from '@huohuastudio/theme/showcase'
@@ -10,7 +10,7 @@ const RING = { 1: 118, 2: 182, 3: 246 };    // 三级的外边界
 const LR = { 1: 84, 2: 150, 3: 214 };       // 每级资料所在的半径
 const ACC_R = 306;                          // 接入点所在的半径
 const ACTS = [[0, 0.34], [0.34, 0.67], [0.67, 1]];
-const NOTE = '第二、三幕是 Keepbay 以后的方向，目前尚未实现。';
+const NOTE = '对话和资料均为示例。';
 
 const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -201,7 +201,7 @@ function createDiagram({ big = false, crop = false, side: outside = false } = {}
     const a3 = win(p2, 0, 0.16);
     const in1 = s >= ACTS[1][0] && s < ACTS[2][0];
 
-    cap.textContent = s < ACTS[1][0] ? '示意图' : '示意图 · 规划中';
+    cap.textContent = '示意图';
 
     // 设备
     const ds = lerp(104, 78, e2);
@@ -272,7 +272,7 @@ function createDiagram({ big = false, crop = false, side: outside = false } = {}
 // 左栏：标题、一句说明、简短对话。data-at 是该幕内出现的进度，data-end 是打字结束的进度
 function panelHTML(k) {
   if (k === 0) return `
-    <div class="stage-tag"><b>现在</b><span class="pill now">已经能做到</span></div>
+    <div class="stage-tag"><b>AI 桌面</b></div>
     <h3>问一句，直接找到资料</h3>
     <p class="sub">在 AI 桌面里按内容查找照片和文档，证件到期前会提醒您。</p>
     <div class="chat"><div class="feed">
@@ -284,21 +284,21 @@ function panelHTML(k) {
       </div>
     </div></div>`;
   if (k === 1) return `
-    <div class="stage-tag"><b>接下来</b><span class="pill plan">规划中</span></div>
+    <div class="stage-tag"><b>敏感级别</b></div>
     <h3>资料分级，敏感资料不出本地</h3>
     <p class="sub">每一级资料能交给哪些 AI，由您决定。</p>
     <div class="chat"><div class="feed">
-      <div class="msg user" data-at=".08"><p>把体检报告发给云端 AI 分析一下。</p></div>
-      <div class="msg ai" data-at=".2" data-end=".44"><p data-type="体检报告属于“只交给本地 AI”这一级，不会发到云端。我改用本地 AI 分析。"></p></div>
+      <div class="msg user" data-at=".08"><p>帮我看看今年的体检报告。</p></div>
+      <div class="msg ai" data-at=".2" data-end=".44"><p data-type="体检报告属于“只交给本地 AI”这一级，只由本机的模型读取，不会发到云端。"></p></div>
       <div class="lvcard" data-at=".48">
         <div><i style="background:var(--band1)"></i><span>只在本地</span><em>证件、人脸</em></div>
         <div class="cur"><i style="background:var(--band2)"></i><span>只交给本地 AI</span><em>体检报告</em></div>
         <div><i style="background:var(--band3)"></i><span>可交给您允许的 AI</span><em>发票、合同</em></div>
       </div>
-      <div class="msg ai" data-at=".68" data-end=".88"><p data-type="本地分析完成：血脂比去年略高，其他指标正常。"></p></div>
+      <div class="msg ai" data-at=".68" data-end=".88"><p data-type="血脂比去年略高，其他指标正常。"></p></div>
     </div></div>`;
   return `
-    <div class="stage-tag"><b>更长远</b><span class="pill plan">规划中</span></div>
+    <div class="stage-tag"><b>外部智能体</b></div>
     <h3>外部智能体按您的规则取用</h3>
     <p class="sub">只能取到您允许的那一项，每次取用都有记录。</p>
     <div class="chat"><div class="feed">
@@ -318,7 +318,7 @@ function panelHTML(k) {
       <ul class="log">
         <li data-at=".46"><span class="t">10:03</span><span>医院挂号助手 · 证件号码</span><span class="s">允许一次</span></li>
         <li class="deny" data-at=".74"><span class="t">10:15</span><span>您选的 AI 工具 · 护照扫描件</span><span class="s">已拦截</span></li>
-        <li data-at=".88"><span class="t">11:40</span><span>手机 App · 海边照片</span><span class="s">允许</span></li>
+        <li data-at=".88"><span class="t">11:40</span><span>笔记助手 · 旅行计划.md</span><span class="s">允许</span></li>
       </ul>
     </div>`;
 }
@@ -366,7 +366,7 @@ export function mountVision(root: HTMLElement): () => void {
     // 外层 sx-pin 给出滚动距离，内层 sx-stage 钉在导航栏下方（showcase.css）
     root.innerHTML = `<div class="track sx-pin"><div class="stage sx-stage">
       <div class="text">
-        <div class="steps">${['现在', '接下来', '更长远'].map((t) => `<div class="step"><div class="bar"><i></i></div>${t}</div>`).join('')}</div>
+        <div class="steps">${['AI 桌面', '敏感级别', '外部智能体'].map((t) => `<div class="step"><div class="bar"><i></i></div>${t}</div>`).join('')}</div>
         <div class="panels">${[0, 1, 2].map((k) => `<div class="panel">${panelHTML(k)}</div>`).join('')}</div>
         <p class="note">${NOTE}</p>
       </div>

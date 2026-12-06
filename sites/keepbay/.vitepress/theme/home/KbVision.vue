@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { mountVision } from './vision/stage'
 
-// 接下来的方向：三幕固定舞台（现在 / 接下来 / 更长远），左侧随滚动推进的对话，右侧分级环示意图；后两幕标"规划中"。
+// 资料分级：三幕固定舞台（AI 桌面 / 敏感级别 / 外部智能体），左侧随滚动推进的对话，右侧分级环示意图。
 // 舞台内容在挂载后由 vision/stage.ts 生成（宽屏时钉住随滚动推进，窄屏、矮视口、减少动态效果时三幕按顺序排下来）
 const host = ref<HTMLElement>()
 let cleanup: (() => void) | undefined
@@ -17,9 +17,9 @@ onBeforeUnmount(() => cleanup?.())
   <section id="vision" class="sx-sec">
     <div class="sx-wrap">
       <div class="sx-head center">
-        <p class="eyebrow">接下来的方向</p>
+        <p class="eyebrow">资料分级</p>
         <h2 class="sx-title">资料留在自己手里，<wbr />AI 按您的规则使用</h2>
-        <p class="sx-lead">AI 能帮上多少忙，取决于它能看到多少资料。Keepbay 要做的，是放在您自己设备上的资料层：统一理解您的照片和文档，再按您定下的级别，有限度地交给 AI。</p>
+        <p class="sx-lead">AI 能帮上多少忙，取决于它能看到多少资料。Keepbay 是放在您自己设备上的资料层：统一理解您的照片和文档，再按您定下的级别，有限度地交给 AI。</p>
       </div>
       <div ref="host" class="vz-root" />
       <p class="more"><a href="./blog/why-keepbay">阅读完整的想法 ›</a></p>
@@ -122,9 +122,6 @@ onBeforeUnmount(() => cleanup?.())
 
 .vz-root .stage-tag { flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 10px; }
 .vz-root .stage-tag b { color: var(--brand); }
-.vz-root .pill { font-weight: 500; padding: 1px 9px; border-radius: 980px; font-size: 12px; }
-.vz-root .pill.plan { color: var(--t2); background: var(--card); }
-.vz-root .pill.now { color: var(--brand); background: var(--brand-soft); font-weight: 600; }
 .vz-root .panel h3 { flex: none; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.18; font-weight: 600; letter-spacing: -0.025em; }
 .vz-root .panel .sub { flex: none; margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--t2); }
 .vz-root .note { flex: none; margin-top: 14px; font-size: 13px; color: var(--t3); }
