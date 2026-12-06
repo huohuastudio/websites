@@ -38,7 +38,9 @@
 
 - [语义搜索](https://keepbay.app/docs/semantic-search): 按意思搜索文档、按画面搜索照片、搜索图片中的文字
 - [日期提醒](https://keepbay.app/docs/reminders): 从证件、合同、发票、保修卡中提取到期日并提醒
-- [AI 桌面](https://keepbay.app/docs/ai-desk): 用对话的方式查找资料，回答附上相关文件
+- [AI 桌面](https://keepbay.app/docs/ai-desk): 用对话的方式查找资料，回答附上相关文件；首页简报、拖入文件提问、助手的设置
+- [敏感级别](https://keepbay.app/docs/sensitive): 在本机检测证件、病历、发票等资料的级别，按级别决定内容能交给哪些 AI
+- [外部智能体](https://keepbay.app/docs/agents): 通过 MCP 只读地向其他 AI 智能体提供选定文件夹中的文字
 - [收件箱](https://keepbay.app/docs/inbox): 放进收件箱的文件按规则自动整理
 - [人物和宠物](https://keepbay.app/docs/people)
 - [模型设置](https://keepbay.app/docs/ai-models): 本地模型和云端模型的选择

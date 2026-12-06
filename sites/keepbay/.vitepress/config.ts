@@ -69,7 +69,9 @@ export default defineSiteConfig({
         collapsed: false,
         items: [
           { text: `模型设置 ${pro}`, link: '/docs/ai-models' },
+          { text: `敏感级别 ${pro}`, link: '/docs/sensitive' },
           { text: `AI 桌面 ${pro}`, link: '/docs/ai-desk' },
+          { text: `外部智能体 ${pro}`, link: '/docs/agents' },
           { text: `语义搜索 ${pro}`, link: '/docs/semantic-search' },
           { text: `人物和宠物 ${pro}`, link: '/docs/people' },
           { text: `AI 标签 ${pro}`, link: '/docs/ai-tags' },
