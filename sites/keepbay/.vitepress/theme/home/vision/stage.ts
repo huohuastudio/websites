@@ -1,5 +1,5 @@
 // @ts-nocheck
-// "资料分级"版块的三幕固定舞台（AI 桌面 / 敏感级别 / 外部智能体，都已在 1.0.0-rc.2 中提供）：左侧随滚动推进的对话，右侧分级环示意图。
+// "资料分级"版块的三幕固定舞台（AI 桌面 / 敏感级别 / 外部智能体，都已在 1.0.0 中提供）：左侧随滚动推进的对话，右侧分级环示意图。
 // 从已选定的原型移植（KbVision 在 onMounted 中调用 mountVision）：宽屏且视口够高（与 showcase 的 isFlat 一致）、没有开减少动态效果时，舞台钉住、随滚动推进；
 // 否则三幕按顺序排下来，各自显示结束时的状态。mountVision 在 onMounted 中调用，返回清理函数
 import { clamp01 as clamp, pinProgress, seg } from '@huohuastudio/theme/showcase'

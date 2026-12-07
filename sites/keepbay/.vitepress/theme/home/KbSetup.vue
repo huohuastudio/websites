@@ -27,7 +27,7 @@ const rows = lines.map((line) => ({ ...line, words: line.text.split(' ').map((w)
         <h2 class="sx-title">十分钟完成安装</h2>
         <p class="sx-lead">一个程序加一个 lib/ 目录，不用另装数据库、Web 服务器或运行环境。</p>
         <p class="sx-muted">
-          需要一台 Linux 服务器、NAS 或小主机：x86_64 或 arm64，glibc 2.28 及以上。安装步骤见<a href="./docs/install">普通安装</a>，也可以<a href="./docs/docker">用 Docker 安装</a>。Keepbay 还在内测，存放重要资料前，请先做好备份。
+          需要一台 Linux 服务器、NAS 或小主机：x86_64 或 arm64，glibc 2.28 及以上。安装步骤见<a href="./docs/install">普通安装</a>，也可以<a href="./docs/docker">用 Docker 安装</a>。存放重要资料前，建议先做好备份。
         </p>
       </div>
       <pre class="sx-term" data-title="nas — bash"><div v-for="(line, i) in rows" :key="i" :class="line.kind"><template v-for="(t, j) in line.words" :key="j">{{ j ? ' ' : '' }}<span :class="t.url ? 'url' : 'w'">{{ t.w }}</span></template></div></pre>
