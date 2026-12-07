@@ -1,14 +1,14 @@
 <script setup lang="ts">
-// 收件箱整理的示意（AI 一节中用）：收件箱中的三个文件、各自的目标文件夹和所用的规则，排成三行；最后是整理完成的提示
+// 收件箱整理的示意（AI 一节中用）：收件箱中的三个文件、各自的目标文件夹和所用的工作流，排成三行；最后是整理完成的提示
 const moves = [
-  { type: 'PDF', name: '2026-03 洗衣机发票.pdf', folder: '家庭文档/票据', rule: '规则：名称包含"发票"' },
-  { type: 'JPG', name: 'IMG_20260314_101522.jpg', folder: '家庭相册/2026/03', rule: '规则：图片，按年和月分子文件夹' },
+  { type: 'PDF', name: '2026-03 洗衣机发票.pdf', folder: '家庭文档/票据', rule: '工作流：整理发票' },
+  { type: 'JPG', name: 'IMG_20260314_101522.jpg', folder: '家庭相册/2026/03', rule: '工作流：照片按月归档' },
   { type: 'PDF', name: '车险保单-续保.pdf', folder: '家庭文档/保险', rule: 'AI 建议，经您确认后移动' },
 ]
 </script>
 
 <template>
-  <div class="board" role="img" aria-label="收件箱中的三个文件按规则或 AI 的建议移到各自的文件夹，下方提示已整理 3 个文件，可以撤销">
+  <div class="board" role="img" aria-label="收件箱中的三个文件按工作流或 AI 的建议移到各自的文件夹，下方提示已整理 3 个文件，可以撤销">
     <div class="cols" aria-hidden="true">
       <span>收件箱中的文件</span>
       <span>移到</span>

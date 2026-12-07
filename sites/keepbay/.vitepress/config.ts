@@ -76,6 +76,7 @@ export default defineSiteConfig({
           { text: `人物和宠物 ${pro}`, link: '/docs/people' },
           { text: `AI 标签 ${pro}`, link: '/docs/ai-tags' },
           { text: '收件箱', link: '/docs/inbox' },
+          { text: `工作流 ${pro}`, link: '/docs/workflows' },
           { text: `日期提醒 ${pro}`, link: '/docs/reminders' },
         ],
       },
