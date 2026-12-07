@@ -16,7 +16,7 @@ sudo docker logs keepbay    # 日志中有首次设置的令牌
 ```yaml
 services:
   keepbay:
-    image: 0xxb/keepbay:1.0.0
+    image: 0xxb/keepbay:latest
     container_name: keepbay
     restart: unless-stopped
     ports:
@@ -42,7 +42,7 @@ services:
       extra_params: --o:ssl.enable=false
 ```
 
-示例中的 `1.0.0` 是当前的最新版本，以后的版本在 [Docker Hub](https://hub.docker.com/r/0xxb/keepbay/tags) 上查看。正式版另有 `1.0`、`1` 和 `latest` 标签，分别指向对应系列的最新版本。建议写完整的版本号，升级时修改版本号再重建容器，以免在不知情时升级。
+`latest` 总是指向最新的正式版本。需要固定版本时，把 `latest` 换成完整的版本号（如 `1.0.0`），可用的版本在 [Docker Hub](https://hub.docker.com/r/0xxb/keepbay/tags) 上查看。
 
 然后在浏览器中打开 `http://<服务器地址>:8899`，输入日志中的设置令牌，创建所有者帐号。之后在 设置 › 存储 中添加文件夹，填写容器内的路径（如 `/files/photos`），页面上会列出挂载进容器的目录供选择。
 
@@ -54,7 +54,7 @@ services:
 sudo docker run -d --name keepbay --restart unless-stopped -p 8899:8899 \
   -e TZ=Asia/Shanghai -e PUID=1000 -e PGID=1000 \
   -v /opt/keepbay/data:/data -v /srv/files:/files \
-  0xxb/keepbay:1.0.0
+  0xxb/keepbay:latest
 ```
 
 ## 数据在哪里 {#data}
@@ -157,7 +157,7 @@ docker compose up -d
 
 ## 升级 {#upgrade}
 
-把 compose.yaml 中 `image` 的版本号改为新版本，然后：
+用 `latest` 时直接运行下面的命令；`image` 中写了固定的版本号时，先把版本号改为新版本：
 
 ```sh
 cd /opt/keepbay
@@ -165,7 +165,7 @@ sudo docker compose pull
 sudo docker compose up -d
 ```
 
-新版本启动时自动升级数据库，升级前在 `/data/backups/` 中留一份备份。系统设置 › 维护 中有新版本时提示，在 Docker 中不能在网页上更新。回到旧版本时改回原来的版本号，再用 `keepbay db:restore` 恢复升级前的备份。
+新版本启动时自动升级数据库，升级前在 `/data/backups/` 中留一份备份。系统设置 › 维护 中有新版本时提示，在 Docker 中不能在网页上更新。回到旧版本时，把 `image` 改为原来的版本号（如 `0xxb/keepbay:1.0.0`），再用 `keepbay db:restore` 恢复升级前的备份。
 
 ## 外网访问 {#remote-access}
 
