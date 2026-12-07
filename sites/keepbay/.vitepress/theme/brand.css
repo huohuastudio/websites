@@ -19,3 +19,16 @@
   --vp-c-brand-soft: color-mix(in srgb, #6cc5bc 16%, transparent);
   --vp-home-hero-name-background: linear-gradient(115deg, #6cc5bc 20%, #a9e4dd);
 }
+
+/* 首页的卡片加 1px 细线（2026-12-07 用户定，取代 W28 的不描边；共用主题和其他站点不变）。
+   范围：各版块的卡片（隐私、亮点、免费版、远程文件夹、通知、收件箱看板、价格卡片和对比表）；卡片中的小元素不加 */
+.sx :is(.kb-card, .card, .cell, .tree, .nt, .board:not(.stage > .board), .plan, .compare) {
+  border: 1px solid var(--sx-line);
+}
+
+/* 截图框（窗口、手机、卡片中的截图）：用向内收 1px 的描边，跟随圆角、不占尺寸（截图按固定像素宽度截取，加 border 会缩小 2px 而发虚），
+   在渐隐的截图上随遮罩一起淡出 */
+.sx :is(.sx-win, .phone, .kb-vis.shot, .crop.sx-fade-rb, .img.sx-fade-rb) {
+  outline: 1px solid var(--sx-line);
+  outline-offset: -1px;
+}
