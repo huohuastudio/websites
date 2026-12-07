@@ -58,7 +58,8 @@ sequenceDiagram
 2. 不限制请求体大小，至少要能容纳 16 MiB（16,777,216 字节）：网页上传时每块 16 MiB；[WebDAV](./webdav#reverse-proxy) 一次上传整个文件，要完全不限制
 3. 不缓冲响应，读超时不能过短：任务进度通过 SSE 长连接推送，下载大文件也需要较长时间
 4. 原样转发 Range 请求，不缓存响应：照片地图按需读取内置底图的一部分，视频播放和拖动进度条也依赖它
-5. 代理在其他机器上时，在 Keepbay 中设置[可信代理](#trusted-proxies)（1.0.0-beta.14 及更早的版本，代理在本机上也要设置）
+5. 原样转发 `Authorization` 请求头：[浏览器插件](./browser-extension)和[外部智能体](./agents)用它携带令牌
+6. 代理在其他机器上时，在 Keepbay 中设置[可信代理](#trusted-proxies)（1.0.0-beta.14 及更早的版本，代理在本机上也要设置）
 
 Keepbay 不使用 WebSocket，无需配置 `Upgrade` 相关的头。
 
