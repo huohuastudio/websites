@@ -147,10 +147,17 @@ h3 {
   min-height: 0;
 }
 
+/* 只有文字和大字的格子不设最小高度，按内容排：大字跟在说明后面，至少隔 40px。
+   与照片时间线同一行的格子仍随那一行拉高，大字贴底 */
 .word {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-height: 0;
+}
+
+.word .k {
+  margin-top: 40px;
 }
 
 .k {
@@ -170,6 +177,9 @@ h3 {
   .big {
     grid-column: span 2;
     grid-row: auto;
+  }
+
+  .big {
     min-height: 480px;
   }
 }

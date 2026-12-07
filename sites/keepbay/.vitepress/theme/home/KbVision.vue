@@ -22,7 +22,6 @@ onBeforeUnmount(() => cleanup?.())
         <p class="sx-lead">AI 能帮上多少忙，取决于它能看到多少资料。Keepbay 是放在您自己设备上的资料层：统一理解您的照片和文档，再按您定下的级别，有限度地交给 AI。</p>
       </div>
       <div ref="host" class="vz-root" />
-      <p class="more"><a href="./blog/why-keepbay">阅读完整的想法 ›</a></p>
     </div>
   </section>
 </template>
@@ -34,12 +33,6 @@ onBeforeUnmount(() => cleanup?.())
   font-size: 17px;
   font-weight: 600;
   line-height: 1.5;
-}
-
-.more {
-  margin: 48px 0 0;
-  text-align: center;
-  font-size: 17px;
 }
 </style>
 

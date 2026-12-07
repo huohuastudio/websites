@@ -39,7 +39,7 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <section class="sx-sec notify">
+  <section class="sx-sec sx-alt notify">
     <div class="sx-wrap sx-head center">
       <h2 class="sx-title">需要您知道的事，及时通知</h2>
       <p class="sx-lead">新版本、备份失败、磁盘离线、日期提醒、收到上传的文件，可以按种类打开或关闭。</p>

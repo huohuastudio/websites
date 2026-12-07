@@ -1,4 +1,4 @@
-// 截图脚本（screenshots.mjs）和录屏脚本（recordings.mjs）共用：连接哪个 Keepbay、登录、按接口查文件夹。
+// 截图、头像、分享图等脚本共用：连接哪个 Keepbay、登录、按接口查文件夹。
 // 环境变量：KEEPBAY_DEMO_URL（默认 https://demo.keepbay.app）、KEEPBAY_DEMO_USER、KEEPBAY_DEMO_PASSWORD（默认演示帐号）
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

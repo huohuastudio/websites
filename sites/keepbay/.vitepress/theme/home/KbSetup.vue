@@ -22,7 +22,7 @@ const rows = lines.map((line) => ({ ...line, words: line.text.split(' ').map((w)
 
 <template>
   <section class="sx-sec sx-alt">
-    <div class="sx-wrap grid">
+    <div class="sx-wrap grid rv">
       <div>
         <h2 class="sx-title">十分钟完成安装</h2>
         <p class="sx-lead">一个程序加一个 lib/ 目录，不用另装数据库、Web 服务器或运行环境。</p>

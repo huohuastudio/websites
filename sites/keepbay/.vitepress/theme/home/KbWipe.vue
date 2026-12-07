@@ -6,13 +6,13 @@ const names = 'IMG_20250104_100913 IMG_20250104_120959 IMG_20250111_100327 IMG_2
 </script>
 
 <template>
-  <section class="sx-sec wipe">
+  <section class="sx-sec sx-alt wipe">
     <div class="sx-wrap">
-      <div class="sx-head center">
+      <div class="sx-head center rv">
         <h2 class="sx-title">文件留在<wbr />原来的文件夹里</h2>
-        <p class="sx-lead">Keepbay 只读取文件并建立索引，不移动文件，也不改变目录结构。侧栏中是您已有的文件夹，名称和层级保持原样。</p>
+        <p class="sx-lead">Keepbay 只读取文件并建立索引，不移动文件，也不改变目录结构。侧栏中是您已有的文件夹，名称和层级保持原样。用终端、NAS 的共享或同步程序改动了文件，Keepbay 会发现变化，页面随即更新，不用手动扫描。</p>
       </div>
-      <div class="pair">
+      <div class="pair rv">
         <figure>
           <div class="sx-term" data-title="nas — ls">
             <div class="cmd"><b>$</b> ls /srv/nas/家庭相册/2025/日常</div>
@@ -24,10 +24,8 @@ const names = 'IMG_20250104_100913 IMG_20250104_120959 IMG_20250111_100327 IMG_2
           <figcaption>磁盘上的文件夹</figcaption>
         </figure>
         <figure>
-          <div class="sx-plate">
-            <div class="sx-win">
-              <KbShot name="files" size="wide" alt="Keepbay 中的同一个文件夹：日常相册中的照片排成网格，左侧是文件夹列表" />
-            </div>
+          <div class="sx-win kb-mac">
+            <KbShot name="files" size="wide" alt="Keepbay 中的同一个文件夹：日常相册中的照片排成网格，左侧是文件夹列表" />
           </div>
           <figcaption>Keepbay 中的同一个文件夹</figcaption>
         </figure>
@@ -37,7 +35,7 @@ const names = 'IMG_20250104_100913 IMG_20250104_120959 IMG_20250111_100327 IMG_2
 </template>
 
 <style scoped>
-/* 两栏等高：终端拉伸到与截图底板同高，两条说明在同一条线上 */
+/* 两栏等高：终端拉伸到与截图同高，两条说明在同一条线上 */
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -52,6 +50,13 @@ figure {
 
 figure > :first-child {
   flex: 1;
+}
+
+/* 两栏时行高只由截图决定：终端不参与计算高度（contain: size），拉伸到与截图同高，放不下的文件行藏在窗口底部 */
+@media (min-width: 861px) {
+  .sx-term {
+    contain: size;
+  }
 }
 
 .sx-term {

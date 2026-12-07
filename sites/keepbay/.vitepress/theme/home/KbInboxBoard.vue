@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 收件箱自动整理：收件箱中的三个文件、各自的目标文件夹和所用的规则，排成三行，静态显示；最后是整理完成的提示
+// 收件箱整理的示意（AI 一节中用）：收件箱中的三个文件、各自的目标文件夹和所用的规则，排成三行；最后是整理完成的提示
 const moves = [
   { type: 'PDF', name: '2026-03 洗衣机发票.pdf', folder: '家庭文档/票据', rule: '规则：名称包含"发票"' },
   { type: 'JPG', name: 'IMG_20260314_101522.jpg', folder: '家庭相册/2026/03', rule: '规则：图片，按年和月分子文件夹' },
@@ -8,37 +8,27 @@ const moves = [
 </script>
 
 <template>
-  <section class="sx-sec inbox">
-    <div class="sx-wrap">
-      <div class="sx-head center">
-        <h2 class="sx-title">收件箱自动整理<span class="sx-badge">专业版</span></h2>
-        <p class="sx-lead">新文件先放进收件箱，按您定的规则或 AI 的建议归档。只整理收件箱，不改动其他文件夹。</p>
-      </div>
-      <div class="board">
-        <div class="cols" aria-hidden="true">
-          <span>收件箱中的文件</span>
-          <span>移到</span>
-        </div>
-        <div v-for="m in moves" :key="m.name" class="move">
-          <div class="file"><b>{{ m.type }}</b><span>{{ m.name }}</span></div>
-          <svg class="arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M4 12h15M13 6l6 6-6 6" />
-          </svg>
-          <div class="dest">
-            <strong>{{ m.folder }}</strong>
-            <small>{{ m.rule }}</small>
-          </div>
-        </div>
-        <div class="undo">已整理 3 个文件<span>撤销</span></div>
+  <div class="board" role="img" aria-label="收件箱中的三个文件按规则或 AI 的建议移到各自的文件夹，下方提示已整理 3 个文件，可以撤销">
+    <div class="cols" aria-hidden="true">
+      <span>收件箱中的文件</span>
+      <span>移到</span>
+    </div>
+    <div v-for="m in moves" :key="m.name" class="move" aria-hidden="true">
+      <div class="file"><b>{{ m.type }}</b><span>{{ m.name }}</span></div>
+      <svg class="arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
+      <div class="dest">
+        <strong>{{ m.folder }}</strong>
+        <small>{{ m.rule }}</small>
       </div>
     </div>
-  </section>
+    <div class="undo" aria-hidden="true">已整理 3 个文件<span>撤销</span></div>
+  </div>
 </template>
 
 <style scoped>
 .board {
-  max-width: 920px;
-  margin: 0 auto;
   padding: 28px 32px 32px;
   border-radius: 28px;
   background: var(--sx-card);
