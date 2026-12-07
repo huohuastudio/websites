@@ -106,3 +106,27 @@ div.mermaid-diagram:empty {
 .vp-doc .matrix-table td:first-child {
   min-width: 10em;
 }
+
+/* 表格中居中的列（免费版、专业版这类短值列）表头不换行，否则列被挤窄时表头逐字竖排。
+   按 markdown-it 输出的 style="text-align:center;" 匹配，升级后输出格式变了要同步改 */
+.vp-doc th[style*="text-align:center"] {
+  white-space: nowrap;
+}
+
+/* 列表与段落同样的行高（默认主题的段落是 1.75，列表只有 24px，中文读起来比段落挤） */
+.vp-doc li {
+  line-height: 1.75;
+}
+
+/* 提示框中的字号和行高较小，列表跟随提示框 */
+.vp-doc .custom-block li {
+  line-height: inherit;
+}
+
+/* 本页目录（侧栏和窄屏的下拉）：长标题换行显示，不截断。单行时上下内边距加行高仍是 32px，与默认主题一样高 */
+ul.VPDocOutlineItem .outline-link {
+  padding-block: 6px;
+  line-height: 20px;
+  white-space: normal;
+  overflow: visible;
+}

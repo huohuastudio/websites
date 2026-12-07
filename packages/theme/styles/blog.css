@@ -496,15 +496,19 @@
   }
 }
 
-/* 最宽 86rem，与顶部导航栏的内容区（1440px 减去两侧 32px）对齐，更大的屏幕上不再加宽 */
+/*
+ * ≥ 1440px：正文 43rem（与文档页的正文同宽，每行约 43 个汉字），整体 79rem 居中。
+ * 正文区 63rem = 左栏和间隔 18rem + 正文 43rem + 右内边距 2rem，整体再加本页目录 16rem
+ * 正文再宽时每行超过 50 字，换行后不容易找到下一行的开头
+ */
 @media (min-width: 90rem) {
   .blog-post-header,
   .VPDoc:not(.has-sidebar):has(.blog-post-header) .container {
-    max-width: 86rem;
+    max-width: 79rem;
   }
 
   .VPDoc:not(.has-sidebar):has(.blog-post-header) .container > .content {
-    max-width: 70rem;
+    max-width: 63rem;
   }
 }
 
