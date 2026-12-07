@@ -66,7 +66,7 @@ onBeforeUnmount(() => observer?.disconnect())
       :plans="frontmatter.plans"
       :rows="frontmatter.pricing.rows"
     >
-      <p>专业版一次购买、永久使用，含 1 年更新；之后可以续费一年更新（¥79），不续费也可以继续使用，安全修复始终免费。专业版将在 1.0.0 正式版发布时开始销售。</p>
+      <p>专业版一次购买、永久使用，含 1 年更新；之后可以续费一年更新（¥79），不续费也可以继续使用，安全修复始终免费。</p>
     </SxPlans>
     <KbSetup />
     <SxFaq :items="frontmatter.faq">
