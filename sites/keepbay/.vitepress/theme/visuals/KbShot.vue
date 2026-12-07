@@ -3,19 +3,18 @@ import { withBase } from 'vitepress'
 import manifest from '../screenshots.json'
 
 // 界面截图（public/screenshots/ 中由 scripts/screenshots.mjs 生成，尺寸见 screenshots.json）：浅色、深色各一张，按网站当前的主题显示其中一张；
-// 有手机截图（mobile）时，首页舞台不固定的手机宽度下（≤760px，与 showcase.css 一致）换用手机截图；card 是卡片中的局部图，compact、panel 是搜索一节结果区的截图。
+// 有手机截图（mobile）时，首页舞台不固定的手机宽度下（≤760px，与 showcase.css 一致）换用手机截图；card 是卡片中的局部图，compact 是搜索一节卡片中的截图。
 // size 指定只用其中一种（如只用宽屏截图、只用手机截图），不随页面宽度切换；fit 时铺满容器（object-fit: cover，位置用 style 中的 object-position 调）。
 // 浅色、深色和两种尺寸都渲染出来，由 CSS 按 <html> 上的 dark 类和页面宽度显示其中一张：服务端渲染与客户端一致，不会水合不一致。
 // 都懒加载：不显示的那几张不会下载。class、style 等属性加到每一张图片上。
 // 清单中有 dpr 的截图，卡片的局部图另有按显示尺寸出的 1 倍、1.25 倍图，用 srcset 按屏幕挑选（2 倍屏用主图），1:1 显示不再缩小
 defineOptions({ inheritAttrs: false })
 
-type Size = 'wide' | 'mobile' | 'compact' | 'panel' | 'card'
+type Size = 'wide' | 'mobile' | 'compact' | 'card'
 
 const props = defineProps<{ name: keyof typeof manifest; alt: string; size?: 'wide' | 'mobile'; fit?: boolean }>()
 
-// 清单中的 detail 是截图脚本记下的推近区域，首页现在不推近，不用
-const { detail: _detail, dpr, ...sizes }: Partial<Record<Size, number[]>> & { detail?: number[]; dpr?: number[] } = manifest[props.name]
+const { dpr, ...sizes }: Partial<Record<Size, number[]>> & { dpr?: number[] } = manifest[props.name]
 const variants = Object.entries(sizes)
   .filter(([size]) => !props.size || size === props.size)
   .map(([size, [width, height]]) => ({ size, width, height }))
@@ -58,7 +57,6 @@ const responsive = !props.size && !!sizes.mobile
   height: 100%;
   object-fit: cover;
 }
-
 
 :root.dark .kb-shot-light,
 :root:not(.dark) .kb-shot-dark {

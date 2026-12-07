@@ -1,6 +1,5 @@
 // 首页用的界面截图：登录演示站，按 shots 中的设置打开页面，每种尺寸各截浅色、深色两张，转成 WebP 存到 public/screenshots/，
 // 截了哪几种尺寸、宽高多少写进 .vitepress/theme/screenshots.json（KbShot.vue 按它渲染）。
-// 首页要推近的截图（标了 zoom）另存推近后看到的区域的高清图，区域写进清单（见 detailRegion）。
 // Keepbay 的界面改了以后重新运行（W10，docs/plan.md）。在本机运行，不进 Cloudflare 的构建。
 //
 // 用法：pnpm --filter ./sites/keepbay shots [名称...]
@@ -21,11 +20,10 @@ const out = join(site, 'public/screenshots')
 const manifestFile = join(site, '.vitepress/theme/screenshots.json')
 
 // 截图的尺寸（W31：卡片中的局部图，首页上界面文字的显示尺寸不小于原尺寸的 0.85，Windows 1 倍屏上才看得清；wide 大图除外，见下。docs/plan.md）：
-// - wide：1280 × 800 按 1.6 倍截，得到 2048 × 1280。首屏、揭开对照、AI、亮点轮播、格式小卡片显示完整界面的大图。
+// - wide：1280 × 800 按 1.6 倍截，得到 2048 × 1280。首屏、文件夹对照、AI、亮点轮播、地点显示完整界面的大图。
 //   W31 曾改为 1024 × 640，窗口太矮，侧栏底部的「设置」等被截掉，用户定改回 1280 × 800（大图的文字小于 0.85 倍，接受）
 // - mobile：390 × 700 按 3 倍截，得到 1170 × 2100，在官网的手机宽度下换用这张，整页缩小后的宽屏截图看不清
-// - compact：400 × 430 按 3 倍截，得到 1200 × 1290，放在首页搜索一节的结果区，界面按手机布局显示。高度正好放下搜索的前三条结果
-// - panel：480 × 400 按 3 倍截，得到 1440 × 1200，放在首页搜索一节的结果区（宽屏下约 480 × 396），界面按手机布局显示
+// - compact：400 × 430 按 3 倍截，得到 1200 × 1290，放在首页搜索一节的卡片中（只露出上部），界面按手机布局显示。高度正好放下搜索的前三条结果
 // - card：卡片中的局部图，只截与说明相关的部分。截图窗口和截取的区域在各张截图的 card 中设定（见 shots），按 2 倍截。
 //   区域与卡片中截图框的宽高比相同，宽度约为截图框最大显示宽度 ÷ 0.9（见下面的 slots）。
 //   截图框宽度固定的（card 中写了显示宽度 show），按显示尺寸出 1 倍、1.25 倍、2 倍三张，首页按屏幕挑选、1:1 显示，
@@ -35,7 +33,6 @@ const sizes = {
   wide: { suffix: '', viewport: { width: 1280, height: 800 }, scale: 1.6 },
   mobile: { suffix: '-mobile', viewport: { width: 390, height: 700 }, scale: 3 },
   compact: { suffix: '', viewport: { width: 400, height: 430 }, scale: 3 },
-  panel: { suffix: '', viewport: { width: 480, height: 400 }, scale: 3 },
   card: { suffix: '', scale: 2 },
 }
 // 写了 show 的 card 截图，除 2 倍的主图外另出的倍数，文件名为 <名称>-<倍数>x-<主题>.webp
@@ -48,10 +45,6 @@ const densities = [1, 1.25]
 const slots = {
   privacy: { width: 538, height: 587, show: 592 },
 }
-
-// 首页推近时最多放大 2 倍（zoom.ts），宽度 1000px 的截图框在 2 倍屏上推近后要约 4000 像素宽的图才清晰：
-// 标了 zoom 的截图，宽屏按 3 倍截一次，缩成宽屏的尺寸作主图，推近后看到的区域从同一张图中裁出，主图和高清图出自同一个画面
-const detailScale = 3
 
 // 以下是几张截图共用的页面设置
 
@@ -117,13 +110,12 @@ const photos = {
  * 要截的页面。path：按接口查到 ID 后返回页面地址；sizes：截哪几种尺寸；prepare：页面加载完、截图前的操作；
  * card：card 尺寸的截取区域的宽高（width、height）、截图窗口（viewport，不写时与区域同大）和左上角的位置（at，返回 CSS 像素的 x、y，
  * 不写时为窗口左上角；超出窗口时移回窗口内）；
- * zoom：首页推近到哪一部分，返回它在页面上的范围（见 bounds）；
  * view：文件夹的视图（Keepbay 存在浏览器本地，键为 keepbay.views.<用户 ID>）；storage：写进 localStorage 的项；session：按接口查到后写进 sessionStorage 的项；
  * local：只在本机实例上截。
  * 首页上同一个界面放在不同大小的格子中时，各截一张（名称不同），每张按自己的格子取景
  */
 const shots = [
-  // 以下是显示完整界面的大图：首屏、揭开对照、AI
+  // 以下是显示完整界面的大图：首屏、文件夹对照、AI
   {
     name: 'files',
     sizes: ['wide', 'mobile'],
@@ -133,8 +125,6 @@ const shots = [
     view: { view: 'grid', sort: 'name', desc: true, dirsFirst: true, iconSize: 160, square: false },
     // 宽屏右侧的信息栏关掉（开关记在浏览器本地），照片占满宽度
     storage: { 'keepbay.infoPanel': 'false' },
-    // 首页揭开对照一节推近到侧栏的文件夹列表（「文件夹」标题和其下的各个文件夹）
-    zoom: (page) => bounds(page.getByRole('navigation', { name: '导航' }).getByText('文件夹', { exact: true }).locator('..')),
   },
   {
     // AI 桌面中问保修期的对话（快照中预先问好的，不调用模型）
@@ -142,25 +132,24 @@ const shots = [
     sizes: ['wide', 'mobile'],
     path: async () => '/?view=desk',
     session: async (request) => ({ 'keepbay.chat': await conversationId(request, '家里哪些电器还在保修期内') }),
-    // 输入框处演示站专有的说明不进截图（本机实例上没有这一行）
-    prepare: (page) => onDemo && page.getByText('演示站点不能和 AI 对话').evaluate((el) => el.remove()),
-    // 推近到回答中的保修期限表（电器、剩余保修期限和对应的文件）
-    zoom: (page) => bounds(page.locator('table')),
+    // 输入框处演示站专有的说明不进截图（本机实例上没有这一行）。手机宽度下对话放不下，打开时停在回答末尾，
+    // 把提问滚到对话区顶部，画面从提问开始（宽屏下整段对话放得下，滚动不起作用）
+    prepare: async (page) => {
+      if (onDemo) await page.getByText('演示站点不能和 AI 对话').evaluate((el) => el.remove())
+      await page.getByText('家里哪些电器还在保修期内').first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.waitForTimeout(300)
+    },
   },
   {
     // 重要日期提醒（快照中预先找好的）。收件箱的 AI 建议在快照中写成了"虚构的样本"，不用
     name: 'reminders',
     sizes: ['wide', 'mobile'],
     path: async () => '/reminders',
-    // 推近到最前面的三条提醒（到期日和原文摘录）
-    zoom: (page) => bounds(page.getByRole('list').first().locator(':scope > li:nth-child(-n+3)')),
   },
   {
     name: 'ai-calls',
     sizes: ['wide', 'mobile'],
     ...aiCalls,
-    // 推近到最前面的三条记录（两次搜索和一条后台处理，标明本地处理、未发送到云端）
-    zoom: (page) => bounds(page.locator('section').filter({ has: page.getByRole('heading', { name: '调用记录', exact: true }) }).locator('ul > li:nth-child(-n+3)')),
   },
   {
     // 按画面搜照片，只看图片
@@ -181,28 +170,6 @@ const shots = [
         if (hidden.length < 3 || hidden.some((el) => !el)) throw new Error('搜索页上找不到要隐藏的按钮或大小列')
         for (const el of hidden) el.style.visibility = 'hidden'
       }),
-  },
-  {
-    // 按画面搜照片后，在结果页上打开一张横向的照片：照片占画面的大部分，下方的缩略图条列出全部结果。
-    // 结果页上打开的查看器按结果的顺序翻页，标题栏显示第几项
-    name: 'search-viewer',
-    local: true,
-    sizes: ['panel'],
-    path: async (request) => {
-      const params = { q: '京都的寺庙', kind: 'image' }
-      const res = await request.get(`/api/v1/search?${new URLSearchParams(params)}`)
-      if (!res.ok()) throw new Error(`搜索失败：${res.status()}`)
-      const item = (await res.json()).items?.find((it) => it.name === 'IMG_20241004_100844.jpg')
-      if (!item) throw new Error('搜索结果中没有 IMG_20241004_100844.jpg')
-      return `/search?${new URLSearchParams({ ...params, view: item.id })}`
-    },
-    prepare: async (page) => {
-      // 缩略图条在手机布局下默认收起
-      await page.getByRole('button', { name: '显示缩略图' }).click()
-      await page.getByRole('button', { name: '隐藏缩略图' }).waitFor()
-      await imagesLoaded(page)
-      await hideFileNav(page)
-    },
   },
   // 以下是「了解亮点」轮播的卡片：卡片较宽（816 × 510），放完整界面，与首屏一样按 wide 截（用户定，W31）。第 6 张用上面的 desk
   {
@@ -256,52 +223,11 @@ const shots = [
       await page.getByRole('button', { name: '全部下载' }).waitFor({ timeout: 10_000 })
     },
   },
-  // 以下是「在网页中直接打开」的五张小卡片：完整界面（1280 × 800，按 1.6 倍），看得出是在网页中打开的（2026-11-19 用户定）。
-  // 照片、视频与亮点轮播的查看器、视频大图用不同的文件，首页上不出现同样的画面。表格、Word 用查看器自带的预览（演示站没有部署在线编辑器）
-  {
-    // 照片时间线：滚到春节的一组照片
-    name: 'format-photos',
-    sizes: ['wide'],
-    ...photos,
-  },
-  {
-    // Excel 表格：表格画出来以后上方显示单元格的提示
-    name: 'format-sheet',
-    sizes: ['wide'],
-    path: (request) => viewerPath(request, ['家庭文档', '家庭'], '2025 年家庭开支.xlsx'),
-    prepare: async (page) => {
-      await page.getByText('点单元格查看完整内容').waitFor({ timeout: 15_000 })
-      await page.waitForTimeout(500)
-    },
-  },
-  {
-    // 视频：日常中的另一段视频，停在第 5 秒
-    name: 'format-video',
-    sizes: ['wide'],
-    ...video,
-    path: (request) => viewerPath(request, ['家庭相册', '2025', '日常'], 'VID_20251003_091237.mp4'),
-  },
-  {
-    // Word 文档：在沙箱 iframe 中渲染，等到其中有内容
-    name: 'format-doc',
-    sizes: ['wide'],
-    path: (request) => viewerPath(request, ['林海的工作', '项目'], '周报-2026-第45周.docx'),
-    prepare: async (page) => {
-      await page.frameLocator('iframe[title="周报-2026-第45周.docx"]').locator('body *').first().waitFor({ timeout: 15_000 })
-      await page.waitForTimeout(1000)
-    },
-  },
-  {
-    // 查看器中的照片：京都的另一张
-    name: 'format-raw',
-    sizes: ['wide'],
-    path: (request) => viewerPath(request, ['家庭相册', '2024', '2024-10 京都'], 'IMG_20241005_154709.jpg'),
-  },
   // 以下是「免费版就是完整的私有云盘」的格子
   {
-    // 照片页的「地点」：上方是照片地图（内置的离线底图，按位置聚合），下面是城市卡片。首页「人物、宠物和地点」一节的第三幕
+    // 照片页的「地点」：上方是照片地图（内置的离线底图，按位置聚合），下面是城市卡片。首页「人物、宠物和地点」一节的卡片，只用宽屏截图
     name: 'places',
-    sizes: ['wide', 'mobile'],
+    sizes: ['wide'],
     path: async () => '/photos?tab=places',
     storage: { 'keepbay.infoPanel': 'false' },
     prepare: async (page) => {
@@ -309,8 +235,6 @@ const shots = [
       await page.locator('.kb-photo-map .maplibregl-marker').first().waitFor({ timeout: 20_000 })
       await page.waitForTimeout(2500)
     },
-    // 首页推近到地图上照片聚在一起的地方（各个聚合点合起来的范围）
-    zoom: (page) => bounds(page.locator('.kb-photo-map .maplibregl-marker')),
   },
   {
     // 照片时间线：截取区域放在图标栏（56px，768–1023px 宽时侧栏收成图标栏）右边。
@@ -367,15 +291,6 @@ const shots = [
   },
 ]
 
-/** locator 选中的元素合起来在页面上的范围（CSS 像素）。一个也没有选中时报错（Keepbay 的界面改了） */
-async function bounds(locator) {
-  const rects = await locator.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
-  if (!rects.length) throw new Error('页面上找不到要推近或截取的部分')
-  const x = Math.min(...rects.map((r) => r.left))
-  const y = Math.min(...rects.map((r) => r.top))
-  return { x, y, width: Math.max(...rects.map((r) => r.right)) - x, height: Math.max(...rects.map((r) => r.bottom)) - y }
-}
-
 /** 截取的范围（CSS 像素）：左上角按 at 算出（不写时为窗口左上角），超出窗口时移回窗口内 */
 async function clipOf(page, { viewport, clip: { width, height }, at }) {
   const { x, y } = (await at?.(page)) ?? { x: 0, y: 0 }
@@ -394,22 +309,6 @@ function sizeOf(shot, name) {
 /** 在线编辑器（ONLYOFFICE）所在的 iframe：查看器中的 iframe 里再嵌一层 */
 function editorFrame(page) {
   return page.frameLocator('iframe').frameLocator('iframe')
-}
-
-/**
- * 推近后看到的区域：要推近的部分 rect 放在中间，四周各留画面的 2%，宽高占画面的百分比相同（与画面同比例），
- * 至少占画面的一半（最多放大 2 倍），不超出画面。返回裁剪 width × height 的截图用的像素范围 [x, y, 宽, 高]
- */
-function detailRegion(rect, viewport, width, height) {
-  const pct = (v, total) => (v / total) * 100
-  const size = Math.min(100, Math.max(50, pct(rect.width, viewport.width) + 4, pct(rect.height, viewport.height) + 4))
-  const start = (from, length, total) => Math.min(Math.max(pct(from + length / 2, total) - size / 2, 0), 100 - size)
-  return [
-    Math.round((start(rect.x, rect.width, viewport.width) / 100) * width),
-    Math.round((start(rect.y, rect.height, viewport.height) / 100) * height),
-    Math.round((size / 100) * width),
-    Math.round((size / 100) * height),
-  ]
 }
 
 /** 把设置页中的一节滚到顶部，标题上方留一点空（name 是这一节的标题，页面顶部的标题栏不算）。 */
@@ -501,12 +400,10 @@ function cardWebp(name, png) {
   writeFileSync(join(out, `${name}.webp`), lossless.length <= lossy.length ? lossless : lossy)
 }
 
-/** 截一张。返回文件名；推近用的高清图另存为 <名称>-detail-<主题>.webp，同时返回推近后看到的区域占画面的百分比 [x, y, 宽, 高] */
+/** 截一张，返回文件名 */
 async function shoot(browser, shot, sizeName, scheme) {
   const size = sizeOf(shot, sizeName)
-  const detail = shot.zoom && sizeName === 'wide'
-  const scale = detail ? detailScale : size.scale
-  const context = await newContext(browser, { viewport: size.viewport, scale, scheme, view: shot.view })
+  const context = await newContext(browser, { viewport: size.viewport, scale: size.scale, scheme, view: shot.view })
   try {
     const path = await shot.path(context.request)
     if (shot.storage) await seed(context, 'localStorage', shot.storage)
@@ -520,8 +417,6 @@ async function shoot(browser, shot, sizeName, scheme) {
     await page.waitForTimeout(300)
     const file = `${shot.name}${size.suffix}-${scheme}`
     const png = await page.screenshot({ clip: await clipOf(page, size) })
-    // PNG 从标准输入交给 cwebp
-    const webp = (name, args = []) => execFileSync('cwebp', ['-quiet', '-q', '82', ...args, '-o', join(out, `${name}.webp`), '--', '-'], { input: png })
     if (sizeName === 'card') {
       cardWebp(file, png)
       if (size.show) {
@@ -531,22 +426,11 @@ async function shoot(browser, shot, sizeName, scheme) {
           cardWebp(`${shot.name}-${d}x-${scheme}`, resized)
         }
       }
-      return { file }
+      return file
     }
-    if (!detail) {
-      webp(file)
-      return { file }
-    }
-    // 按 k 倍截图的宽高（像素）
-    const pixels = (k) => [size.viewport.width, size.viewport.height].map((v) => Math.round(v * k))
-    const [width, height] = pixels(scale)
-    const crop = detailRegion(await shot.zoom(page), size.viewport, width, height)
-    webp(file, ['-resize', ...pixels(size.scale).map(String)])
-    webp(`${shot.name}-detail-${scheme}`, ['-crop', ...crop.map(String)])
-    // 按裁剪的像素换算回百分比（保留三位小数），与高清图的范围完全一致
-    const [x, y, w, h] = crop
-    const region = [x / width, y / height, w / width, h / height].map((v) => Math.round(v * 1e5) / 1e3)
-    return { file, region }
+    // PNG 从标准输入交给 cwebp
+    execFileSync('cwebp', ['-quiet', '-q', '82', '-o', join(out, `${file}.webp`), '--', '-'], { input: png })
+    return file
   } finally {
     await context.close()
   }
@@ -565,20 +449,11 @@ async function browserFor(shot) {
   browsers[key] ??= await chromium.launch(shot.chrome ? { channel: 'chrome' } : {})
   return browsers[key]
 }
-// 推近后看到的区域（按名称）：浅色、深色的界面布局相同，两次算出的区域不同时报错
-const regions = {}
 try {
   for (const shot of selected) {
     for (const size of shot.sizes) {
       for (const scheme of ['light', 'dark']) {
-        const { file, region } = await shoot(await browserFor(shot), shot, size, scheme)
-        console.log(`${file}.webp`)
-        if (!region) continue
-        if (regions[shot.name] && `${regions[shot.name]}` !== `${region}`) {
-          throw new Error(`${shot.name} 浅色、深色推近的区域不同：${regions[shot.name]}、${region}`)
-        }
-        regions[shot.name] = region
-        console.log(`  推近区域 ${region.join(', ')}`)
+        console.log(`${await shoot(await browserFor(shot), shot, size, scheme)}.webp`)
       }
     }
   }
@@ -586,7 +461,7 @@ try {
   await Promise.all(Object.values(browsers).map((b) => b.close()))
 }
 
-// 尺寸清单：只更新这次截了的，按 shots 中的顺序排列，去掉 shots 中已经没有的。推近的区域记在 detail 中
+// 尺寸清单：只更新这次截了的，按 shots 中的顺序排列，去掉 shots 中已经没有的
 const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'))
 for (const shot of selected) {
   manifest[shot.name] = Object.fromEntries(
@@ -595,7 +470,6 @@ for (const shot of selected) {
       return [name, [Math.round(clip.width * scale), Math.round(clip.height * scale)]]
     }),
   )
-  if (regions[shot.name]) manifest[shot.name].detail = regions[shot.name]
   // 另出的倍数（KbShot 按它写 srcset）
   if (shot.card?.show) manifest[shot.name].dpr = densities
 }
