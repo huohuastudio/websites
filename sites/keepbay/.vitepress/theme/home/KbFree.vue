@@ -201,6 +201,7 @@ h3 {
 
   .k {
     padding: 0 24px 24px;
+    font-size: 36px;
   }
 
   .img {

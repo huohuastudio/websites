@@ -205,9 +205,10 @@ h3 {
 }
 
 .note {
+  max-width: 760px;
   margin: 8px 0 0;
-  color: var(--sx-text-3);
-  font-size: 14px;
+  color: var(--sx-text-2);
+  font-size: 16px;
 }
 
 /* 窄屏、视口太矮、减少动态效果：不堆叠，高度随内容 */

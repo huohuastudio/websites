@@ -1,163 +1,74 @@
 <script setup lang="ts">
-import { isFlat, pinProgress, prefersReducedMotion, seg, useScrollFrame } from '@huohuastudio/theme/showcase'
 import { useData, withBase } from 'vitepress'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import manifest from '../recordings.json'
 
-// 录屏随滚动播放：在终端中移动三张照片（终端随后移出画面），Keepbay 发现变化，照片出现在页面中。左侧三段说明随进度切换。
-// 录屏由 scripts/recordings.mjs 生成：folders-<主题>-scrub.webm（VP9）和 .mp4（H.264），每 6 帧一个关键帧，拖动时跳得快；
-// 浅色、深色随网站的主题切换。舞台不固定时循环播放；减少动态效果时只显示照片出现后的结果帧
-const { isDark } = useData()
+// 文件夹的变化自动同步：左边三步说明，右边是录屏（在终端中移动三张照片，Keepbay 发现变化，照片出现在页面中）。
+// 录屏不自动播放：封面上只有一个播放按钮，点了以后才显示播放控件（控件压在录屏底部的终端上，未播放时不显示）。
+// 浅色、深色各一段，按网站的主题显示其中一段（kb-shot-light、kb-shot-dark 的显示规则在 KbShot 中）。
+// 录屏由 scripts/recordings.mjs 生成，mp4（H.264）在前，播不了时用 webm
 const [width, height] = manifest.folders.size
+const src = (scheme: string, ext: string) => withBase(`/recordings/folders-${scheme}-scrub.${ext}`)
+const poster = (scheme: string) => withBase(`/recordings/folders-${scheme}.webp`)
 
-// 滚动进度和录屏时间（秒）的对应关系：0.34 时刚回车，0.62 时照片即将出现，之后停在结果画面（照片出现 1.5 秒后录屏淡回首帧，不播淡出）。
-// 回车和照片出现的时间由录屏脚本记下，浅色、深色各一组
-const keys = Object.fromEntries(
-  (['light', 'dark'] as const).map((scheme) => {
-    const { enter, appear } = manifest.folders[scheme]
-    return [scheme, [[0, 0], [0.34, enter + 0.1], [0.62, appear - 0.1], [0.8, appear + 0.3], [1, appear + 0.7]]]
-  }),
-) as Record<'light' | 'dark', number[][]>
+const { isDark } = useData()
+const root = ref<HTMLElement>()
+const started = ref(false)
+
+// 切换浅色、深色时换成另一段录屏：停下正在播放的那段，回到封面和播放按钮
+watch(isDark, () => {
+  root.value?.querySelectorAll('video').forEach((v) => v.pause())
+  started.value = false
+})
+
+/** 播放当前主题对应的那段录屏（另一段被隐藏，offsetParent 为 null） */
+function play(e: MouseEvent) {
+  const box = (e.currentTarget as HTMLElement).parentElement!
+  const video = [...box.querySelectorAll('video')].find((v) => v.offsetParent)
+  started.value = true
+  video?.play()
+}
 
 const steps = [
   { title: '在终端中移动三张照片', text: 'NAS 的共享、Syncthing 或其他程序对文件夹做的改动，同样会被发现。' },
   { title: 'Keepbay 发现了变化', text: '等目录 3 秒没有新的变化，确认文件已经写完，再更新索引。' },
   { title: '照片出现在页面中', text: '不用刷新页面，也不用手动扫描。' },
 ]
-
-const root = ref<HTMLElement>()
-const bar = ref<HTMLElement>()
-const video = ref<HTMLVideoElement>()
-const step = ref(0)
-
-const scheme = () => (isDark.value ? 'dark' : 'light')
-
-function toTime(p: number) {
-  const k = keys[scheme()]
-  for (let i = 1; i < k.length; i++) {
-    if (p <= k[i][0]) return k[i - 1][1] + ((p - k[i - 1][0]) / (k[i][0] - k[i - 1][0])) * (k[i][1] - k[i - 1][1])
-  }
-  return k[k.length - 1][1]
-}
-
-let still = false
-// 接近视口时才加载录屏
-let near = false
-let visible = false
-// 最近一次的滚动进度：切换浅色、深色时按新录屏的时间点重新计算目标时间
-let progress = 0
-let want = 0
-let seeking = false
-
-function load() {
-  const v = video.value!
-  if (still) {
-    v.poster = withBase(`/recordings/folders-${scheme()}-end.webp`)
-    return
-  }
-  v.poster = withBase(`/recordings/folders-${scheme()}.webp`)
-  if (!near) return
-  // mp4 更小（约 1.5 MB，webm 约 2.3 MB），能播 H.264 的浏览器都用它
-  const type = v.canPlayType('video/mp4; codecs="avc1.64001f"') ? 'mp4' : 'webm'
-  seeking = false
-  want = toTime(progress)
-  v.src = withBase(`/recordings/folders-${scheme()}-scrub.${type}`)
-  play()
-}
-
-/** 跳到 want；上一次跳转完成前不再跳，完成后按最新的 want 再跳。 */
-function seek() {
-  const v = video.value!
-  if (seeking || !v.duration || Math.abs(v.currentTime - want) < 1 / 30) return
-  seeking = true
-  v.currentTime = want
-}
-
-function onReady() {
-  seeking = false
-  // 舞台不固定时循环播放，不再追踪滚动对应的时间
-  if (!isFlat()) seek()
-}
-
-let nearObserver: IntersectionObserver | undefined
-let visibleObserver: IntersectionObserver | undefined
-
-onMounted(() => {
-  still = prefersReducedMotion()
-  load()
-  if (still) return
-  nearObserver = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting || near) return
-      near = true
-      nearObserver?.disconnect()
-      load()
-    },
-    { rootMargin: '100% 0px' },
-  )
-  nearObserver.observe(root.value!)
-  visibleObserver = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    play()
-  })
-  visibleObserver.observe(video.value!)
-})
-
-onBeforeUnmount(() => {
-  nearObserver?.disconnect()
-  visibleObserver?.disconnect()
-})
-
-watch(isDark, () => load())
-
-/** 舞台不固定时：在视口中循环播放，离开视口暂停。 */
-function play() {
-  const v = video.value!
-  if (still || !isFlat()) return
-  v.loop = true
-  if (visible && v.paused && v.src) v.play().catch(() => {})
-  else if (!visible && !v.paused) v.pause()
-}
-
-useScrollFrame((frameStill) => {
-  if (frameStill) return
-  if (isFlat()) return play()
-  const v = video.value!
-  if (!v.paused) v.pause()
-  v.loop = false
-  const p = seg(pinProgress(root.value!), 0.04, 0.94)
-  progress = p
-  want = toTime(p)
-  seek()
-  bar.value!.style.setProperty('--t', String(p))
-  step.value = p < 0.34 ? 0 : p < 0.66 ? 1 : 2
-}, root)
 </script>
 
 <template>
-  <section ref="root" class="sx-pin scrub">
-    <div class="sx-stage">
-      <div>
-        <div class="steps">
-          <div v-for="(s, i) in steps" :key="s.title" class="s" :class="{ on: i === step }">
-            <h2 class="sx-title">{{ s.title }}</h2>
+  <section ref="root" class="sx-sec sx-alt scrub">
+    <div class="sx-wrap kb-row">
+      <div class="kb-text">
+        <h2 class="sx-title kb-h">在外部改动文件，页面随即更新</h2>
+        <ol class="steps">
+          <li v-for="s in steps" :key="s.title">
+            <h3>{{ s.title }}</h3>
             <p>{{ s.text }}</p>
-          </div>
-        </div>
-        <div ref="bar" class="bar"><i /></div>
+          </li>
+        </ol>
       </div>
       <div class="sx-plate">
         <div class="sx-win">
           <video
-            ref="video"
+            v-for="scheme in ['light', 'dark']"
+            :key="scheme"
+            :class="`kb-shot-${scheme}`"
             :style="{ aspectRatio: `${width} / ${height}` }"
+            :poster="poster(scheme)"
+            :controls="started"
             muted
             playsinline
-            preload="auto"
+            preload="none"
             aria-label="录屏：在终端中执行 mv ~/手机相册/*.jpg .，把三张照片移进家庭相册的「2025-07 海边」文件夹，几秒后 Keepbay 的文件页面中出现这三张照片，没有刷新页面"
-            @loadedmetadata="onReady"
-            @seeked="onReady"
-          />
+          >
+            <source :src="src(scheme, 'mp4')" type="video/mp4" />
+            <source :src="src(scheme, 'webm')" type="video/webm" />
+          </video>
+          <button v-if="!started" class="play" type="button" @click="play">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6l14 8-14 8z" fill="currentColor" /></svg>
+            播放录屏
+          </button>
         </div>
       </div>
     </div>
@@ -165,94 +76,72 @@ useScrollFrame((frameStill) => {
 </template>
 
 <style scoped>
-.scrub {
-  --sx-run: 240vh;
-}
-
-.sx-stage {
-  display: grid;
-  grid-template-columns: 4fr 7fr;
-  gap: 64px;
-  align-items: center;
-  padding-inline: max(24px, calc((100vw - var(--kb-wrap)) / 2 + 24px));
-}
-
 .steps {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
   position: relative;
-  min-height: 200px;
+  padding-left: 44px;
+  counter-increment: step;
 }
 
-.s {
+.steps li + li {
+  margin-top: 24px;
+}
+
+/* 步骤序号：圆圈中的数字 */
+.steps li::before {
+  content: counter(step);
   position: absolute;
-  inset: 0 0 auto;
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s, transform 0.5s var(--sx-ease);
+  left: 0;
+  top: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sx-card);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
 }
 
-.s.on {
-  opacity: 1;
-  transform: none;
+.steps h3 {
+  font-size: 21px;
+  line-height: 1.5;
+  font-weight: 600;
 }
 
-.steps .s .sx-title {
-  font-size: clamp(30px, 3.2vw, 44px);
+.steps p {
+  margin: 4px 0 0;
 }
 
-.s p {
-  margin: 16px 0 0;
-  color: var(--sx-text-2);
+video {
+  width: 100%;
+  height: auto;
 }
 
-.bar {
-  max-width: 280px;
-  height: 3px;
-  margin-top: 40px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--sx-line);
+/* 封面中央的播放按钮 */
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px 12px 16px;
+  border-radius: 980px;
+  background: rgba(29, 29, 31, 0.82);
+  color: #fff;
+  font-size: 17px;
+  transform: translate(-50%, -50%);
+  transition: background-color 0.2s;
 }
 
-.bar i {
-  display: block;
-  width: calc(var(--t, 0) * 100%);
-  height: 100%;
-  background: var(--sx-text);
-}
-
-/* 录屏中是白色界面，放在底板（.sx-plate）上，免得与白色背景融在一起；底板四周的留白加上录屏仍不超过舞台高度 */
-.sx-win video {
-  max-height: calc(var(--sx-vh) * 0.8);
-  object-fit: contain;
-  background: var(--sx-alt);
-}
-
-/* 舞台不固定：三段说明都显示，不要进度条 */
-@media (max-width: 760px), (max-height: 640px), (prefers-reduced-motion: reduce) {
-  .steps {
-    min-height: 0;
-  }
-
-  .s {
-    position: static;
-    margin-bottom: 24px;
-    opacity: 1;
-    transform: none;
-  }
-
-  .bar {
-    display: none;
-  }
-
-  .sx-win video {
-    max-height: none;
-  }
-}
-
-@media (max-width: 760px) {
-  .sx-stage {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
+.play:hover {
+  background: rgba(29, 29, 31, 0.95);
 }
 </style>

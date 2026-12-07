@@ -74,4 +74,70 @@ const { frontmatter } = useData()
 .kb-home > section:not(#pricing, #faq, #start) .sx-wrap {
   max-width: var(--kb-wrap);
 }
+
+/* 浅色下的次要文字比共用主题的深一些：共用的 #86868b 在白底、浅灰底上对比度只有 3.3～3.6，读起来费力。
+   深色下沿用共用主题的值（.dark .sx 的优先级更高） */
+html:not(.dark) .kb-home {
+  --sx-text-2: #56565b;
+  --sx-text-3: #6e6e73;
+}
+
+/* 价格下方的说明：与正文同色，字号不小于 16px */
+.kb-home #pricing .after {
+  color: var(--sx-text-2);
+  font-size: 16px;
+}
+
+/*
+ * 图文行：左边文字、右边配图，.flip 时左右对调；同一版块中的几行上下排列。
+ * 窄屏（≤ 860px）时文字在上、配图在下
+ */
+.kb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 72px;
+  align-items: center;
+}
+
+.kb-row.flip > :first-child {
+  order: 2;
+}
+
+.kb-row + .kb-row {
+  margin-top: clamp(72px, 9vw, 120px);
+}
+
+/* 图文行中的标题：版块只有一行时用 h2（.kb-h），有几行时用 h3（.kb-h3） */
+.kb-home .kb-h {
+  font-size: clamp(32px, 3.6vw, 44px);
+}
+
+.kb-home .kb-h3 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kb-text p {
+  margin: 16px 0 0;
+  color: var(--sx-text-2);
+  font-size: 19px;
+  line-height: 1.65;
+}
+
+@media (max-width: 860px) {
+  .kb-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .kb-row.flip > :first-child {
+    order: 0;
+  }
+
+  .kb-text p {
+    font-size: 17px;
+  }
+}
 </style>
