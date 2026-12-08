@@ -12,7 +12,7 @@ const items = [
   { name: 'video', title: '视频', text: '同名的字幕自动加载，TS、MKV 视频也能在线播放。', alt: '查看器中播放一段海边的视频' },
   { name: 'slides', title: '在线编辑', text: '接好 ONLYOFFICE 或 Collabora Online，多人同时编辑。', alt: '在查看器中用 ONLYOFFICE 编辑演示文稿' },
   { name: 'share', title: '分享页面', text: '对方不需要帐号，打开链接就能浏览和下载。', alt: '打开分享链接看到的相册，照片排成网格，可以下载' },
-  { name: 'desk', title: 'AI 桌面', text: '用聊天的方式查资料，回答附上相关的文件。', alt: 'AI 桌面：问家里哪些电器还在保修期内，回答列出保修期限和对应的文件', badge: '专业版' },
+  { name: 'desk', title: 'AI 桌面', text: '用聊天的方式查资料，回答附上相关的文件。', alt: 'AI 桌面：用对话查找家里的资料，回答列出保修期限、到期日和对应的文件', badge: '专业版' },
 ] as const
 
 const track = ref<HTMLElement>()

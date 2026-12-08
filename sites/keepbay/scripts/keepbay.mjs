@@ -20,14 +20,17 @@ export async function login(request) {
 }
 
 /**
- * 新建登录好的浏览器上下文。view：文件夹的视图（Keepbay 存在浏览器本地，键为 keepbay.views.<用户 ID>）。
+ * 新建登录好的浏览器上下文。mobile：按真手机模拟（手机尺寸的截图）。view：文件夹的视图（Keepbay 存在浏览器本地，键为 keepbay.views.<用户 ID>）。
  * 演示帐号是共用的，访客可能存了固定的浅色或深色：读偏好时去掉外观设置，按 colorScheme 显示（不改帐号上存的）
  */
-export async function newContext(browser, { viewport, scale, scheme, view }) {
+export async function newContext(browser, { viewport, scale, scheme, view, mobile = false }) {
   const context = await browser.newContext({
     baseURL: base,
     viewport,
     deviceScaleFactor: scale,
+    // 按真手机模拟：否则页面的 scrollbar-gutter 在右侧给滚动条留 15px，手机截图内容左右不对称
+    isMobile: mobile,
+    hasTouch: mobile,
     colorScheme: scheme,
     locale: 'zh-CN',
   })

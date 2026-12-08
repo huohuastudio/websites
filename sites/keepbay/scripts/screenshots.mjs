@@ -22,7 +22,8 @@ const manifestFile = join(site, '.vitepress/theme/screenshots.json')
 // 截图的尺寸（W31：卡片中的局部图，首页上界面文字的显示尺寸不小于原尺寸的 0.85，Windows 1 倍屏上才看得清；wide 大图除外，见下。docs/plan.md）：
 // - wide：1280 × 800 按 1.6 倍截，得到 2048 × 1280。首屏、文件夹对照、AI、亮点轮播、地点显示完整界面的大图。
 //   W31 曾改为 1024 × 640，窗口太矮，侧栏底部的「设置」等被截掉，用户定改回 1280 × 800（大图的文字小于 0.85 倍，接受）
-// - mobile：390 × 700 按 3 倍截，得到 1170 × 2100，在官网的手机宽度下换用这张，整页缩小后的宽屏截图看不清
+// - mobile：390 × 700 按 3 倍截，得到 1170 × 2100，在官网的手机宽度下换用这张，整页缩小后的宽屏截图看不清。
+//   按真手机模拟（isMobile、hasTouch），否则页面右侧给滚动条留 15px，内容左右不对称（2026-12-08）
 // - compact：400 × 430 按 3 倍截，得到 1200 × 1290，放在首页搜索一节的卡片中（只露出上部），界面按手机布局显示。高度正好放下搜索的前三条结果
 // - card：卡片中的局部图，只截与说明相关的部分。截图窗口和截取的区域在各张截图的 card 中设定（见 shots），按 2 倍截。
 //   区域与卡片中截图框的宽高比相同，宽度约为截图框最大显示宽度 ÷ 0.9（见下面的 slots）。
@@ -31,7 +32,7 @@ const manifestFile = join(site, '.vitepress/theme/screenshots.json')
 //   按 0.9、1.125 这种倍数直接渲染时文字本身就画软了（W31，2026-11-18 对比后定）
 const sizes = {
   wide: { suffix: '', viewport: { width: 1280, height: 800 }, scale: 1.6 },
-  mobile: { suffix: '-mobile', viewport: { width: 390, height: 700 }, scale: 3 },
+  mobile: { suffix: '-mobile', viewport: { width: 390, height: 700 }, scale: 3, mobile: true },
   compact: { suffix: '', viewport: { width: 400, height: 430 }, scale: 3 },
   card: { suffix: '', scale: 2 },
 }
@@ -131,20 +132,25 @@ const shots = [
     name: 'desk',
     sizes: ['wide', 'mobile'],
     path: async () => '/?view=desk',
-    session: async (request) => ({ 'keepbay.chat': await conversationId(request, '家里哪些电器还在保修期内') }),
+    // 宽屏用问保修期的（回答是表格）；手机宽度下表格太挤，用问护照的（回答是两句话）
+    session: async (request, sizeName) => ({ 'keepbay.chat': await conversationId(request, deskQuestion(sizeName)) }),
     // 输入框处演示站专有的说明不进截图（本机实例上没有这一行）。手机宽度下对话放不下，打开时停在回答末尾，
-    // 把提问滚到对话区顶部，画面从提问开始（宽屏下整段对话放得下，滚动不起作用）
-    prepare: async (page) => {
+    // 把提问滚到对话区顶部，画面从提问开始（宽屏下整段对话放得下，滚动不起作用）。
+    // 演示用的假证件、票据上印着"样本"，模型回答末尾会说明"这些资料来自示例文件"，这句不进截图（2026-12-08）
+    prepare: async (page, sizeName) => {
       if (onDemo) await page.getByText('演示站点不能和 AI 对话').evaluate((el) => el.remove())
-      await page.getByText('家里哪些电器还在保修期内').first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await removeSampleNotes(page)
+      await page.getByText(deskQuestion(sizeName)).first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
       await page.waitForTimeout(300)
     },
   },
   {
-    // 重要日期提醒（快照中预先找好的）。收件箱的 AI 建议在快照中写成了"虚构的样本"，不用
+    // 重要日期提醒（快照中预先找好的）。收件箱的 AI 建议在快照中写成了"虚构的样本"，不用。
+    // 文字识别的摘录带着假票据上的"示例"字样和保修卡上的姓名、电话，整理后再截（2026-12-08）
     name: 'reminders',
     sizes: ['wide', 'mobile'],
     path: async () => '/reminders',
+    prepare: tidyReminders,
   },
   {
     name: 'ai-calls',
@@ -365,6 +371,57 @@ async function fileId(request, folder, name) {
 }
 
 /** 按标题的开头找到 AI 桌面中的对话。 */
+/** AI 桌面截图用的对话：宽屏问保修期，手机宽度问护照 */
+const deskQuestion = (sizeName) => (sizeName === 'mobile' ? '小满护照的照片在哪' : '家里哪些电器还在保修期内')
+
+/** AI 回答中说明"示例、样本"的句子去掉：段落中只有纯文字时按句删，整段都是说明时删掉整段。找不到时报错（演示数据换了要跟着改） */
+async function removeSampleNotes(page) {
+  const removed = await page.evaluate(() => {
+    let n = 0
+    for (const p of document.querySelectorAll('p')) {
+      if (!/示例|样本/.test(p.textContent)) continue
+      if (p.children.length === 0) {
+        const kept = p.textContent.split(/(?<=。)/).filter((s) => !/示例|样本/.test(s)).join('')
+        if (kept.trim()) p.textContent = kept
+        else p.remove()
+      } else p.remove()
+      n++
+    }
+    return n
+  })
+  if (!removed) throw new Error('AI 回答中没有找到说明示例、样本的句子')
+}
+
+/** 提醒页：隐藏摘录带"示例"的条目；保修期的摘录是文字识别的原文，开头带着保修卡上的姓名、电话或发票上的金额，只留"……保修期至某日"一句 */
+async function tidyReminders(page) {
+  const [hidden, trimmed] = await page.evaluate(() => {
+    const rows = new Set()
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.children.length || !el.textContent.includes('示例')) continue
+      let row = el
+      while (row.parentElement && row.parentElement.children.length < 3) row = row.parentElement
+      rows.add(row)
+    }
+    for (const r of rows) r.style.display = 'none'
+    let trimmed = 0
+    for (const el of document.querySelectorAll('body *')) {
+      const t = el.textContent
+      const at = t.indexOf('保修期至')
+      if (el.children.length || at < 0) continue
+      // 从这一句的开头（前一个冒号之后，或"本产品"）取到日期后的第一个逗号或句号
+      let start = t.lastIndexOf('：', at) + 1
+      const product = t.indexOf('本产品', start)
+      if (product >= 0 && product < at) start = product
+      const end = t.slice(at).search(/[，。]/)
+      const s = (end > 0 ? t.slice(start, at + end) : t.slice(start)).replace(/^[\s“"「]+|[\s”"」]+$/g, '')
+      el.textContent = `“${s}。”`
+      trimmed++
+    }
+    return [rows.size, trimmed]
+  })
+  if (!hidden && !trimmed) throw new Error('提醒页上没有找到要整理的条目')
+}
+
 async function conversationId(request, title) {
   const { items } = await (await request.get('/api/v1/assistant/conversations')).json()
   const item = items.find((c) => c.title.startsWith(title))
@@ -403,16 +460,16 @@ function cardWebp(name, png) {
 /** 截一张，返回文件名 */
 async function shoot(browser, shot, sizeName, scheme) {
   const size = sizeOf(shot, sizeName)
-  const context = await newContext(browser, { viewport: size.viewport, scale: size.scale, scheme, view: shot.view })
+  const context = await newContext(browser, { viewport: size.viewport, scale: size.scale, scheme, view: shot.view, mobile: size.mobile })
   try {
     const path = await shot.path(context.request)
     if (shot.storage) await seed(context, 'localStorage', shot.storage)
-    if (shot.session) await seed(context, 'sessionStorage', await shot.session(context.request))
+    if (shot.session) await seed(context, 'sessionStorage', await shot.session(context.request, sizeName))
     const page = await context.newPage()
     await open(page, path, scheme)
     // 演示站的提示条不进截图
     await page.evaluate(() => document.querySelector('p[role="note"]')?.remove())
-    await shot.prepare?.(page)
+    await shot.prepare?.(page, sizeName)
     await page.mouse.move(0, size.viewport.height - 1)
     await page.waitForTimeout(300)
     const file = `${shot.name}${size.suffix}-${scheme}`
