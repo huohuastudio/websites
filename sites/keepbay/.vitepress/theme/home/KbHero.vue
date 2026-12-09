@@ -55,7 +55,7 @@ onBeforeUnmount(() => {
       <h1 class="sx-display sx-enter d1">自部署的私有云盘</h1>
       <p class="sx-lead sx-enter d2">装在您自己的服务器或 NAS 上，供您和家人使用。文件留在原来的文件夹里，AI 默认在您自己的设备上运行。</p>
       <div class="sx-actions sx-enter d3">
-        <a class="sx-btn primary" :href="links.download">下载安装</a>
+        <a class="sx-btn primary" :href="links.download">免费下载</a>
         <a class="sx-btn ghost" :href="links.demo">在线演示</a>
       </div>
     </div>

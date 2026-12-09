@@ -19,7 +19,7 @@ plans:
       - 两步验证、通行密钥、外部帐号登录
       - 家庭成员最多 2 人（含所有者）
     action:
-      text: 下载安装
+      text: 免费下载
       link: https://github.com/huohuastudio/keepbay-releases/releases
       theme: alt
   - name: 专业版

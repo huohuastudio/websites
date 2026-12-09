@@ -79,7 +79,7 @@ onBeforeUnmount(() => observer?.disconnect())
       lead="用帐号 demo 或 family 登录，密码 keepbay-demo。演示站每小时恢复一次，可以随意操作。"
       :actions="[
         { text: '打开演示站', link: links.demo },
-        { text: '下载安装', link: links.download, theme: 'alt' },
+        { text: '免费下载', link: links.download, theme: 'alt' },
       ]"
     />
   </div>
