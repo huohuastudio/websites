@@ -79,6 +79,7 @@ export default defineSiteConfig({
           { text: '收件箱', link: '/docs/inbox' },
           { text: `工作流 ${pro}`, link: '/docs/workflows' },
           { text: `日期提醒 ${pro}`, link: '/docs/reminders' },
+          { text: `资料识别 ${pro}`, link: '/docs/documents' },
         ],
       },
       {
