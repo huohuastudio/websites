@@ -107,7 +107,7 @@ sudo -u lsky ./lsky user:reset-password <用户名或邮箱>
 ./lsky metrics:collect 2026-12-20 commerce_revenue
 ```
 
-日期按 UTC 计，只能是已经结束的日期。指标键必填，可以写多个，用空格分隔。
+日期按站点时区计，只能是已经结束的日期。指标键必填，可以写多个，用空格分隔。
 
 | 指标键 | 能否重算 |
 |---|---|
