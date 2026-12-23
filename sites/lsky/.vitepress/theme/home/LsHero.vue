@@ -19,7 +19,7 @@ import LsWindow from './LsWindow.vue'
       </div>
     </div>
     <div class="sx-wrap shot sx-enter d4">
-      <LsWindow name="photos" alt="Lsky Pro+ 的图库：左侧是导航和相册，右侧按月份分组的时间线排列图片" priority />
+      <LsWindow name="gallery" alt="Lsky Pro+ 的图库：左侧是导航和相册，右侧按月份分组的时间线排列图片" priority />
     </div>
   </section>
 </template>

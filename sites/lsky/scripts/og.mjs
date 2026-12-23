@@ -33,7 +33,7 @@ const html = `<!doctype html>
     <h1>Lsky Pro+</h1>
     <p>自部署的图床程序</p>
   </div>
-  <div class="shot"><img src="${dataUrl('screenshots/photos-dark.webp', 'image/webp')}" alt=""></div>
+  <div class="shot"><img src="${dataUrl('screenshots/gallery-dark.webp', 'image/webp')}" alt=""></div>
 </body></html>`
 
 const browser = await chromium.launch()

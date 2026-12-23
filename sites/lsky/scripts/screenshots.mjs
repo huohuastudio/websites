@@ -3,8 +3,9 @@
 //
 // 用法：LSKY_URL=http://127.0.0.1:18766 LSKY_PASSWORD=… LSKY_ALBUM=<相册 key> LSKY_SHARE=<分享 slug> LSKY_UPLOAD_DIR=<目录> pnpm --filter ./sites/lsky shots [名称...]
 // 不写名称时截全部。截图实例的准备（照片来源、相册和分享）见 scripts/README.md。
-// upload 把 LSKY_UPLOAD_DIR/<light|dark>/ 中的图片上传到实例截上传队列，截完彻底删除，浅色、深色两套的图库保持一致。
+// queue 把 LSKY_UPLOAD_DIR/<light|dark>/ 中的图片上传到实例截上传队列，截完彻底删除，浅色、深色两套的图库保持一致。
 // 只在可以随意改动的实例上运行。
+// 名称不要用 2.x 官网用过的（photos、upload、dashboard 等）：lsky.pro 的 CDN 长期缓存同名的旧图，换名才能生效
 // 需要 cwebp（brew install webp）。截图中不能出现"示例""测试"等字样：每张截图前检查页面文字，出现时报错
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -53,12 +54,12 @@ async function open(page, path) {
 // 每张截图：打开页面并做好准备，guest 为 true 时用未登录的窗口
 const shots = {
   // 首屏用：图库切到时间线视图（视图保存在账户偏好中，每次截图前都选一次）
-  photos: async (page) => {
+  gallery: async (page) => {
     await open(page, '/photos')
     await page.getByRole('radio', { name: '时间线' }).or(page.getByRole('tab', { name: '时间线' })).or(page.getByRole('button', { name: '时间线' })).first().click()
     await settle(page)
   },
-  upload: async (page, scheme) => {
+  queue: async (page, scheme) => {
     await open(page, '/photos')
     const dir = join(process.env.LSKY_UPLOAD_DIR ?? '', scheme)
     const files = readdirSync(dir).map((f) => join(dir, f))
@@ -89,7 +90,7 @@ const shots = {
   users: (page) => open(page, '/admin/users'),
   pricing: { guest: true, prepare: (page) => open(page, '/pricing') },
   explore: (page) => open(page, '/explore'),
-  dashboard: async (page) => {
+  overview: async (page) => {
     await open(page, '/admin/dashboard')
     // 模拟数据集中在最近几周，按 12 个月看时环比不会出现几千倍的增长
     await page.getByRole('button', { name: '12 个月' }).or(page.getByRole('radio', { name: '12 个月' })).or(page.getByRole('tab', { name: '12 个月' })).first().click()
