@@ -375,13 +375,14 @@ V3 文档中原本没有"旧版继续维护"之类的说法。archive/ 未动。
 
 ### 写进文档、需要代码批次跟进的事项（lsky-pro-next）
 
-1. **`import:lsky-pro` 不创建 `data/`**（F11b 第 5 节第 1 项）：文档要求先启动一次服务再导入。修复后可以删掉 import 页第 1 步中的说明
-2. **FTPS 自签名证书**：文档给出 `SSL_CERT_FILE` 的做法（F11b 在本机 macOS 构建上实测有效，Linux 上未实测；只写在 systemd `Environment=` 中，写在 `.env` 是否生效未验证）
-3. **MariaDB 不能在线升级**：程序中的备份不支持 MariaDB，按代码推断在线升级会在备份一步失败，文档要求 MariaDB 站点手动升级。未实测
-4. **Chevereto 5.x**：文档写"暂不支持"，F11b 建议支持
-5. **导入页面中的"部署说明"链接**（F10e 第 3 节第 2 项）：可以链到 `https://lsky.pro/docs/import#lsky-pro`
-6. **`import:lsky-pro --help`** 仍只写 2.5.x（F11b 第 6 项），文档已写明两种旧版
-7. **Chevereto、EasyImage 的旧链接**：文档只写"在 Web 服务器中继续提供旧的图片目录"，EasyImage 的 `/i/` 写法参照开源版，均未实测
+W21（lsky-pro-next main `5156cc32`）已修：`import:lsky-pro` 自动创建 `data/`、支持 Chevereto 5.x、外部下载失败写明原因、失败项导出为中文名称、EasyImage 顶层站点文件不导入、`--help` 写明两种旧版。文档已同步（第二个提交），导入页中"先启动一次服务"的步骤已删除，Docker 中改为先 `key:generate` 再导入、最后启动。
+
+仍待跟进或核实：
+
+1. **FTPS 自签名证书**：文档给出 `SSL_CERT_FILE` 的做法（F11b 在本机 macOS 构建上实测有效，Linux 上未实测；只写在 systemd `Environment=` 中，写在 `.env` 是否生效未验证）
+2. **MariaDB 不能在线升级**：程序中的备份不支持 MariaDB，按代码推断在线升级会在备份一步失败，文档要求 MariaDB 站点手动升级。未实测
+3. **导入页面中的"部署说明"链接**（F10e 第 3 节第 2 项）：可以链到 `https://lsky.pro/docs/import#lsky-pro`
+4. **Chevereto、EasyImage 的旧链接**：文档只写"在 Web 服务器中继续提供旧的图片目录"，EasyImage 的 `/i/` 写法参照开源版，均未实测
 
 ### 未改的
 

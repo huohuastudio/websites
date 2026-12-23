@@ -24,6 +24,8 @@ V3 是完全重写的，不能在 2.x 的目录上直接升级。付费版 2.5.x
 
 导入保留用户、图片、相册的 ID 和用户的 Token，已配置的 V1 上传客户端在域名不变时可以继续使用，见 [V1 兼容接口](./api-v1)。
 
+Chevereto（V3、4.x、5.x）和 EasyImage 2.x 的图片和相册可以在「设置 › 导入」中导入到已安装的站点，见 [Chevereto 和 EasyImage](./import#web)。
+
 ### 激活时提示访问地址与 APP_URL 不一致？ {#activate-host}
 
 激活以 `.env` 中 `APP_URL` 的域名为准。请用 `APP_URL` 中的地址打开站点；地址本身需要修改时，改好 `APP_URL` 后重启服务。`localhost`、`127.0.0.1` 不能用于激活，见[授权和激活](./license#host)。

@@ -6,7 +6,7 @@ V3 可以导入以下程序的数据：
 |---|---|---|---|
 | 付费版 Lsky Pro+ | 2.5.0～2.5.3 | 命令行 `import:lsky-pro` | 新安装、尚未完成安装向导的站点 |
 | 开源版 Lsky Pro | 2.0～2.1 | 同上 | 同上 |
-| Chevereto | Chevereto-Free 1.x、V3、4.x | 网页「设置 › 导入」 | 已安装的站点 |
+| Chevereto | Chevereto-Free 1.x、V3、4.x、5.x | 网页「设置 › 导入」 | 已安装的站点 |
 | EasyImage | 2.x | 同上 | 同上 |
 
 导入只读取旧站点的数据库和文件，不修改旧站点。
@@ -37,15 +37,9 @@ V3 可以导入以下程序的数据：
 
 **1. 安装 V3，不要打开安装向导**
 
-按[安装](./install)放好程序、填写 `.env`（`APP_URL` 和数据库）、生成密钥。启动一次服务，确认日志中出现安装令牌后停止：
+按[安装](./install)的第 1～4 步放好程序、填写 `.env`（`APP_URL` 和数据库）、生成密钥，可以先装好 systemd 服务，但不要启动。
 
-```bash
-sudo systemctl start lsky
-sudo journalctl -u lsky -n 20   # 看到"安装令牌：…"即可
-sudo systemctl stop lsky
-```
-
-这一步创建 `data/` 目录和数据库。导入命令目前不会自己创建 `data/`，在没有启动过服务的目录中执行会报 `unable to open database file`。
+使用 SQLite 时同样要执行 `key:generate`：首次启动时自动生成密钥只在启动服务时发生，导入命令要求 `APP_KEY` 已经存在。导入命令会自己创建 `data/` 目录和数据库、执行迁移。
 
 ::: warning 不要在浏览器中完成安装
 安装向导会创建管理员，之后站点不再是空站点，导入命令会拒绝执行。
@@ -271,9 +265,9 @@ server {
 - **相册**：子相册展平为普通相册，保留图片顺序和封面。相册的隐私设置和密码不导入
 - **分类和标签**：作为标签打在图片上
 
-图片在 Chevereto 的外部存储中时，导入时从外部地址下载。外部地址必须是公网地址，内网和本机地址的文件无法下载，会登记为"源文件无法读取"。这种情况请先把文件复制到 Chevereto 的程序目录中。
+图片在 Chevereto 的外部存储中时，导入时从外部地址下载。外部地址必须是公网地址，内网和本机地址的文件无法下载，会登记为"源文件无法读取"，说明中写明原因：地址不允许、HTTP 状态码、超时、超过 32 MiB 或连接失败。地址不允许时，请先把文件复制到 Chevereto 的程序目录中。
 
-暂不支持 Chevereto 5.x。
+Chevereto 5.x 中的 JPEG XL（`.jxl`）图片 V3 不支持，登记为"内容不符合要求"。
 
 ### EasyImage {#easyimage}
 
@@ -287,9 +281,10 @@ EasyImage 没有数据库，导入时扫描图片目录：
 
 - 图片的名称取文件名，上传时间取文件的修改时间
 - `suspic/` 中的可疑图片导入为屏蔽
-- 图片目录顶层的 `cache/`、`recycle/`，以及以 `.` 开头的文件和目录不导入
+- 图片目录顶层的 `cache/`、`recycle/`，以及以 `.` 开头的文件和目录不导入，也不登记
 - 符号链接不跟随，登记为失败项
-- 不是图片的文件（如 `index.html`）登记为失败项
+- 图片目录顶层 EasyImage 自带的 `index.html`、`favicon.ico` 不导入
+- 子目录中不是图片的文件登记为失败项
 
 开启了 FTP 同步、并且上传后删除本地文件的站点，图片目录中没有这些图片。请先把 FTP 上的文件下载回图片目录，再导入。
 
@@ -370,14 +365,13 @@ Environment=SSL_CERT_FILE=/opt/lsky/ca-bundle.pem
 
 付费版和开源版沿用原文件，存储的根目录按挂载的路径保存。挂载到相同路径时，容器中的 V3 和宿主机上的反向代理使用同一个路径。容器中的程序以 `PUID` 用户运行，需要能读写这些目录。
 
-付费版和开源版的导入在服务停止时执行：
+付费版和开源版的导入在启动容器之前执行：
 
 ```bash
-docker compose up -d && docker compose logs lsky   # 首次启动，看到安装令牌即可
-docker compose stop
+docker compose run --rm lsky key:generate   # 使用 SQLite 时同样需要
 docker compose run --rm lsky import:lsky-pro --path /www/wwwroot/lsky --check
 docker compose run --rm lsky import:lsky-pro --path /www/wwwroot/lsky
-docker compose start
+docker compose up -d                         # 启动后由服务补算
 ```
 
 旧版 `.env` 中的数据库主机是 `127.0.0.1` 时，容器中连接不到宿主机上的数据库。请用 `--database-url` 指定容器能访问的地址，并确认数据库允许从这个地址连接。
