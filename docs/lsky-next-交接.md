@@ -251,3 +251,11 @@ Lsky 站点原来没有打开 mermaid（WEB1 复制主题时去掉了），新�
    - 图片水印宽度、文字水印最大行宽写成按图片宽度，实际按短边：`crates/api/openapi/image.json:1269-1275`、`1343-1348`
 6. **OpenAPI 标题和 MCP 服务标识仍为 Lsky Pro**：官网用 Lsky Pro+，审查称已有改名安排，请协调确认。`crates/api/openapi/openapi.json:5`、`crates/api/src/http/handlers/mcp.rs:86-90`
 7. **待确认：迁移的位置判断可能过严**：本地或对象存储与 SFTP、FTP、WebDAV 之间一律不能迁移，对象存储与 SFTP 服务器不可能重叠。如是有意设计，文档现在的写法正确。`crates/storage/src/location.rs:155-188`
+
+## 产品版本统一写 V3 {#v3-name}
+
+2026-12-23 按协调要求，首页和新版文档正文中指代产品版本的"新版""新版本"改为"V3"（提交 0bbe854，7 个文件）：首页常见问题两条、首页 API 版块、常见问题中 2.x 授权和升级两条、V1/V2 兼容接口页、2.x 主题页的说明，以及站点配置的注释和截图脚本说明。
+
+保留的"新版"不指代产品版本：易支付的新版接口（RSA）、协议的新版本、升级页中泛指的新版本。archive/ 未动。
+
+13:09 推送 main，13:12 线上更新。在 lsky.pro 抽查：首页常见问题和 API 版块已是"V3"，首页不再有"新版"；`/docs/faq`、`/docs/api-v1`、`/themes` 为新内容；www.lsky.pro 相同。
