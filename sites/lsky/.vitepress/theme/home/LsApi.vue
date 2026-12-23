@@ -27,7 +27,7 @@ const mcp = `{
           <h3>接口和上传工具</h3>
           <div>
             <p>接口文档在「设置 › API」中查看，也可以下载 OpenAPI 文件导入调试工具。ShareX、PicGo、uPic、Flameshot 的配置文件可以直接下载。</p>
-            <p>旧版的 V1 接口保持兼容，按旧版接口编写的上传工具和脚本，换成新版的 Token 即可使用。</p>
+            <p>旧版的 V1 接口保持兼容，按旧版接口编写的上传工具和脚本，换成 V3 的 Token 即可使用。</p>
           </div>
           <pre class="sx-term" data-title="server — curl">{{ upload }}</pre>
         </div>

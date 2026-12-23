@@ -11,7 +11,7 @@ import Themes from './.vitepress/theme/Themes.vue'
 
 # 主题 {#themes}
 
-这一页的主题适用于 Lsky Pro+ 付费版 V2.x（V 2.3.0 起），新版不使用这些主题，外观在控制台的设置中调整。下面是 [lsky-pro-themes](https://github.com/lsky-org/lsky-pro-themes) 仓库收录的主题：把主题放到程序的 `themes` 目录，就能在管理后台的「主题管理」页面中选择和配置。
+这一页的主题适用于 Lsky Pro+ 付费版 V2.x（V 2.3.0 起），V3 不使用这些主题，外观在控制台的设置中调整。下面是 [lsky-pro-themes](https://github.com/lsky-org/lsky-pro-themes) 仓库收录的主题：把主题放到程序的 `themes` 目录，就能在管理后台的「主题管理」页面中选择和配置。
 
 <Themes />
 
