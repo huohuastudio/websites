@@ -91,6 +91,12 @@ div.mermaid-diagram:empty {
   min-height: 120px;
 }
 
+/* 节点标签的行高：mermaid 按 1.5 倍行高计算方框尺寸，标签中的 <p> 却被正文样式（.vp-doc p）设成 28px，
+   多行标签超出方框、末行下半部分被裁掉 */
+.vp-doc .mermaid-diagram foreignObject :is(div, span, p) {
+  line-height: 1.5;
+}
+
 /* 正文中的按钮（首页模块用 VPButton）不加链接下划线 */
 .vp-doc a.VPButton {
   text-decoration: none;
