@@ -84,9 +84,20 @@ const active = ref(0)
   text-align: center;
 }
 
+/* 窄屏时排成一行等宽的分段控件，不换行：标签多了会换成两行，选中的背景贴边、上下留白不一 */
 @media (max-width: 760px) {
   .tabs {
-    border-radius: 20px;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .tabs button {
+    padding: 8px 4px;
+    font-size: 14px;
+    white-space: nowrap;
   }
 }
 </style>

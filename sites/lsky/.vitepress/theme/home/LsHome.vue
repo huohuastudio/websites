@@ -203,6 +203,18 @@ html:not(.dark) .ls-home {
   --sx-text-3: #6e6e73;
 }
 
+/* 截图窗口加 1px 细线（2026-12-23 用户定：程序侧栏的底色与官网背景几乎一样，窗口边缘看不出来）。
+   线画在盖住整个窗口的伪元素上（内阴影），跟随圆角、不占尺寸（截图按固定像素宽度截取，加 border 会缩小 2px 而发虚）。
+   不用 outline：窄屏时截图是定位元素（LsWindow 的局部裁剪），会盖住 outline */
+.ls-home .ls-mac::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--sx-line);
+  pointer-events: none;
+}
+
 /* 完整界面的截图：顶部加 macOS 窗口的标题栏（红黄绿三个圆点），白色界面在浅底上也有明确的上沿 */
 .ls-mac::before {
   content: '';
@@ -224,6 +236,26 @@ html:not(.dark) .ls-home {
       radial-gradient(circle 4.5px at 42px 50%, #28c840 4px, transparent 4.5px),
       var(--ls-mac-bar);
   }
+}
+
+/* 价格卡片的间距（2026-12-23 用户在手机上看后定）：大号价格与说明之间留出明确间距；
+   两张卡片的标题、价格、说明、列表、按钮之间用同一套间距，列表各项的上下内边距和行高相同 */
+.ls-home #pricing .plan .price {
+  margin-top: 16px;
+}
+
+.ls-home #pricing .plan .note {
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.ls-home #pricing .plan ul {
+  margin: 24px 0 32px;
+}
+
+.ls-home #pricing .plan li {
+  padding: 12px 0;
+  line-height: 1.5;
 }
 
 /* 浅灰底版块中，白色界面的截图直接放在浅灰底上，不用底板（LsWindow 中的 .sx-plate 只在白底版块中起作用） */
