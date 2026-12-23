@@ -40,8 +40,8 @@ export default defineSiteConfig({
   ],
   socialLinks: [{ icon: 'github', link: 'https://github.com/lsky-org/lsky-pro' }],
   versions: {
-    text: '新版',
-    current: { text: '新版（当前）', link: DOCS_HOME },
+    text: 'V3.x',
+    current: { text: 'V3.x（当前）', link: DOCS_HOME },
     archived: [
       { text: '付费版 V2.x', link: PRO_V2 },
       { text: '付费版 V1.x', link: PRO_V1 },
