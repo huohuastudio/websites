@@ -19,7 +19,8 @@ python3 -I sites/lsky/scripts/fetch-photos.py <列出 commons.wikimedia.org/wiki
    - 名称中带"测试""示例"的存储、相册、图片和用户改名（图片还要改 `photo_search.content`），相册描述中的开发用语删掉
    - 用户邮箱统一改为 `@lsky.pro`，像真人的名字（如 Ryan Gosling-Not、jack_ma）改掉
    - 处理规则的水印文字 `Sample` 改为 `Lsky Pro+`，套餐名中英混写的改为中文，工单中的假 Key 换成像样的值
-   - 管理员的 `preferences.appearance.theme` 改为 `system`（否则深色截图仍是浅色界面）
+   - 管理员的 `preferences.appearance.theme` 改为 `system`（否则深色截图仍是浅色界面），`preferences.gallery.zoom` 改为程序默认的 176（开发数据中是 96，图库的格子太小）
+   - 管理员的未读通知标为已读（`notifications.read_at`），否则顶栏的铃铛上有未读数字
 3. 上传照片、建相册和分享：`LSKY_URL=… LSKY_PASSWORD=… node sites/lsky/scripts/seed-shots.mjs <图库照片目录>`，记下输出的 `LSKY_ALBUM`、`LSKY_SHARE`
 4. 管理员图库中原有的模拟图片（程序生成的图片和来源不明的 IMG_ 照片）全部移到最近删除，截图中只出现有来源记录的照片
 

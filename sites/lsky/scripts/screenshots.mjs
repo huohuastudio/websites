@@ -52,7 +52,12 @@ async function open(page, path) {
 
 // 每张截图：打开页面并做好准备，guest 为 true 时用未登录的窗口
 const shots = {
-  photos: (page) => open(page, '/photos'),
+  // 首屏用：图库切到时间线视图（视图保存在账户偏好中，每次截图前都选一次）
+  photos: async (page) => {
+    await open(page, '/photos')
+    await page.getByRole('radio', { name: '时间线' }).or(page.getByRole('tab', { name: '时间线' })).or(page.getByRole('button', { name: '时间线' })).first().click()
+    await settle(page)
+  },
   upload: async (page, scheme) => {
     await open(page, '/photos')
     const dir = join(process.env.LSKY_UPLOAD_DIR ?? '', scheme)

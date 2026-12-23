@@ -177,7 +177,7 @@ onBeforeUnmount(() => observer?.disconnect())
         { text: '阅读文档', link: DOCS_URL, theme: 'alt' },
       ]"
     >
-      <p><span>首屏和截图中的照片来自<a href="https://commons.wikimedia.org/">维基共享资源</a>，以 CC0 授权发布。</span></p>
+      <p><span>截图中的照片来自<a href="https://commons.wikimedia.org/">维基共享资源</a>，以 CC0 授权发布。</span></p>
     </SxCta>
   </div>
 </template>
