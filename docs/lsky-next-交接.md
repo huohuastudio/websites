@@ -115,6 +115,20 @@ WEB1 交接中"侧栏有 11 个页面没有写"已过时：D1 的 50 页都已�
 - **页尾重复出现首屏**：整页截图的拼接假象，DOM 中只有一个 h1，最后一个版块后只有页脚，驳回
 - 其余未发现问题（无重叠、裁切，底色交替正常，深色下可读，手机上价格卡片和常见问题排布正常，旧版本提示条正常）
 
+## 上线核对 {#online}
+
+2026-12-23 11:48 推送 main（2013c25 → b9df7e0，快进，没有改写历史），约 6 分钟后 lsky.pro 首页更新为新版。在线上核对（lsky.pro 和 www.lsky.pro 结果相同）：
+
+| 项目 | 结果 |
+|---|---|
+| 首页 | 200，标题"Lsky Pro+ \| 自部署的图床程序"；瀑布流 4 列、13 张图全部加载；价格 ¥299.99 |
+| 新版文档 | `/docs/` 跳到介绍页，`/docs/introduce`、`/docs/faq`、`/docs/storage` 200；介绍页的 Mermaid 图已渲染 |
+| 版本下拉 | 在介绍页从「新版」下拉点「付费版 V2.x」，进入 `/docs/archive/enterprise/v2/`，顶部显示"这是旧版本（付费版 V2.x）的文档"，侧栏为 V2.x 的侧栏 |
+| 其他旧版本 | `/docs/archive/enterprise/v1/`、`/docs/archive/free/v2/` 200 |
+| 旧地址跳转 | `/docs/guide/introduce`（含尾斜杠）、`/docs/guide/install`、`/docs/guide/storage`、`/docs/advanced/theme`、`/docs/advanced/openapi` 都 301 到对应的 V2.x 页面 |
+| 404 | 不存在的地址返回 404 和站点的 404 页面；`/scripts/photos`、`/_redirects` 返回 404 |
+| 静态文件 | 首屏照片、截图、分享图 200 |
+
 ## 待用户决定 {#decisions}
 
 1. **首页的动效**：本仓库约定写的是"大量随滚动联动的动效（固定舞台）"，Keepbay 首页按 W34 改为静态图文。WEB1 照 Keepbay W34 做成静态图文，只有统一的淡入上移，本批沿用。需要固定舞台时要另做一批
