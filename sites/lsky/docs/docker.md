@@ -180,6 +180,8 @@ docker network inspect <目录名>_default | grep Gateway
 
 停止容器时，程序先等待正在处理的请求完成，再等待队列和调度进程退出，最长约 40 秒。示例中的 `stop_grace_period: 60s` 留出了余量。Docker 默认只等待 10 秒，超时后强制结束，正在处理的上传和任务会中断。用 `docker run` 启动时，请加上 `--stop-timeout 60`。
 
+经 Nginx 等反向代理上传时，停止容器的那一刻还在传给代理的上传没有到达程序，上传结束后客户端会得到 502，需要重试，见[停止服务期间的上传](./upgrade#downtime)。
+
 ## 备份 {#backup}
 
 请定期备份整个 `./lsky` 目录（含 `.env`）和数据库。
@@ -191,6 +193,7 @@ docker network inspect <目录名>_default | grep Gateway
 | SQLite | 可用 |
 | PostgreSQL | 可用。镜像中的 `pg_dump` 是 17 版，不能导出更高版本的服务端 |
 | MySQL | 不可用，镜像中没有 MySQL 的 `mysqldump`。请在数据库一侧备份，例如在 MySQL 容器中执行 `mysqldump` |
+| MariaDB | 不可用，镜像中没有 MariaDB 的客户端。请在数据库一侧备份，例如在 MariaDB 容器中执行 `mariadb-dump` |
 
 备份和恢复的步骤见[备份](./backup)。
 

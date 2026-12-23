@@ -189,9 +189,15 @@ Chevereto（V3、4.x、5.x）和 EasyImage 2.x 的图片和相册可以在「设
 
 ## 备份和升级 {#maintenance}
 
-### 备份失败，提示找不到 mysqldump 或 pg_dump？ {#dump-missing}
+### 备份失败，提示找不到 mysqldump、mariadb-dump 或 pg_dump？ {#dump-missing}
 
-MySQL、PostgreSQL 的备份需要在服务器上安装与数据库同版本的客户端，程序不附带，见[备份](./backup#databases)。
+MySQL、MariaDB、PostgreSQL 的备份需要在服务器上安装与数据库同版本的客户端，程序不附带。MariaDB 必须使用 MariaDB 的客户端，Oracle MySQL 的 `mysqldump` 不能用。见[备份](./backup#databases)。
+
+使用 MySQL、MariaDB、PostgreSQL 时，缺少导出程序还会使在线升级在备份一步失败。
+
+### 停止或升级服务时，用户的上传返回 502？ {#upload-502}
+
+经 Nginx 访问时，Nginx 先接收完整个上传的文件再转发。停止服务时还在传给 Nginx 的上传到不了程序，上传结束后返回 502。这是代理的正常行为，重试即可，见[停止服务期间的上传](./upgrade#downtime)。
 
 ### 只备份数据库够吗？ {#backup-scope}
 

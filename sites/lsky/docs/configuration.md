@@ -84,7 +84,7 @@ GRANT ALL PRIVILEGES ON lsky.* TO 'lsky'@'127.0.0.1';
 
 ::: warning MySQL 和 MariaDB 的要求
 - 字符集使用 `utf8mb4`。需要区分大小写的列由程序单独设置排序规则，请不要改动
-- `max_allowed_packet` 至少设为 128 MiB（134217728）。MariaDB 常规读写至少需要 64 MiB
+- `max_allowed_packet` 至少设为 128 MiB（134217728）。常规读写需要 64 MiB，恢复备份时需要更大的上限
 - 不支持开启了 `NO_BACKSLASH_ESCAPES` 的 SQL 模式，否则搜索中的 `%` 和 `_` 无法按字面匹配
 :::
 

@@ -380,11 +380,22 @@ W21（lsky-pro-next main `5156cc32`）已修：`import:lsky-pro` 自动创建 `d
 仍待跟进或核实：
 
 1. **FTPS 自签名证书**：文档给出 `SSL_CERT_FILE` 的做法（F11b 在本机 macOS 构建上实测有效，Linux 上未实测；只写在 systemd `Environment=` 中，写在 `.env` 是否生效未验证）
-2. **MariaDB 不能在线升级**：程序中的备份不支持 MariaDB，按代码推断在线升级会在备份一步失败，文档要求 MariaDB 站点手动升级。未实测
-3. **导入页面中的"部署说明"链接**（F10e 第 3 节第 2 项）：可以链到 `https://lsky.pro/docs/import#lsky-pro`
-4. **Chevereto、EasyImage 的旧链接**：文档只写"在 Web 服务器中继续提供旧的图片目录"，EasyImage 的 `/i/` 写法参照开源版，均未实测
+2. **导入页面中的"部署说明"链接**（F10e 第 3 节第 2 项）：可以链到 `https://lsky.pro/docs/import#lsky-pro`
+3. **Chevereto、EasyImage 的旧链接**：文档只写"在 Web 服务器中继续提供旧的图片目录"，EasyImage 的 `/i/` 写法参照开源版，均未实测
 
 ### 未改的
 
 - archive/ 下的旧版文档
 - 其他页面中与本批无关的说法（如 F2 的全站相册、分享管理没有进入 roles 的权限一览，未核对）
+
+### 同步 W22、F11a {#f12-w22}
+
+lsky-pro-next 的 W22（main `9c50451b`）让 MariaDB 站点支持程序中的备份，F11a 完成部署形态的远端验证。第三个提交同步：
+
+- **upgrade**：删去"MariaDB 需要手动升级"，改为三种数据库都需要导出程序；新增"停止服务期间的上传"：经 Nginx 上传时停止服务，客户端在上传结束后得到 502，属正常现象，需要重试（F11a 第 7 项）
+- **backup**：表格加 MariaDB 11.4（`mariadb-dump`，没有时用 `mysqldump`，必须是 MariaDB 的客户端，Oracle 的 `mysqldump` 会失败、自检警告；备份记录的类型显示为 MySQL；`require`、`verify-ca` 时验证证书和主机名）；恢复一节加 MariaDB 的要求（同版 `mariadb` 客户端、沙箱模式行）和恢复脚本（照 `docs/部署.md`）；旧运行状态的 SQL 标为"MySQL 和 MariaDB"
+- **docker**：备份表加 MariaDB（镜像中没有客户端，从数据库一侧备份）；停止一节加 502 的说明
+- **faq**：找不到导出程序一条加 MariaDB；新增"停止或升级时上传返回 502"
+- **configuration**：`max_allowed_packet` 的说明与部署说明一致（MySQL、MariaDB 都至少 128 MiB）
+- Ubuntu 24.04 需要 `libheif-plugin-libde265` 已在 install 和 faq 中（F11a 实测确认），未改
+
