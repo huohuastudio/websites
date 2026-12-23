@@ -78,10 +78,10 @@ sudo -u lsky chmod 600 .env
 `key:generate` 在没有 `.env` 时会新建它。这一步只在新站点上执行一次。
 
 ::: danger 不要在已有站点上重新生成密钥
-`APP_KEY` 用来加密存储、支付等驱动的密钥和登录会话。重新生成后，已保存的驱动配置无法解密，所有用户都要重新登录。升级和恢复备份时，都要沿用原来的 `.env`。
+`APP_KEY` 用来加密存储、支付等驱动的密钥和登录 Cookie。重新生成后，已保存的驱动配置无法解密，所有用户都要重新登录。升级和恢复备份时，都要沿用原来的 `.env`。
 :::
 
-`.env` 中有 `APP_KEY`，其他用户能读取时，可能被用来解密存储凭证和伪造登录会话。所以要设为 `600`。
+`.env` 中有 `APP_KEY`，其他用户能读取时，可能被用来解密存储凭证。所以要设为 `600`。
 
 ### 4. 填写配置 {#config}
 
@@ -111,13 +111,13 @@ Processing jobs from `database:urgent`. Press Ctrl+C to stop.
 Processing jobs from `database:default`. Press Ctrl+C to stop.
 ```
 
-在另一个终端中检查：
+在另一个终端中检查。程序只响应 `APP_URL` 中的域名，所以本机请求要带上与它一致的 `Host`：
 
 ```bash
-curl -s http://127.0.0.1:8000/api/v3/bootstrap
+curl -s -H 'Host: img.example.com' http://127.0.0.1:8000/api/v3/bootstrap
 ```
 
-返回 JSON 即说明服务正常。按 Ctrl+C 停止，接着创建管理员。
+返回 JSON 即说明服务已启动。按 Ctrl+C 停止，接着创建管理员。
 
 ### 6. 创建管理员 {#admin}
 
@@ -172,15 +172,16 @@ sudo journalctl -u lsky -f   # 查看日志
 
 没有 `heif-dec` 时，HEIC 照片原样保存，不生成缩略图，也不能转换格式。存储的处理规则要求清除元数据时，HEIC 照片不能上传。
 
-部分发行版的软件包中只有旧名称的 `heif-convert`，程序不使用它。安装后请确认 `heif-dec` 在服务进程的 `PATH` 中，再重启服务：
+部分发行版的软件包中只有旧名称的 `heif-convert`，程序不使用它。
+
+程序在服务进程的 `PATH` 中查找 `heif-dec`，与登录终端的 `PATH` 不一定相同。systemd 服务默认的 `PATH` 包含 `/usr/local/bin` 和 `/usr/bin`；装在其他目录时，在服务文件的 `[Service]` 中用 `Environment=PATH=...` 加上该目录。安装后重启服务：
 
 ```bash
-which heif-dec
 sudo systemctl restart lsky
 ```
 
 ## 临时空间 {#temp}
 
-上传的文件先写入系统临时目录，再交给程序处理。请为临时目录预留足够的空间，按同时上传的请求总量估算。
+普通上传的文件先写入系统临时目录，分片上传的文件写入工作目录的 `data/tus/`，上传完成后再交给程序处理。请为这两处预留足够的空间，按同时上传的请求总量估算。
 
 数据库备份时，程序在 `data/backups/` 中生成完整的临时副本，`data/` 所在的磁盘也要有相应的空间。

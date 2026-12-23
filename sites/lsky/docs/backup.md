@@ -26,7 +26,7 @@
 |---|---|---|
 | 定时备份 | 关 | |
 | 每日备份时间（UTC） | 02:00 | 页面上同时显示对应的本地时间 |
-| 备份目标 | — | 数据目录，或者一个存储 |
+| 备份目标 | 数据目录 | 数据目录，或者一个存储 |
 | 保留份数 | 7 | 1～365 份 |
 
 <!-- 截图：设置 › 备份 -->
@@ -34,7 +34,7 @@
 **备份目标**：
 
 - 数据目录：保存在工作目录的 `data/backups/` 中
-- 存储：保存在存储根目录的 `.backups/` 中。不能选择直链存储，以免备份被公开访问
+- 存储：保存在存储根目录的 `.backups/` 中。只能选择已启用、不是直链的存储，位置也不能与直链存储重叠，以免备份被公开访问
 - WebDAV 存储不支持分块写入，单份备份不能超过 128 MiB
 
 备份目标必须禁止匿名读取和列目录。程序转发、签名链接的访问方式不能代替存储本身的访问控制。
@@ -55,8 +55,9 @@
 |---|---|
 | 等待执行、正在备份 | |
 | 成功 | |
-| 失败 | 有备份管理权限的管理员会收到"数据库备份失败"的通知 |
-| 待核对 | 无法确认备份文件是否完整写入。程序不会自动删除这份备份，请核对目标中的文件 |
+| 失败 | 有备份管理权限的管理员默认会收到"数据库备份失败"的通知，可以在通知设置中关闭 |
+
+程序无法确认备份文件是否完整写入时，记录另外标有「待核对」。这类备份不参与保留份数的清理，程序不会自动删除，请核对目标中的文件。
 
 ## 不同数据库的备份方式 {#databases}
 
@@ -88,8 +89,9 @@ db="/backup/lsky-$TS.sqlite"
 # 只读打开数据库，生成一致的副本
 sqlite3 -bail -readonly /opt/lsky/data/database.sqlite "VACUUM INTO '$db';"
 
-# 检查副本：只应输出 ok
-sqlite3 -bail -readonly "$db" 'PRAGMA integrity_check; PRAGMA foreign_key_check;'
+# 检查副本：完整性检查只输出 ok，外键检查没有输出，否则脚本中止
+checks=$(sqlite3 -bail -readonly "$db" 'PRAGMA integrity_check; PRAGMA foreign_key_check;')
+test "$checks" = ok
 
 tar -czf "/backup/uploads-$TS.tar.gz" -C /opt/lsky/data uploads
 cp /opt/lsky/.env "/backup/env-$TS"
@@ -111,11 +113,12 @@ cp /opt/lsky/.env "/backup/env-$TS"
 2. 把当前的 `data/database.sqlite` 及同名的 `-wal`、`-shm` 文件一起移到别处保留
 3. 把当前的上传目录整体移到不公开的位置，再把备份的上传目录解压回原位置
 4. 复制备份的数据库为 `data/database.sqlite`，复制备份的 `.env`
-5. 检查数据库：`sqlite3 data/database.sqlite 'PRAGMA integrity_check;'` 应输出 `ok`
+5. 检查数据库：完整性检查只输出 `ok`，外键检查没有输出。检查不通过时不要启动服务
 6. 把文件的所有者改为运行程序的用户
-7. 启动服务，登录后打开几张图片确认
+7. 按下文[处理旧的运行状态](#after-restore)，再启动服务，登录后打开几张图片确认
 
 ```bash
+set -eu
 sudo systemctl stop lsky
 cd /opt/lsky
 mkdir -p /root/lsky-before-restore
@@ -124,9 +127,10 @@ mv data/uploads /root/lsky-before-restore/
 cp /backup/lsky-$TS.sqlite data/database.sqlite
 tar -xzf /backup/uploads-$TS.tar.gz -C data
 install -m 0600 /backup/env-$TS .env
-sqlite3 data/database.sqlite 'PRAGMA integrity_check;'
+checks=$(sqlite3 -bail -readonly data/database.sqlite 'PRAGMA integrity_check; PRAGMA foreign_key_check;')
+test "$checks" = ok
 chown -R lsky:lsky data .env
-sudo systemctl start lsky
+# 接着执行下文的 SQL，之后再启动服务
 ```
 
 第 3 步要先移走原来的上传目录：否则备份之后上传的图片文件仍在原位置，可以通过直链访问，但不在恢复后的图库中。
@@ -135,13 +139,14 @@ sudo systemctl start lsky
 
 1. 停止服务
 2. 新建一个空数据库，不要在原库上导入
-3. 用 `mysql` 或 `psql` 导入备份的 SQL 文件。MySQL 的客户端和服务端 `max_allowed_packet` 都至少设为 128 MiB
+3. 用 `mysql` 或 `psql` 导入备份的 SQL 文件，出错时立即停止（`mysql` 默认如此，`psql` 需要加 `-v ON_ERROR_STOP=1`）。MySQL 的客户端和服务端 `max_allowed_packet` 都至少设为 128 MiB
 4. 把 `.env` 中的 `DATABASE_URL` 改为新库，恢复对应的图片文件
-5. 启动服务
+5. 按下文[处理旧的运行状态](#after-restore)
+6. 启动服务
 
 ### 启动前处理旧的运行状态 {#after-restore}
 
-备份是在站点运行时生成的，副本中保留了当时的登录会话、锁、队列中的任务和"正在备份"的记录。直接启动会让这些旧任务再次执行。
+备份是在站点运行时生成的，副本中保留了当时的登录会话、锁、队列中的任务和"正在备份"的记录。服务启动后会立即拉起队列和调度进程，所以这一步必须在启动前完成，否则旧任务会再次执行。
 
 请在启动服务前，对**恢复后的数据库**执行以下 SQL：关闭定时备份、把旧的备份记录标为中断、让旧会话和锁过期、把旧任务移到一个不会被执行的队列（`restore-hold`）。
 
@@ -190,6 +195,8 @@ UPDATE jobs SET queue='restore-hold';
 COMMIT;
 ```
 :::
+
+这些 SQL 针对程序默认使用的数据库会话、缓存和队列。关闭定时备份不会停止旧备份的保留清理，需要保留的备份文件请先另外复制一份。
 
 启动后：
 

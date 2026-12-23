@@ -10,7 +10,7 @@ Lsky Pro+ 提供 REST 接口，地址前缀是 `/api/v3`。脚本和第三方客
 
 1. 填写名称，用于区分使用它的客户端
 2. 勾选权限。默认只勾选"上传图片"
-3. 点「创建」，复制显示的 Token
+3. 点「创建 Token」，复制显示的 Token
 
 <!-- 截图：创建 Token 对话框 -->
 
@@ -35,7 +35,9 @@ Lsky Pro+ 提供 REST 接口，地址前缀是 `/api/v3`。脚本和第三方客
 | 创建、修改和撤销分享 | |
 | 使用 AI 功能 | 对图片发起 AI 任务，会消耗您的 AI 次数 |
 
-三项图片权限互不包含。只有"上传图片"权限的 Token 只能上传，不能查看图库，上传到相同的图片时也只返回上传结果。
+三项图片权限互不包含。只有"上传图片"权限的 Token 只能上传，不能查看图库；上传到相同的图片时，默认仍返回 409 和已有图片的 `key`。
+
+部分操作需要组合权限：创建分享还需要"查看图片和最近删除"，分享整个相册另需"查看相册"；发起 AI 任务需要"查看图片和最近删除"，修改图片的任务还需要"修改、删除和恢复图片"。
 
 管理员的 Token 同样只有勾选的权限，不能使用管理功能。修改密码、管理 Token、两步验证等安全操作只能在网页上完成。
 
@@ -63,16 +65,17 @@ curl -X POST https://img.example.com/api/v3/photos \
 
 | 字段 | 说明 |
 |---|---|
-| `storage` | 存储 ID。不填时使用默认存储。可用的存储用 `GET /api/v3/upload-storages` 查询 |
+| `storage` | 存储 ID。不填时使用角色组的默认存储，没有可用的默认存储时返回 422。可用的存储用 `GET /api/v3/upload-storages` 查询 |
 | `album` | 普通相册的 12 位 key |
-| `expires_at` | 到期时间，带时区的 ISO 8601 格式，如 `2027-01-01T00:00:00+08:00`。到期后图片失效 |
-| `on_duplicate` | 已有相同图片时：`ask`（默认，返回 409 和已有图片的 key）、`allow`（另存一张）、`reuse`（直接返回已有的图片） |
+| `expires_at` | 到期时间，带时区的 ISO 8601 格式，如 `2027-01-01T00:00:00+08:00`。到期后图片失效。不填时按角色组的默认保存期限，没有默认期限时按最长期限 |
+| `on_duplicate` | 已有相同图片时：`ask`（默认，返回 409 和已有图片的 key）、`allow`（另存一张）、`reuse`（存储、处理规则和到期时间都相同时返回已有的图片，否则另存一张） |
 
 成功时返回 201（新建）或 200（复用已有的图片）：
 
 ```json
 {
   "key": "k3J9xqP2aB7c",
+  "revision": 1,
   "name": "screenshot",
   "mime": "image/webp",
   "size": 48213,
@@ -88,11 +91,13 @@ curl -X POST https://img.example.com/api/v3/photos \
   },
   "links_expires_at": null,
   "reused": false,
+  "similar_key": null,
+  "has_gps": false,
   "created_at": "2026-12-16T08:30:00Z"
 }
 ```
 
-`links_expires_at` 不为空时，存储使用签名链接，链接在这个时间后失效。
+`links_expires_at` 不为空时，存储使用签名链接，链接在这个时间后失效。`similar_key` 是图库中相似图片的 key，`has_gps` 表示图片带有拍摄位置。
 
 ### 常用接口 {#endpoints}
 
@@ -108,9 +113,11 @@ curl -X POST https://img.example.com/api/v3/photos \
 | `GET /shares`、`POST /shares` | 分享列表、新建分享 |
 | `GET /trash`、`POST /trash/restore` | 最近删除、恢复 |
 
-大文件分片上传使用 [tus 1.0.0](https://tus.io/protocols/resumable-upload) 协议，地址是 `/api/v3/uploads`，单片最多 4 MiB。
+大文件分片上传使用 [tus 1.0.0](https://tus.io/protocols/resumable-upload) 协议，地址是 `/api/v3/uploads`，单片最多 4 MiB，文件总大小同样不超过 32 MiB。
 
 ### 列表和分页 {#pagination}
+
+各列表接口支持的筛选和排序字段不同，以接口文档为准。通用的参数如下：
 
 | 参数 | 说明 |
 |---|---|
@@ -124,10 +131,10 @@ curl -X POST https://img.example.com/api/v3/photos \
 出错时返回 JSON，格式为：
 
 ```json
-{"code": "duplicate", "message": "已存在相同的图片", "errors": {}, "key": "k3J9xqP2aB7c"}
+{"code": "capacity_exceeded", "message": "容量不足", "errors": {}}
 ```
 
-请按 HTTP 状态码和 `code` 判断原因，不要解析 `message`，它会随语言变化。`errors` 中是各字段的校验错误。
+请按 HTTP 状态码判断原因，响应带 `code` 时再按 `code` 细分，不要解析 `message`，它会随语言变化。`errors` 中是各字段的校验错误。重复上传返回的 409 另带已有图片的 `key`。
 
 | 状态码 | 含义 |
 |---|---|
@@ -135,14 +142,16 @@ curl -X POST https://img.example.com/api/v3/photos \
 | 403 | Token 没有所需的权限，或账号被封禁 |
 | 404 | 资源不存在，或不属于您 |
 | 409 | 冲突，如已存在相同的图片（`duplicate`） |
-| 413 | 文件超过 32 MiB |
+| 413 | 文件超过 32 MiB，或请求体、分片超过上限。角色组设置的更小上限返回 422 |
 | 422 | 字段校验失败、容量不足（`capacity_exceeded`）、未通过内容审核（`content_rejected`）、格式不允许 |
 | 429 | 请求过于频繁，按响应头 `Retry-After` 的秒数后重试 |
 | 503 | 服务器繁忙，稍后重试 |
 
 ## 频率限制 {#rate-limit}
 
-上传频率按角色组的设置限制，见[角色组](./groups#limits)。其他接口也有防止滥用的限制，正常使用不会触及。超出时返回 429，响应头 `Retry-After` 是需要等待的秒数。
+上传频率按角色组的设置限制，见[角色组](./groups#limits)。其他接口按用户（游客按 IP）限制频率，默认每分钟读取 300 次、写入 60 次，管理员可以用环境变量 `RATE_LIMIT_READ_PER_MINUTE`、`RATE_LIMIT_WRITE_PER_MINUTE` 调整。超出时返回 429，响应头 `Retry-After` 是需要等待的秒数。
+
+`POST /photos/from-url` 逐个网址处理：第一个网址开始前就超出限制时整批返回 429；之后的网址超出限制时，整个请求仍返回 200，对应项的结果中带有错误和 `retry_after`。
 
 ## 其他接入方式 {#other}
 

@@ -8,7 +8,7 @@ Webhook 在事件发生时，向您指定的地址发送一个 HTTP POST 请求�
 
 | 字段 | 说明 |
 |---|---|
-| 目标地址 | 接收通知的地址，只能是公网的 HTTP 或 HTTPS 地址，不能指向内网 |
+| 目标地址 | 接收通知的地址，只能是公网的 HTTP 或 HTTPS 地址，不能指向内网，也不能包含用户名和密码。端口低于 1024 时只能用 80 或 443；域名解析出的每个地址都必须是公网地址 |
 | 订阅事件 | 勾选需要接收的事件 |
 
 创建后显示**签名密钥**，只显示这一次，请复制保存，用于校验请求。
@@ -44,16 +44,28 @@ Content-Type: application/json; charset=utf-8
 User-Agent: LskyPro-Webhook/1.0
 X-Lsky-Event: photo.uploaded
 X-Lsky-Delivery: 1024
-X-Lsky-Timestamp: 1766305800
+X-Lsky-Timestamp: 1797841800
 X-Lsky-Signature: v1=5f2b...
 
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "event": "photo.uploaded",
   "timestamp": "2026-12-21T08:30:00Z",
-  "data": { "key": "k3J9xqP2aB7c", "name": "screenshot", ... }
+  "data": {
+    "key": "k3J9xqP2aB7c",
+    "name": "screenshot",
+    "mime": "image/webp",
+    "ext": "webp",
+    "size": 48213,
+    "width": 1920,
+    "height": 1080,
+    "url": "https://img.example.com/2026/12/21/k3J9xqP2aB7c.webp",
+    "created_at": "2026-12-21T08:30:00Z"
+  }
 }
 ```
+
+请求体中的 `timestamp` 是事件发生的时间，重试时不变；请求头的 `X-Lsky-Timestamp` 是本次发送的时间。
 
 | 请求头 | 说明 |
 |---|---|
@@ -64,7 +76,7 @@ X-Lsky-Signature: v1=5f2b...
 
 ## 校验签名 {#signature}
 
-签名是用签名密钥对"时间戳 + `.` + 原始请求体"计算的 HMAC-SHA256，输出 64 位小写十六进制，前面加 `v1=`。
+签名是用签名密钥对"时间戳 + `.` + 原始请求体"计算的 HMAC-SHA256，输出 64 个小写十六进制字符，前面加 `v1=`。
 
 接收时请：
 
@@ -78,13 +90,13 @@ Python 示例：
 import hmac, hashlib, time
 
 def verify(secret: str, headers, raw_body: bytes) -> bool:
-    ts = headers["X-Lsky-Timestamp"]
-    if abs(time.time() - int(ts)) > 300:
+    ts = headers.get("X-Lsky-Timestamp", "")
+    if not ts.isdigit() or abs(time.time() - int(ts)) > 300:
         return False
     expected = "v1=" + hmac.new(
         secret.encode(), ts.encode() + b"." + raw_body, hashlib.sha256
     ).hexdigest()
-    return hmac.compare_digest(headers["X-Lsky-Signature"], expected)
+    return hmac.compare_digest(headers.get("X-Lsky-Signature", ""), expected)
 ```
 
 ## 重试和自动停用 {#retry}
@@ -99,7 +111,7 @@ def verify(secret: str, headers, raw_body: bytes) -> bool:
 
 ## 测试和投递记录 {#deliveries}
 
-- **测试推送**：向目标地址发送一次 `webhook.test` 事件，立即显示结果。停用的 Webhook 也可以测试，适合修好接收端后先验证
-- **投递记录**：每个 Webhook 保留最近 100 条，显示状态、尝试次数、响应状态码、耗时和响应内容的开头部分
+- **测试推送**：向目标地址发送一次 `webhook.test` 事件，等接收端响应或超时后显示结果。测试不重试，也不计入自动停用的失败次数。停用的 Webhook 也可以测试，适合修好接收端后先验证
+- **投递记录**：每个 Webhook 保留最近 100 条已结束的记录，尚未完成的投递不受此限制。记录显示状态、尝试次数、响应状态码、耗时和响应内容的开头部分
 
 删除 Webhook 时，它的投递记录一并删除。
