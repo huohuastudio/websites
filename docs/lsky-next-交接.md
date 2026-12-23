@@ -329,3 +329,61 @@ V3 文档中原本没有"旧版继续维护"之类的说法。archive/ 未动。
 - **photos、storage**：访问统计和命名规则的日期按站点时区
 
 未改：Webhook 的 `X-Lsky-Timestamp`（UTC Unix 时间戳）、backup 中数据库恢复语句的时区设置。
+
+## F12 客户文档 {#f12}
+
+2026-12-24 夜间（用户授权无人值守），按 lsky-pro-next 阶段 5 计划 F12 和各批次交接编写面向客户的部署文档。分支 `lsky-f12`，只在本地提交，未合并 main、未推送，等用户看过后发布。
+
+### 改动的页面
+
+| 页面 | 改动 |
+|---|---|
+| install（重写） | 下载（GitHub Releases 固定地址、校验）、x86_64 和 arm64、服务器配置建议（P17）、安装步骤改为：放程序和 `.env.example` → 填 `APP_URL` → 生成密钥（SQLite 可省略）→ systemd → 日志中的安装令牌 → 反向代理 → 安装向导；去掉 `admin:create` 一步；HEIC 改为 `heif-dec` 或 `heif-convert`，列出 Debian 12、Ubuntu 24.04 的安装命令（F5） |
+| docker（原留空） | 镜像、标签、挂载整个 `/srv/lsky`、空 `APP_KEY` 的问题、SQLite 和 MySQL/PostgreSQL 的 compose、`PUID`/`PGID`、`exec` 执行命令、网关地址作 `TRUSTED_PROXIES`、健康检查、60 秒停止宽限、容器中的备份、升级、HEIC 派生镜像（F9b 第 6 节） |
+| panels（新） | 宝塔：终端中按 systemd 安装或用「Docker › 容器编排」；添加站点、SSL、反向代理（发送域名 `$host`），补 `client_max_body_size` 和 `X-Forwarded-Proto`；不建议进程守护管理器（Supervisor 默认 10 秒停止）。1Panel：「容器 › 编排」、删除编排会删目录的提醒、反向代理网站 |
+| setup（重写前半） | 安装向导 4 步（令牌、运行环境检查项、管理员与站点、激活）；"添加存储"改为向导已创建"本地存储"时可跳过 |
+| license（原留空） | 激活前在授权中心绑定域名、访问地址与 `APP_URL` 一致、能否激活的主机、激活入口和 `license:activate`、失败原因、试用、状态、每 8 小时刷新、3 天提醒 14 天受限、连续 3 次拒绝、受限的影响和原因、更换域名、删除本地证书 |
+| upgrade（重写） | 检查更新、在线升级六步和条件（F8b、F7b）、`lsky upgrade`、手动升级、Docker、多实例、回退（`lsky.previous`）；更正"`migrate --force` 会建库"（F4 后的 `migrate` 不建库） |
+| import（原留空） | 付费版和开源版命令行导入（先启动一次服务再停止，再预检、导入、启动、激活、补算）、参数、时区、存储转换和 `--storage-option`、本地存储旧链接的 Nginx 配置（付费版 `alias`、开源版 `/i/` 的 `try_files`，含 SVG 安全头和 `Host`）、原图保护对照文件的 `map` 与 301、导入内容、再次导入；Chevereto、EasyImage 网页导入；失败项原因；32 MiB 上限；FTPS 自签名证书（`SSL_CERT_FILE` 合并根证书）；`imports:manage` 需配合 `storages:manage`；Docker 中导入；未导入的数据（两种旧版各一张表） |
+| multi-instance（新） | 要求、`MULTI_INSTANCE`、必须一致的配置、共享 `data/`、迁移锁和定时任务、升级（F4、部署.md） |
+| reverse-proxy | 必须转发 `Host` 的警告、完整的 Nginx 站点配置、宝塔和 1Panel 的核对项、Docker 网关、旧链接指向导入页、本机健康检查带 `Host` |
+| faq | 去掉"开发中"；新增安装令牌、端口占用、权限、根证书、PID 1、文件名大小写、时区、激活地址不一致、授权受限、不能在线升级、容器 unhealthy；HEIC 一条更新 |
+| cli | `setup:token`、`license:activate`、`upgrade`、`import:lsky-pro`；`admin:create` 在向导前使用的后果；更正 `migrate` 不建库 |
+| configuration | `APP_KEY` 自动生成；新增"部署方式"：`MULTI_INSTANCE`、`LSKY_CONTAINER`、`SSL_CERT_FILE` |
+| mail-sms | W16：华为云、七牛云、云片、Twilio 和通用 HTTP 接口（字段、变量、示例） |
+| registration | W18：通用 OAuth2 / OIDC 驱动的字段和限制 |
+| domains-cdn | W20：占位图 |
+| backup | Docker 镜像中的导出程序、升级前自动备份 |
+| roles | 权限一览加"导入" |
+| introduce、processing | HEIC 的说法改为 libheif 命令行工具 |
+| 站点配置 | 侧栏"开始使用"加「宝塔和 1Panel」「多实例」 |
+
+### 检查
+
+- `pnpm --filter ./sites/lsky build` 通过（坏链检查开着），`pnpm typecheck` 通过；脚本核对了全部 `./页面#锚点` 链接都存在
+- 本地预览 15 个改动的页面，1440、390 宽无横向溢出、无脚本错误
+
+### 待用户确认
+
+1. **镜像名称**：文档用 `huohuastudio/lsky-pro`（F9b 暂定，命名空间和阿里云镜像未定）。定了之后替换 docker、panels、faq 中的名称
+2. **下载地址**：install 用 `github.com/huohuastudio/lsky-pro-releases` 的 Releases（F7b 的 `RELEASES_URL`，上线前核对）。国内访问 GitHub 慢，是否另提供镜像地址
+3. **设置菜单的写法**：程序界面写"系统设置 › 授权"，本站已有文档统一写「设置 › 存储」，本批沿用「设置 › …」
+4. **试用期**：文档只写"由授权中心设定"，没有写 3 天（F0a 推荐值，授权中心侧未核对）
+5. **面板操作**：宝塔、1Panel 的菜单名和默认配置来自网上教程（子 agent 查询），未在真实面板上验证；1Panel 的 OpenResty 能否访问宿主机 `127.0.0.1` 未确认，文档只写了 502 时的排查方向
+6. **F12 验收项"在干净的 Debian 12 上按文档从零安装一次"未做**，建议与 F11a 一起执行
+7. **站点名称默认值 Lsky Pro+**：F12b 在 lsky-pro-next 的 `f12b` 分支，尚未合并到 main，文档按改名后的写法
+
+### 写进文档、需要代码批次跟进的事项（lsky-pro-next）
+
+1. **`import:lsky-pro` 不创建 `data/`**（F11b 第 5 节第 1 项）：文档要求先启动一次服务再导入。修复后可以删掉 import 页第 1 步中的说明
+2. **FTPS 自签名证书**：文档给出 `SSL_CERT_FILE` 的做法（F11b 在本机 macOS 构建上实测有效，Linux 上未实测；只写在 systemd `Environment=` 中，写在 `.env` 是否生效未验证）
+3. **MariaDB 不能在线升级**：程序中的备份不支持 MariaDB，按代码推断在线升级会在备份一步失败，文档要求 MariaDB 站点手动升级。未实测
+4. **Chevereto 5.x**：文档写"暂不支持"，F11b 建议支持
+5. **导入页面中的"部署说明"链接**（F10e 第 3 节第 2 项）：可以链到 `https://lsky.pro/docs/import#lsky-pro`
+6. **`import:lsky-pro --help`** 仍只写 2.5.x（F11b 第 6 项），文档已写明两种旧版
+7. **Chevereto、EasyImage 的旧链接**：文档只写"在 Web 服务器中继续提供旧的图片目录"，EasyImage 的 `/i/` 写法参照开源版，均未实测
+
+### 未改的
+
+- archive/ 下的旧版文档
+- 其他页面中与本批无关的说法（如 F2 的全站相册、分享管理没有进入 roles 的权限一览，未核对）

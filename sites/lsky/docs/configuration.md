@@ -20,7 +20,7 @@ DATABASE_URL='mysql://lsky:pa$$word@127.0.0.1/lsky'
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
 | `APP_URL` | `http://localhost` | 站点的完整外部地址，含协议和非默认端口，如 `https://img.example.com`。分享链接、游客删除链接、回调地址都用它生成 |
-| `APP_KEY` | — | 加密密钥，由 `lsky key:generate` 生成。见下文 |
+| `APP_KEY` | — | 加密密钥，由 `lsky key:generate` 生成；使用 SQLite 的新站点首次启动时自动生成。见下文 |
 | `APP_ENV` | `production` | 运行环境。请保持 `production` |
 | `APP_DEBUG` | `false` | 调试模式。开启后错误页会显示内部信息，生产环境请保持关闭 |
 
@@ -115,6 +115,14 @@ FTP 存储驱动使用的底层库会在 `trace` 级别记录 FTP 控制命令�
 | `IMAGE_READ_BYTES` | `134217728`（128 MiB） | 每个进程同时读取图片文件的字节总量。程序转发、签名链接和生成预设尺寸时按文件大小占用，超过时排队等待，10 秒内没有轮到时返回 503。单个文件超过这个值时独占 |
 
 它只限制读取文件，不是进程的内存上限。
+
+## 部署方式 {#deployment}
+
+| 配置项 | 默认值 | 说明 |
+|---|---|---|
+| `MULTI_INSTANCE` | `false` | 多个实例共用一个数据库时设为 `true`，见[多实例](./multi-instance) |
+| `LSKY_CONTAINER` | 空 | 设为 `1` 时按容器环境处理，关闭在线升级。官方镜像已设置；自己构建镜像或使用其他容器平台时也请设置 |
+| `SSL_CERT_FILE` | 空 | 根证书文件的路径，设置后代替系统的根证书。用于信任自建 CA 签发的证书，请写在 systemd 服务文件的 `Environment=` 中，见 [FTPS 的证书](./import#ftps) |
 
 ## 修改示例 {#example}
 
