@@ -15,7 +15,7 @@ const html = `<!doctype html>
   * { margin: 0; box-sizing: border-box; }
   body {
     width: 1200px; height: 630px; overflow: hidden; position: relative;
-    background: radial-gradient(ellipse 70% 80% at 85% 20%, #4f46e555, transparent 70%), #0d1117;
+    background: radial-gradient(ellipse 70% 80% at 85% 20%, #0a6c9066, transparent 70%), #0d1117;
     font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: #f0f3f2;
   }
   .text { position: absolute; left: 72px; top: 0; bottom: 0; width: 420px; display: flex; flex-direction: column; justify-content: center; }
@@ -31,7 +31,7 @@ const html = `<!doctype html>
   <div class="text">
     <img class="logo" src="${dataUrl('logo.png', 'image/png')}" alt="">
     <h1>Lsky Pro+</h1>
-    <p>图床和云端相册程序</p>
+    <p>自部署的图床程序</p>
   </div>
   <div class="shot"><img src="${dataUrl('screenshots/photos-dark.webp', 'image/webp')}" alt=""></div>
 </body></html>`

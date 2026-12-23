@@ -1,0 +1,153 @@
+# Lsky Pro+ 新版站点交接（lsky-next 分支）
+
+Lsky Pro+ 新版（Rust 重写）的官网首页和用户文档，从 `lsky-website-next`（lsky-org/website 的 next 分支，WEB1、D1 批次）迁到本仓库的 `sites/lsky`。
+
+- **分支**：`lsky-next`，变基到 origin/main 后快进推送到 main（2026-12-23 用户确认直接上线），由 Cloudflare Workers Builds 发布到 lsky.pro。上线核对结果见"上线核对"
+- **来源**：文档见 lsky-pro-next 仓库 `docs/批次/D1-用户文档-交接.md`，首页见 `docs/批次/WEB1-新版官网-交接.md`
+
+## 迁移内容 {#content}
+
+### 文档
+
+| 项目 | 做法 |
+|---|---|
+| 新版文档 | D1 的 50 页原样复制到 `sites/lsky/docs/`，地址 `/docs/<页面>`，内容未改 |
+| 新版侧栏 | 按 D1 的 `docs/sidebar.md` 写进站点配置（7 组），`sidebar.md` 本身不复制 |
+| `/docs/` | 跳到 `/docs/introduce` |
+| 付费版 V2.x | 原 `docs/guide/*`、`docs/advanced/*` 共 21 页和图片移到 `docs/archive/enterprise/v2/`，两个目录合并（文件名不重复），介绍页改为该目录的 `index.md` |
+| V2.x 链接 | 页面之间的相对链接已改为同一目录；主题页链接多退两级 |
+| 版本下拉 | 标题"新版"，菜单为新版（当前）、付费版 V2.x、付费版 V1.x、开源版 V2.x、开源版 V1.x；V2.x 页面顶部显示"这是旧版本（付费版 V2.x）的文档" |
+| 主题页 `/themes` | 保留，移出导航，开头注明只适用于付费版 V2.x，"开发主题"链到 V2.x 文档 |
+
+### 首页
+
+| 项目 | 做法 |
+|---|---|
+| 版块 | WEB1 的 15 个版块全部保留，顺序和文案不变，没有合并 |
+| 首屏（用户看 WEB1 版后定） | 单张大截图改为界面截图和照片混排的瀑布流：4 列（≤1024px 3 列，≤640px 2 列），各列起点错开，区域限高、底部渐隐；截图用图库、查看器、分享页、相册 4 张，照片 9 张 |
+| 首屏照片 | 从维基共享资源按 `scripts/photos.md` 的原文件重新下载（脚本核对授权均为 CC0），缩成 640 宽 WebP 放 `public/photos/`（共约 720 KB），文件名沿用 photos.md 的"首页文件"一列；结尾的来源说明改为"首屏和截图中的照片" |
+| 并排卡片等高（用户定） | API 与 MCP 两张卡片用 subgrid，标题、说明、终端三行在两张卡片之间对齐，终端高度取较高的一个；部署一节的终端拉伸到与左侧要点列同高。其余并排卡片（存储、AI、价格）本来就在同一网格行中等高。手机上卡片上下排列，不做等高 |
+| 组件 | 迁入 LsHero、LsFacts、LsFeature、LsCards、LsTabs、LsApi、LsDeploy、LsWindow、LsHome；价格、常见问题、结尾改用共用主题的 SxPlans、SxFaq、SxCta，不复制主题 |
+| 2.x 首页 | LsAi、LsAlbum、LsCloud、LsHandle、LsMod、LsMore、LsOps、LsStore 等组件删除，2.x 截图和 `public/photos/` 删除（main 上仍有） |
+| 截图 | WEB1 的 12 张 × 浅深两套（1440 × 900，2 倍）复制到 `public/screenshots/`，清单 `.vitepress/theme/screenshots.json` |
+| 截图脚本 | WEB1 的 `screenshots.mjs`、`seed-shots.mjs`、`fetch-photos.py`、`photo-sources.json`、`README.md` 放进 `sites/lsky/scripts/`，命令改为 `pnpm --filter ./sites/lsky shots`；2.x 的截图环境脚本（`setup.sh`、`seed-demo.php` 和旧的 `screenshots.mjs`）删除；`photos.md`（照片清单）保留 |
+| 品牌色 | 改为 WEB1 按新版默认主题色定的 #0a6c90（深色链接 #5eb0d7），全站生效，旧版本文档也随之变色 |
+| 分享图 | `og.png` 用新版图库的深色截图重新生成，底色光晕改为新品牌色，副标题改为"自部署的图床程序" |
+| 站点描述 | "图床和云端相册程序"改为"自部署的图床程序" |
+
+### 站点配置
+
+- **导航**：文档、价格（`/#pricing`）、社区（论坛、Telegram 群组）、授权（购买授权、授权中心、正版查询）、版本下拉，右侧 GitHub 图标仍链到开源版仓库。2.x 专用的「主题」「接口文档」（apifox）、「演示」（v2.lskypro.com）移出导航，V2.x 文档中的对应页面仍链到它们
+- **购买和试用**：购买授权链到 `huohuastudio.com/products/lsky-pro#plans`，申请试用和授权中心链到 `huohuastudio.com/products/lsky-pro`（沿用现有配置）
+- **统计**：沿用现有的 Google Analytics 编号；标识沿用现有的 `logo.png`
+- **Mermaid**：打开（新版介绍页有一张结构图），主题入口注册 Mermaid 组件，写法同 Keepbay
+
+### 共用主题的改动（三个站点都受影响，已构建三个站点确认）
+
+- **SxPlans 的对比表改为可选**：`rows` 不传时不显示"查看完整对比"。新版只有一个版本，对比表没有意义。Keepbay、Novaix 照常传 `rows`，不受影响
+- **排除 `scripts/`**：共用配置加 `srcExclude: ['scripts/**']`。原来 `sites/lsky/scripts/photos.md` 被生成为线上页面 `/scripts/photos`，合并后这个页面消失（返回 404），属于修正
+
+## 旧地址跳转 {#redirects}
+
+Workers 静态资源支持 `_redirects`（放在构建产物根目录，支持 `*` 和 `:splat`，同一来源取最上面的一条；已查 Cloudflare 文档确认）。规则写在 `sites/lsky/public/_redirects`，全部 301。锚点由浏览器保留，V2.x 页面的锚点没有改，带锚点的旧链接仍然有效。
+
+| 旧地址 | 新地址 |
+|---|---|
+| `/docs/guide/` | `/docs/archive/enterprise/v2/` |
+| `/docs/guide/introduce`（含带尾斜杠、`.html` 的写法） | `/docs/archive/enterprise/v2/` |
+| `/docs/guide/getting-started` | `/docs/archive/enterprise/v2/getting-started` |
+| `/docs/guide/requirement` | `/docs/archive/enterprise/v2/requirement` |
+| `/docs/guide/declaration` | `/docs/archive/enterprise/v2/declaration` |
+| `/docs/guide/install` | `/docs/archive/enterprise/v2/install` |
+| `/docs/guide/upgrade` | `/docs/archive/enterprise/v2/upgrade` |
+| `/docs/guide/migrate` | `/docs/archive/enterprise/v2/migrate` |
+| `/docs/guide/faq` | `/docs/archive/enterprise/v2/faq` |
+| `/docs/guide/import` | `/docs/archive/enterprise/v2/import` |
+| `/docs/guide/storage` | `/docs/archive/enterprise/v2/storage` |
+| `/docs/guide/group` | `/docs/archive/enterprise/v2/group` |
+| `/docs/guide/payment` | `/docs/archive/enterprise/v2/payment` |
+| `/docs/guide/login` | `/docs/archive/enterprise/v2/login` |
+| `/docs/guide/process` | `/docs/archive/enterprise/v2/process` |
+| `/docs/guide/handle` | `/docs/archive/enterprise/v2/handle` |
+| `/docs/guide/ai` | `/docs/archive/enterprise/v2/ai` |
+| `/docs/advanced/` | `/docs/archive/enterprise/v2/` |
+| `/docs/advanced/theme` | `/docs/archive/enterprise/v2/theme` |
+| `/docs/advanced/separate-deploy` | `/docs/archive/enterprise/v2/separate-deploy` |
+| `/docs/advanced/cache` | `/docs/archive/enterprise/v2/cache` |
+| `/docs/advanced/openapi` | `/docs/archive/enterprise/v2/openapi` |
+| `/docs/advanced/command` | `/docs/archive/enterprise/v2/command` |
+
+旧版本（`/docs/archive/free/v1/`、`/docs/archive/free/v2/`、`/docs/archive/enterprise/v1/`）的地址不变。新版文档的地址（`/docs/storage`、`/docs/faq` 等）与 2.x 的旧地址没有重名。
+
+**本机验证**：在 `sites/lsky` 中用 `npx wrangler dev` 提供构建产物（读 `_redirects` 和 `html_handling`），上表的地址都返回 301 并跳到对应页面，`/docs/guide/install.html` 先跳到 `/docs/archive/enterprise/v2/install.html` 再由 `html_handling` 去掉扩展名。lsky.pro 经供应商 CDN 回源到 workers.dev，跳转由 Worker 返回；CDN 是否缓存 301 要在上线后看一次（Lsky 的 CDN 曾缓存 404 三天）。
+
+## 与 WEB1、D1 的差异 {#diff}
+
+| 项目 | WEB1、D1 | 本仓库 |
+|---|---|---|
+| 主题 | 复制共用主题后裁剪，用 npm | 引用 `packages/theme`，pnpm 工作区 |
+| 侧栏 | 构建时读 `docs/sidebar.md`（`.vitepress/sidebar.ts`） | 写在站点配置中，与另外两个站点一致；`sidebar.md` 和 `sidebar.ts` 不迁 |
+| 文档地址 | `theme.docsHome` 取侧栏第一页 | `links.ts` 的 `DOCS_URL` 和站点配置的 `DOCS_HOME`（都是 `/docs/introduce`） |
+| 价格 | 自己的 LsPricing（3:2 两张卡片） | 共用的 SxPlans（两张等宽卡片），试用按钮为描边按钮，下方说明退款和授权中心 |
+| 白底版块的截图底板 | 浅灰卡片（`--sx-card`，#f5f5f7） | 共用的 `.sx-plate`（浅色下为掺品牌色的 `--sx-panel`，W28c 定的做法）；浅灰底版块中仍直接放 |
+| 深色截图 | 加 1px 细线 | 去掉：本仓库约定只有 Keepbay 描边 |
+| 常见问题 | 标题下写"更多内容见文档" | 链到文档的常见问题页（写在 `index.md` 中，构建时检查坏链） |
+| 导航 | 文档、价格、授权 | 另有社区、正版查询、版本下拉和 GitHub 图标 |
+| 统计、标识、分享图 | 没有 | 沿用本站的统计和标识，分享图重新生成 |
+| 截图脚本 | 独立脚本 | 原样迁入，没有改用共用的 `scripts/shots-lib.mjs`（要连新版实例重截验证，见下"待办"） |
+| 文档内容 | — | 与 D1 逐字相同（D1 最后的提交 2bea28d，含 W11、W12 的同步） |
+
+WEB1 交接中"侧栏有 11 个页面没有写"已过时：D1 的 50 页都已写完，构建时没有坏链。
+
+## 检查 {#checks}
+
+- `pnpm build`（三个站点）通过，坏链检查开着；`pnpm typecheck` 通过
+- 首页 1440 浅深、390 浅深，文档页 1440 和 390，V2.x 页面：无横向溢出、无坏图、无控制台错误，淡入元素全部显示
+- 截图显示宽度：1440 宽时浅灰底版块 1200px、白底版块（有底板）1136px；390 宽时 342px、310px
+- GPT 看图结论见下"看图检查"
+
+## 看图检查 {#visual}
+
+首页 1440 浅色整页、深色首屏、390 浅深两段，文档页和 V2.x 页面，压缩后交给 GPT 看图：
+
+- **文档介绍页的 Mermaid 图显示为源码**：Lsky 站点原来没有打开 mermaid。已在站点配置加 `mermaid: true`、主题入口注册 Mermaid 组件（同 Keepbay），浅深两种配色下都渲染成图，GPT 复看确认
+- **Mermaid 双行方框的第二行下半部分被裁切**（GPT 复看时指出，"网页 · 接口 · 后台任务""本地目录、对象存储、SFTP 等"两处）：标签用 `<br/>` 换行，Keepbay 的架构页是同样的写法，可能是共用 Mermaid 组件在中文字体下测量行高的问题，不是本批引入。改共用组件会影响线上的 Keepbay，本批没有改，见"遗留"
+- **页尾重复出现首屏**：整页截图的拼接假象，DOM 中只有一个 h1，最后一个版块后只有页脚，驳回
+- 其余未发现问题（无重叠、裁切，底色交替正常，深色下可读，手机上价格卡片和常见问题排布正常，旧版本提示条正常）
+
+## 待用户决定 {#decisions}
+
+1. **首页的动效**：本仓库约定写的是"大量随滚动联动的动效（固定舞台）"，Keepbay 首页按 W34 改为静态图文。WEB1 照 Keepbay W34 做成静态图文，只有统一的淡入上移，本批沿用。需要固定舞台时要另做一批
+2. **版本下拉的标题**：程序版本号未定（Cargo 中为 0.1.0），暂写"新版""新版（当前）"。定了版本号后改站点配置的 `versions`
+3. **手机宽度下截图看不清**：截图是 1440 × 900 的完整界面，390 宽时只显示 310–342px（约 0.22 倍），界面文字看不清；1440 宽时约 0.79–0.83 倍，低于本仓库 0.85 的达标线，也没有 1 倍、1.25 倍图。Keepbay 的做法是窄屏换手机截图、卡片中截局部，都要连新版实例重截。建议正式发布前按 Keepbay 的做法补手机截图，或在窄屏把功能版块的截图改为局部图
+4. **导航中去掉的 2.x 入口**：「主题」「接口文档」「演示」只适用于 2.x，已移出导航；社区（论坛、Telegram）和 GitHub 图标（开源版仓库）是否仍放在新版的导航中
+5. **品牌色**：改为新版的 #0a6c90 后，旧版本文档也是这个颜色
+6. **标识**：新版没有标识，暂用现有的 `logo.png`；分享图中也是它
+7. **试用**：授权中心的试用和激活还没有实现，「申请试用」暂链到授权中心产品页
+8. **"2.x 的授权可以用于新版"**：文档介绍页已写，首页常见问题没有写（WEB1 待确认项），是否加
+9. **域名**：站点配置是 `https://lsky.pro`，本仓库 CLAUDE.md 的表格写的是 www.lsky.pro（原有的不一致，未改）
+10. **截图重截**：功能全部完成、产品改名为 Lsky Pro+ 后统一重截（协调转达），届时一并处理第 3 条的手机截图
+
+## 上线后要同步的 {#after-merge}
+
+- **CLAUDE.md**（不在 git 中，在主目录手动改）：
+  - "首页截图 › Lsky"一节改为新版的截图方式：脚本 `sites/lsky/scripts/screenshots.mjs`（独立脚本，未接 shots-lib），实例准备见 `sites/lsky/scripts/README.md`；1440 × 900 的完整界面按 2 倍截，浅深各一张；截图中不能出现"示例""测试"等字样
+  - "首页"一条的 Lsky 部分：新版首页按 Keepbay W34 的静态图文写法（待用户确认）
+- **docs/plan.md**：已在"Lsky 新版"一节记下本批的情况
+
+## 精简 {#simplify}
+
+按规则做了 simplify（复用、精简、效率、层次四个子任务）：
+
+- **已改**：首屏截图宽度的重复规则删掉；API 卡片中终端的上边距原来在 LsHome 全局样式和 LsApi 中各写一份、互相覆盖，合为一处；LsTabs 多余的一层 template 去掉，`lead` 改为必填（两处调用都传）；LsDeploy 的标题和说明样式改用 LsHome 中已有的共用规则（`.ls-list`）
+- **跳过**（都要同时改 Keepbay 或 Novaix 已上线的代码，超出本批范围，见"遗留"）：macOS 标题栏样式、浅色下加深次要文字两处与 Keepbay 逐字相同；首屏延伸到导航栏下的写法与 Keepbay 相同；Mermaid 组件可以由共用主题按 `mermaid` 配置自动注册
+- 效率方面未发现问题（Mermaid 本体按需动态加载，隐藏的截图不下载）
+
+## 遗留 {#leftover}
+
+- **与 Keepbay 重复的首页样式**：IntersectionObserver 淡入（含样式）、macOS 标题栏（`.ls-mac` 与 `.kb-mac` 逐字相同）、浅色下加深的次要文字（`--sx-text-2: #56565b`、`--sx-text-3: #6e6e73`）。可以提到共用的 showcase.css 和 motion.ts，Keepbay 改用共用的写法；次要文字如果改共用默认值，Novaix 也会变深，要先确认
+- **Mermaid 的注册**：现在每个用 Mermaid 的站点在主题入口自己注册组件（三站同样写法）。可以把 `mermaid` 放进 themeConfig，由共用主题的 enhanceApp 按配置注册，三个站点一起改
+- **Mermaid 双行标签裁切**：先在 Keepbay 架构页确认是否同样裁切；是的话在共用的 `components/Mermaid.vue` 中处理（如调整 flowchart 的标签内边距或字体设置），三个站点一起检查
+- **截图脚本未接共用的出图模块**：同 Keepbay 的已知局限，以后重截时一起改
+- **构建提示** `The language 'caddyfile' is not loaded`：D1 文档的反向代理页用了 `caddyfile` 代码块，Shiki 不带这种语言，按纯文本显示，不影响构建
+- D1 交接中的产品问题、开发中的页面（Docker 安装、授权和激活、从旧版导入）照旧，功能实现后在本仓库补写

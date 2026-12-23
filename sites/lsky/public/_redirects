@@ -1,0 +1,11 @@
+# Workers 静态资源的跳转规则（复制到构建产物根目录，由 Cloudflare 读取，不作为文件提供）
+# 付费版 V2.x 的文档原来是当前版本，地址在 /docs/guide/、/docs/advanced/ 下，已被搜索引擎收录；
+# 新版上线后移到 /docs/archive/enterprise/v2/（两个目录合并，介绍页成为目录首页），这里把旧地址永久跳到新位置。
+# 同一来源只按最上面的一条处理：具体页面写在通配规则前面
+/docs/guide/introduce /docs/archive/enterprise/v2/ 301
+/docs/guide/introduce/ /docs/archive/enterprise/v2/ 301
+/docs/guide/introduce.html /docs/archive/enterprise/v2/ 301
+/docs/guide/ /docs/archive/enterprise/v2/ 301
+/docs/advanced/ /docs/archive/enterprise/v2/ 301
+/docs/guide/* /docs/archive/enterprise/v2/:splat 301
+/docs/advanced/* /docs/archive/enterprise/v2/:splat 301

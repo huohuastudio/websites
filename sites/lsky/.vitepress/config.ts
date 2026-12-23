@@ -1,26 +1,27 @@
 // 配置文件中的包名导入会被当作外部依赖交给 Node 直接加载（无法加载 .ts），所以用相对路径
 import { defineSiteConfig } from '../../../packages/theme/config.ts'
 
-const DOCS_HOME = '/docs/guide/introduce'
+const DOCS_HOME = '/docs/introduce'
 const FREE_V1 = '/docs/archive/free/v1/'
 const FREE_V2 = '/docs/archive/free/v2/'
 const PRO_V1 = '/docs/archive/enterprise/v1/'
+const PRO_V2 = '/docs/archive/enterprise/v2/'
 
 export default defineSiteConfig({
   licenseUrl: 'https://huohuastudio.com/products/lsky-pro/license',
   hostname: 'https://lsky.pro',
   title: 'Lsky Pro+',
-  description: '图床和云端相册程序',
+  description: '自部署的图床程序',
   dir: 'sites/lsky',
   logo: '/logo.png',
   googleAnalyticsId: 'G-1GTW3FFKNL',
-  ogImage: { src: '/og.png', width: 1200, height: 630, alt: 'Lsky Pro+ 标识和“图床和云端相册程序”，右侧是图片页的截图' },
+  ogImage: { src: '/og.png', width: 1200, height: 630, alt: 'Lsky Pro+ 标识和“自部署的图床程序”，右侧是图库页的截图' },
   app: { category: 'MultimediaApplication', os: 'Linux' },
+  // 新版文档的介绍页用 mermaid 画结构图
+  mermaid: true,
   nav: [
     { text: '文档', link: DOCS_HOME, activeMatch: '^/docs/(?!archive/)' },
-    { text: '主题', link: '/themes' },
-    { text: '接口文档', link: 'https://lsky-pro.apifox.cn' },
-    { text: '演示', link: 'https://v2.lskypro.com' },
+    { text: '价格', link: '/#pricing' },
     {
       text: '社区',
       items: [
@@ -39,9 +40,10 @@ export default defineSiteConfig({
   ],
   socialLinks: [{ icon: 'github', link: 'https://github.com/lsky-org/lsky-pro' }],
   versions: {
-    text: 'V2.x',
-    current: { text: '付费版 V2.x（当前）', link: DOCS_HOME },
+    text: '新版',
+    current: { text: '新版（当前）', link: DOCS_HOME },
     archived: [
+      { text: '付费版 V2.x', link: PRO_V2 },
       { text: '付费版 V1.x', link: PRO_V1 },
       { text: '开源版 V2.x', link: FREE_V2 },
       { text: '开源版 V1.x', link: FREE_V1 },
@@ -177,50 +179,144 @@ export default defineSiteConfig({
         ],
       },
     ],
-    '/docs/': [
+    [PRO_V2]: [
       {
-        text: '简介',
+        text: '付费版 V2.x',
         collapsed: false,
         items: [
-          { text: '介绍', link: DOCS_HOME },
-          { text: '快速开始', link: '/docs/guide/getting-started' },
-          { text: '环境要求', link: '/docs/guide/requirement' },
-          { text: '免责声明', link: '/docs/guide/declaration' },
+          { text: '介绍', link: PRO_V2 },
+          { text: '快速开始', link: `${PRO_V2}getting-started` },
+          { text: '环境要求', link: `${PRO_V2}requirement` },
+          { text: '免责声明', link: `${PRO_V2}declaration` },
         ],
       },
       {
         text: '入门',
         collapsed: false,
         items: [
-          { text: '安装', link: '/docs/guide/install' },
-          { text: '升级', link: '/docs/guide/upgrade' },
-          { text: '迁移', link: '/docs/guide/migrate' },
-          { text: '常见问题', link: '/docs/guide/faq' },
-          { text: '从旧版本导入', link: '/docs/guide/import' },
+          { text: '安装', link: `${PRO_V2}install` },
+          { text: '升级', link: `${PRO_V2}upgrade` },
+          { text: '迁移', link: `${PRO_V2}migrate` },
+          { text: '常见问题', link: `${PRO_V2}faq` },
+          { text: '从旧版本导入', link: `${PRO_V2}import` },
         ],
       },
       {
         text: '核心功能',
         collapsed: false,
         items: [
-          { text: '储存', link: '/docs/guide/storage' },
-          { text: '角色组', link: '/docs/guide/group' },
-          { text: '支付', link: '/docs/guide/payment' },
-          { text: '第三方登录', link: '/docs/guide/login' },
-          { text: '云处理', link: '/docs/guide/process' },
-          { text: '图片处理', link: '/docs/guide/handle' },
-          { text: 'AI', link: '/docs/guide/ai' },
+          { text: '储存', link: `${PRO_V2}storage` },
+          { text: '角色组', link: `${PRO_V2}group` },
+          { text: '支付', link: `${PRO_V2}payment` },
+          { text: '第三方登录', link: `${PRO_V2}login` },
+          { text: '云处理', link: `${PRO_V2}process` },
+          { text: '图片处理', link: `${PRO_V2}handle` },
+          { text: 'AI', link: `${PRO_V2}ai` },
         ],
       },
       {
         text: '进阶',
         collapsed: false,
         items: [
-          { text: '主题', link: '/docs/advanced/theme' },
-          { text: '分离部署', link: '/docs/advanced/separate-deploy' },
-          { text: '缓存', link: '/docs/advanced/cache' },
-          { text: '接口文档', link: '/docs/advanced/openapi' },
-          { text: '常用命令', link: '/docs/advanced/command' },
+          { text: '主题', link: `${PRO_V2}theme` },
+          { text: '分离部署', link: `${PRO_V2}separate-deploy` },
+          { text: '缓存', link: `${PRO_V2}cache` },
+          { text: '接口文档', link: `${PRO_V2}openapi` },
+          { text: '常用命令', link: `${PRO_V2}command` },
+        ],
+      },
+    ],
+    '/docs/': [
+      {
+        text: '开始使用',
+        collapsed: false,
+        items: [
+          { text: '介绍', link: DOCS_HOME },
+          { text: '安装', link: '/docs/install' },
+          { text: 'Docker 安装', link: '/docs/docker' },
+          { text: '首次设置', link: '/docs/setup' },
+          { text: '配置', link: '/docs/configuration' },
+          { text: '反向代理和 HTTPS', link: '/docs/reverse-proxy' },
+          { text: '授权和激活', link: '/docs/license' },
+          { text: '升级', link: '/docs/upgrade' },
+          { text: '从旧版导入', link: '/docs/import' },
+        ],
+      },
+      {
+        text: '图库',
+        collapsed: false,
+        items: [
+          { text: '上传', link: '/docs/upload' },
+          { text: '链接和复制格式', link: '/docs/links' },
+          { text: '图片和查看器', link: '/docs/photos' },
+          { text: '相册', link: '/docs/albums' },
+          { text: '搜索和标签', link: '/docs/search' },
+          { text: '分享', link: '/docs/share' },
+          { text: '最近删除', link: '/docs/trash' },
+          { text: 'AI 功能', link: '/docs/ai' },
+          { text: '图片广场', link: '/docs/explore' },
+        ],
+      },
+      {
+        text: '个人设置',
+        collapsed: false,
+        items: [
+          { text: '账号和安全', link: '/docs/account' },
+          { text: '通知', link: '/docs/notifications' },
+          { text: '套餐和订单', link: '/docs/billing' },
+        ],
+      },
+      {
+        text: '接口和集成',
+        collapsed: false,
+        items: [
+          { text: 'API 和 Token', link: '/docs/api' },
+          { text: '上传工具', link: '/docs/upload-tools' },
+          { text: 'MCP', link: '/docs/mcp' },
+          { text: 'V1 兼容接口', link: '/docs/api-v1' },
+          { text: 'Webhook', link: '/docs/webhooks' },
+        ],
+      },
+      {
+        text: '系统设置',
+        collapsed: false,
+        items: [
+          { text: '站点和首页', link: '/docs/site' },
+          { text: '存储', link: '/docs/storage' },
+          { text: '分发域名和 CDN', link: '/docs/domains-cdn' },
+          { text: '存储迁移', link: '/docs/storage-migration' },
+          { text: '图片处理', link: '/docs/processing' },
+          { text: 'AI 设置', link: '/docs/ai-settings' },
+          { text: '注册和登录', link: '/docs/registration' },
+          { text: '邮件和短信', link: '/docs/mail-sms' },
+          { text: '图片审核', link: '/docs/moderation' },
+          { text: '备份', link: '/docs/backup' },
+          { text: '审计日志和后台任务', link: '/docs/audit-tasks' },
+        ],
+      },
+      {
+        text: '管理',
+        collapsed: false,
+        items: [
+          { text: '运营看板', link: '/docs/dashboard' },
+          { text: '图片管理', link: '/docs/admin-photos' },
+          { text: '用户和封禁', link: '/docs/users' },
+          { text: '角色组', link: '/docs/groups' },
+          { text: '管理角色', link: '/docs/roles' },
+          { text: '套餐和订阅', link: '/docs/plans' },
+          { text: '支付', link: '/docs/payment' },
+          { text: '优惠券、活动价和兑换码', link: '/docs/promotions' },
+          { text: '邀请奖励', link: '/docs/referrals' },
+          { text: '工单和举报', link: '/docs/support' },
+          { text: '公告、群发和页面', link: '/docs/notices' },
+        ],
+      },
+      {
+        text: '参考',
+        collapsed: false,
+        items: [
+          { text: '命令行', link: '/docs/cli' },
+          { text: '常见问题', link: '/docs/faq' },
         ],
       },
     ],

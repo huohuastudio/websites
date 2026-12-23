@@ -24,12 +24,12 @@ export interface SxPricingRow {
   values: (boolean | string)[]
 }
 
-// 价格：各版本一张卡片，只列各自的要点；逐项的完整对比放在下面的折叠框中，各列依次对应 plans。
+// 价格：各版本一张卡片，只列各自的要点；逐项的完整对比放在下面的折叠框中，各列依次对应 plans（不传 rows 时不显示）。
 // 默认插槽放卡片下方的补充说明
 defineProps<{
   lead?: string
   plans: SxPlan[]
-  rows: SxPricingRow[]
+  rows?: SxPricingRow[]
 }>()
 </script>
 
@@ -56,7 +56,7 @@ defineProps<{
           >{{ plan.action.text }}</a>
         </div>
       </div>
-      <details class="compare">
+      <details v-if="rows?.length" class="compare">
         <summary>查看完整对比</summary>
         <div class="scroll">
           <table>

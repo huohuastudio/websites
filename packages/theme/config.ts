@@ -100,6 +100,8 @@ export function defineSiteConfig(options: SiteOptions) {
     title,
     description,
     cleanUrls: true,
+    // 站点的 scripts/ 放截图等工具脚本和说明，其中的 .md 不生成页面
+    srcExclude: ['scripts/**'],
     lastUpdated: true,
     // 默认浅色，不跟随系统；访客切换后记住选择。
     // VitePress 的类型只允许 initialValue 为 'dark'，但首屏脚本和客户端（useDark）都支持 'light'，构建产物中已确认生效
