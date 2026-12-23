@@ -52,13 +52,27 @@ watchPostEffect(() => {
 .appearance-button > svg {
   grid-area: 1 / 1;
 }
+</style>
 
-.sun,
-:global(.dark) .appearance-button .moon {
+<style>
+/* 按 <html> 上的 dark 类和按钮所在的位置选择，不用 scoped（scoped 中 :global(.dark) 后面的选择器会被丢掉） */
+.appearance-button .sun,
+.dark .appearance-button .moon {
   display: none;
 }
 
-:global(.dark) .appearance-button .sun {
+.dark .appearance-button .sun {
   display: block;
+}
+
+/* 手机菜单中，点击区域向外扩到 44px，按钮的外观不变（导航栏中旁边紧挨着其他图标，不扩） */
+.VPNavScreenAppearance .appearance-button {
+  position: relative;
+}
+
+.VPNavScreenAppearance .appearance-button::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 </style>

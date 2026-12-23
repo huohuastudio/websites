@@ -233,6 +233,39 @@ html:not(.dark) .ls-home {
   background: none;
 }
 
+/* 价格、常见问题的标题与其他版块一致，居中；常见问题改为单栏，问题列表在下方居中 */
+.ls-home #pricing .sx-head,
+.ls-home #pricing .after {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ls-home #faq .faq {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.ls-home #faq .faq > :first-child {
+  text-align: center;
+}
+
+.ls-home #faq .faq > :last-child {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+/* 价格、常见问题、结尾下方的说明文字和链接与页脚一致（链接样式见 site.css）：14px 次要文字；
+   行内链接的上下内边距不占版面，只把点击区域加高到 40px 以上 */
+.ls-home #faq .header {
+  color: var(--sx-text-3);
+  font-size: 14px;
+}
+
+.ls-home :is(#pricing .after, #faq .header, #start .links) a {
+  padding-block: 12px;
+}
+
 /* 截图下方的要点：四列，窄屏两列、手机一列 */
 .ls-points {
   display: grid;

@@ -1,0 +1,12 @@
+/* 页脚的链接与首页的说明链接（价格下的授权中心、照片来源等）为同一种样式：14px、品牌色、无下划线，悬停时加下划线。
+   行内链接的上下内边距不占版面，只把点击区域加高到 40px 以上，方便在手机上点 */
+.VPFooter .message a:any-link {
+  padding-block: 12px;
+  color: var(--vp-c-brand-1);
+  text-decoration-line: none;
+}
+
+.VPFooter .message a:any-link:hover {
+  color: var(--vp-c-brand-1);
+  text-decoration-line: underline;
+}
