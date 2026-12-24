@@ -278,6 +278,9 @@ export default defineSiteConfig({
         collapsed: false,
         items: [
           { text: '站点和首页', link: '/docs/site' },
+          { text: '站点素材', link: '/docs/site-assets' },
+          { text: '全站外观', link: '/docs/appearance' },
+          { text: '页面和版块', link: '/docs/page-sections' },
           { text: '存储', link: '/docs/storage' },
           { text: '分发域名和 CDN', link: '/docs/domains-cdn' },
           { text: '存储迁移', link: '/docs/storage-migration' },

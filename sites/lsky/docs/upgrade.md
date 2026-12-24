@@ -154,3 +154,30 @@ docker compose up -d
 4. 启动服务
 
 只换回程序、不恢复数据库，旧版本可能无法识别新版本迁移后的数据。
+
+## 版本说明 {#versions}
+
+以下是需要留意的、升级后行为有变化的内容。
+
+### 升级到 3.1 {#v3-1}
+
+下列设置在升级时自动迁移，不需要手动处理：
+
+| 内容 | 升级后 |
+|---|---|
+| 首页的主标题、副标题、背景图 | 设置过其中任何一项的站点，首页使用新的默认版块，首屏沿用原来的内容。这三项不再出现在「设置 › 站点」中 |
+| 自定义页面的 Markdown 正文 | 转为一个图文版块并发布，页面显示不变 |
+| 定价页说明 | 设置过的站点，写入定价页「套餐列表」版块的说明 |
+| 彩虹聚合登录的登录方式、易支付的支付方式 | 原来的单个值转为多选，已绑定的账号和已有订单不受影响。易支付中非内置的取值移入「其他支付方式」 |
+| 个人外观中的圆角、阴影、边框、密度 | 已保存为原默认值（圆角标准、阴影柔和、边框弹窗和菜单、密度标准）的，改为跟随站点的[全站外观](./appearance#user) |
+
+3.0 中修改过彩虹聚合登录方式的驱动，之前用其他方式绑定的账号会归到当前的方式，需要的话请用户解绑后重新绑定。
+
+通过接口调用 V3 的脚本，需要留意以下变化：
+
+- `PUT /api/v3/settings/site` 不再有 `home_title`、`home_subtitle`、`home_background` 和 `pricing_intro`，改用页面配置接口（`/api/v3/admin/page-layouts/{key}`）
+- `GET /api/v3/bootstrap` 的 `site` 不再返回上述四项，增加 `appearance`；用户偏好中的圆角、阴影、边框、密度可以为 `null`，表示跟随站点
+- 自定义页面的创建、修改和详情（`/api/v3/admin/pages`）不再有 `content`；`GET /api/v3/public/pages/{slug}` 返回 `layout`（版块）代替 `content`
+- 通过 `/api/v3/drivers` 创建或修改彩虹聚合登录、易支付驱动时，登录方式 `type` 和支付方式 `pay_type` 需要传数组
+- `GET /api/v3/auth/oauth-drivers` 和 `GET /api/v3/me/oauth-accounts` 的 `drivers` 每种登录方式一项，彩虹聚合登录的跳转接口需要传 `type`；`POST /api/v3/order-quotes` 的 `drivers` 每种支付方式一项，使用易支付下单时需要传 `pay_type`（只启用一种方式时可省略）
+- `GET /api/v3/photos` 的 `sort` 增加 `created_at`、`name`、`-name`、`size`、`-size`
