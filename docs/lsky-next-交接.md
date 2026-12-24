@@ -502,3 +502,9 @@ CDN 刷新和邮件的通用 HTTP 驱动（F16）还在开发，本次未写。
 ### 未验证
 
 - 1Panel、宝塔的编排界面能否在创建编排前写入 `.env`（`LSKY_DB_PASSWORD` 未设置时编排启动失败）。文档只写"密码写在编排目录的 `.env` 中"，没有写面板中的具体操作
+
+### 上线核对（2026-12-24 11:37 部署完成）
+
+- 推送 `7f3feb9` 后约 3 分钟部署完成
+- `lsky.pro`、`www.lsky.pro` 的首页和 security、moderation、docker、reverse-proxy、license、faq、roles、install、panels 均返回 200；首页两处按钮为「查看演示」，链接 `demo.lsky.pro`
+- 首页引用的 48 个带 `?v=` 的截图地址（两个域名共 96 个）逐个下载，与仓库中的文件 SHA-256 一致，CDN 没有返回旧图，不需要刷新 `/screenshots/`；`og-v3.png` 返回 200
