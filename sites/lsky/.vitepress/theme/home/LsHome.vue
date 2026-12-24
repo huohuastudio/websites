@@ -104,7 +104,7 @@ onBeforeUnmount(() => observer?.disconnect())
     <LsCards
       gray
       title="AI"
-      lead="连接 OpenAI 兼容接口的模型服务。每种功能分别选择模型和开关，使用次数按角色组限定。"
+      lead="连接 OpenAI 兼容接口，或 OpenAI、Anthropic、Google Gemini、xAI 的原生接口。每种功能分别选择模型和开关，使用次数按角色组限定。"
       :cards="[
         { title: '标签和描述', text: '生成标签和图片描述，确认后写入。描述可以作为替代文字。' },
         { title: '文件名', text: '按内容生成有意义的名称，替代 IMG_1234、截屏这类文件名。' },
@@ -124,14 +124,14 @@ onBeforeUnmount(() => observer?.disconnect())
         { title: '注册与安全', text: '邮箱或手机验证码注册，人机验证，两步验证和通行密钥，GitHub、Google 和彩虹聚合登录。' },
         { title: '角色组', text: '按角色组设定容量、单文件大小、每日上传数，以及可用的存储和分发域名。' },
         { title: '套餐与订阅', text: '会员套餐和容量包按时长定价。升级按剩余金额折算，支持首购价、活动价和免费试用。' },
-        { title: '支付和优惠', text: '支付宝、微信支付、Stripe、PayPal。优惠券、兑换码和邀请奖励，订单可以退款和打印收据。' },
+        { title: '支付和优惠', text: '支付宝、微信支付、银联、易支付、Stripe、PayPal。优惠券、兑换码和邀请奖励，订单可以退款和打印收据。' },
       ]"
     />
 
     <LsTabs
       gray
       title="审核与运营"
-      lead="上传的图片可以交给阿里云、腾讯云、百度或大模型审核，按角色组或存储选择方式。屏蔽的图片记入感知哈希黑名单，相似的图片再次上传时直接拒绝。"
+      lead="上传的图片可以交给阿里云、腾讯云、百度、自建的 NsfwJS 等审核服务或大模型审核，按角色组或存储选择方式。屏蔽的图片记入感知哈希黑名单，相似的图片再次上传时直接拒绝。"
       :tabs="[
         { label: '运营看板', shot: 'overview', alt: '运营看板：待处理事项，以及近 12 个月的新增用户、收入、订阅等指标', text: '待审核图片、待回复工单、待处理举报一目了然。新增用户、上传数、存储用量、收入、付费用户、续费和流失订阅，按 7 天到 12 个月查看。' },
         { label: '用户', shot: 'users', alt: '管理端的用户列表：用户名、角色组、容量和状态', text: '按角色组和状态筛选用户，调整容量，封禁用户和 IP。客服可以以用户的身份登录排查问题，期间的操作记入审计日志。' },
@@ -157,7 +157,7 @@ onBeforeUnmount(() => observer?.disconnect())
       :points="[
         { title: '一个程序文件', text: '界面和图片编解码库都已编译在内，不需要 PHP、单独的 Web 服务器或图片处理扩展。' },
         { title: '数据库', text: '默认使用 SQLite，不需要另外安装。用户量大或多台服务器时，可以使用 MySQL、MariaDB 或 PostgreSQL。' },
-        { title: '运行环境', text: 'x86_64 Linux。由 Nginx、Caddy 等反向代理提供 HTTPS。服务器安装 heif-dec 后可以处理 HEIC 图片，没有时原样保存。' },
+        { title: '运行环境', text: 'x86_64 或 arm64 的 Linux。由 Nginx、Caddy 等反向代理提供 HTTPS。服务器安装 heif-dec 后可以处理 HEIC 图片，没有时原样保存。' },
       ]"
     />
 

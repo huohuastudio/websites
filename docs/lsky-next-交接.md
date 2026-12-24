@@ -530,3 +530,19 @@ CDN 刷新和邮件的通用 HTTP 驱动（F16）还在开发，本次未写。
 
 - 推送 `9f4d0aa`、`7b9c995`；`lsky.pro`、`www.lsky.pro` 的 mail-sms、domains-cdn、moderation、security、faq 均返回 200，HTML 中没有空的 `<code>`，mail-sms 21 个、domains-cdn 4 个、moderation 2 个行内变量正常输出；mail-sms 引用的脚本都返回 200。novaix.cc 的 email-template、keepbay.app 的文档正常
 - 部署前曾在 www.lsky.pro 上请求本地构建的 `docs_mail-sms.md.DUXnO_Hx.lean.js`，CDN 缓存了它的 404。Cloudflare 构建的哈希不同（线上为 `60ftzg87`），这个文件名不会被引用，没有影响
+
+## 首页与文档对齐 {#home-align}
+
+2026-12-24 按协调要求，以文档为准修正首页（已只读核对 lsky-pro-next 的语言文件：支付驱动 6 种，AI 驱动为 OpenAI 兼容接口和 OpenAI、Anthropic、Google Gemini、xAI）：
+
+| 位置 | 原写法 | 改为 |
+|---|---|---|
+| 数字栏（LsFacts） | 4 种支付渠道 | 6 种：支付宝、微信支付、银联、易支付、Stripe、PayPal |
+| 对外运营版块「支付和优惠」 | 四种渠道 | 六种渠道 |
+| AI 版块的说明 | 连接 OpenAI 兼容接口 | OpenAI 兼容接口，或 OpenAI、Anthropic、Google Gemini、xAI 的原生接口 |
+| 部署版块「运行环境」 | x86_64 Linux | x86_64 或 arm64 的 Linux |
+| 常见问题"服务器需要什么环境" | x86_64 | x86_64 或 arm64 |
+| 常见问题"AI 功能要另外付费吗" | OpenAI 兼容接口 | 同 AI 版块 |
+| 审核与运营版块的说明（另外发现） | 阿里云、腾讯云、百度或大模型 | 阿里云、腾讯云、百度、自建的 NsfwJS 等审核服务或大模型（F15 新增的驱动） |
+
+文档中没有只写 x86_64 的地方（install 的下载表按架构分行）。

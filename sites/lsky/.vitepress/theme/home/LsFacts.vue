@@ -4,7 +4,7 @@ const facts = [
   { value: '1', unit: '个程序文件', text: '界面和图片编解码库已编译在内' },
   { value: '3', unit: '种数据库', text: 'SQLite、MySQL 或 MariaDB、PostgreSQL' },
   { value: '10', unit: '种存储', text: '本地、对象存储、SFTP、FTP、WebDAV' },
-  { value: '4', unit: '种支付渠道', text: '支付宝、微信支付、Stripe、PayPal' },
+  { value: '6', unit: '种支付渠道', text: '支付宝、微信支付、银联、易\u2060支\u2060付、Stripe、PayPal' },
 ]
 </script>
 
