@@ -573,6 +573,8 @@ CDN 刷新和邮件的通用 HTTP 驱动（F16）还在开发，本次未写。
 
 2026-12-24 用户定：Docker 镜像发布在 Docker Hub 的 `0xxb/lsky-pro`，不推阿里云。docker.md 中的 4 处 `huohuastudio/lsky-pro` 已替换，开头写明发布在 Docker Hub（文档中原本没有"暂定"和阿里云镜像的说法，其他页面没有引用镜像名）。
 
-在本地分支 `lsky-docker-name`，**未推送**：镜像在 3.0.0 发布时才推到 Docker Hub，等协调通知后再合并 main 发布。
+3.0.0 发布、镜像 `3`、`3.0`、`3.0.0` 推送后（`latest` 仍是 2.5.2），`lsky-docker-name` 快进合并 main 发布（`e02415e`、`dfbb727`）。
 
 补充（同日，用户定）：3.x 镜像不推送 `latest`。`latest` 留给旧版 2.x，旧版编排文件用它，3.x 读不到旧数据会变成空站。docker.md 的标签表改为 `3`、`3.0`、`3.0.0`，写明正式版 `X.Y.Z`、`X.Y`、`X`，预发布只有完整版本号，并加"不要使用 latest 标签"的提示（2.x 不能换镜像升级，链到 import#lsky-pro）；两处 compose 和 HEIC 派生镜像改用 `0xxb/lsky-pro:3`。旧版 enterprise/v2/install 的 Docker 一节加提示：`latest` 固定为 2.x 的最后一个版本，3.x 不能换镜像升级。依据 lsky-pro-next `docs/部署.md` 的 Docker 一节和 `docker/compose.yaml`。
+
+上线核对（17:56 在 workers.dev 确认部署后）：`lsky.pro`、`www.lsky.pro` 的 docker 页返回 200，没有 `huohuastudio/lsky-pro` 和 `:latest`，3 处 `0xxb/lsky-pro:3`，"不要使用 latest 标签"的提示在；旧版 enterprise/v2/install 返回 200，"latest 固定为 2.x"的提示和迁移链接在。www 比 apex 晚约 30 秒更新（CDN 边缘缓存 HTML 的时间），带查询参数请求时已是新内容。
