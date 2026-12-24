@@ -15,7 +15,7 @@ export default defineSiteConfig({
   dir: 'sites/lsky',
   logo: '/logo.png',
   googleAnalyticsId: 'G-1GTW3FFKNL',
-  ogImage: { src: '/og.png', width: 1200, height: 630, alt: 'Lsky Pro+ 标识和“自部署的图床程序”，右侧是图库页的截图' },
+  ogImage: { src: '/og-v3.png', width: 1200, height: 630, alt: 'Lsky Pro+ 标识和“自部署的图床程序”，右侧是图库页的截图' },
   app: { category: 'MultimediaApplication', os: 'Linux' },
   // V3 文档的介绍页用 mermaid 画结构图
   mermaid: true,
@@ -234,12 +234,14 @@ export default defineSiteConfig({
           { text: '介绍', link: DOCS_HOME },
           { text: '安装', link: '/docs/install' },
           { text: 'Docker 安装', link: '/docs/docker' },
+          { text: '宝塔和 1Panel', link: '/docs/panels' },
           { text: '首次设置', link: '/docs/setup' },
           { text: '配置', link: '/docs/configuration' },
           { text: '反向代理和 HTTPS', link: '/docs/reverse-proxy' },
           { text: '授权和激活', link: '/docs/license' },
           { text: '升级', link: '/docs/upgrade' },
           { text: '从旧版导入', link: '/docs/import' },
+          { text: '多实例', link: '/docs/multi-instance' },
         ],
       },
       {

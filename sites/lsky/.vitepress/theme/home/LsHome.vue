@@ -53,7 +53,7 @@ onBeforeUnmount(() => observer?.disconnect())
       title="上传，然后复制链接"
       lead="拖拽、粘贴、选择文件或填写网址上传。一批图片上传完成后，按需要的格式复制这一批的链接。"
       shot="queue"
-      alt="图库右下角的上传队列，六张图片已上传完成，每张都可以复制链接"
+      alt="图库中的上传队列：三张图片已上传完成，每张都可以复制链接"
       :points="[
         { title: '上传', text: '大文件分片上传，网络中断后从断点继续。上传时可以按次选择存储和相册。' },
         { title: '复制链接', text: 'URL、Markdown、HTML、BBCode，或按自己的模板生成，例如带尺寸和替代文字的 img 标签。' },
@@ -80,7 +80,7 @@ onBeforeUnmount(() => observer?.disconnect())
       title="图片处理"
       lead="每个存储可以选择一条处理规则，上传的图片按规则缩放、裁剪、加水印和转换格式。"
       shot="rule"
-      alt="处理规则「商品图」：缩放、文字水印和输出格式三个步骤"
+      alt="处理规则「商品图」：缩放、文字水印、清除元数据和输出格式四个步骤"
       :points="[
         { title: '处理规则', text: '缩放、裁剪、按 EXIF 方向自动旋转、文字或图片水印、输出格式和质量、清除 EXIF 和定位信息。' },
         { title: '预设尺寸', text: '缩略图在上传时生成，其他尺寸在第一次访问时生成并保存，图片链接可以指定预设的尺寸。' },
@@ -119,7 +119,7 @@ onBeforeUnmount(() => observer?.disconnect())
       title="对外运营图床站点"
       lead="开放注册后，用户按角色组获得容量和上传限制，也可以购买套餐。自用的站点不开启注册和支付即可。"
       shot="pricing"
-      alt="站点的公开定价页，两个会员套餐，其中一个显示活动价和剩余时间"
+      alt="站点的公开定价页：两个会员套餐的年付价格，其中一个显示活动价和剩余时间"
       :points="[
         { title: '注册与安全', text: '邮箱或手机验证码注册，人机验证，两步验证和通行密钥，GitHub、Google 和彩虹聚合登录。' },
         { title: '角色组', text: '按角色组设定容量、单文件大小、每日上传数，以及可用的存储和分发域名。' },
@@ -133,7 +133,7 @@ onBeforeUnmount(() => observer?.disconnect())
       title="审核与运营"
       lead="上传的图片可以交给阿里云、腾讯云、百度或大模型审核，按角色组或存储选择方式。屏蔽的图片记入感知哈希黑名单，相似的图片再次上传时直接拒绝。"
       :tabs="[
-        { label: '运营看板', shot: 'overview', alt: '运营看板：待处理事项和新增用户、收入、订阅等指标', text: '待审核图片、待回复工单、待处理举报一目了然。新增用户、上传数、存储用量、收入、付费用户、续费和流失订阅，按 7 天到 12 个月查看。' },
+        { label: '运营看板', shot: 'overview', alt: '运营看板：待处理事项，以及近 12 个月的新增用户、收入、订阅等指标', text: '待审核图片、待回复工单、待处理举报一目了然。新增用户、上传数、存储用量、收入、付费用户、续费和流失订阅，按 7 天到 12 个月查看。' },
         { label: '用户', shot: 'users', alt: '管理端的用户列表：用户名、角色组、容量和状态', text: '按角色组和状态筛选用户，调整容量，封禁用户和 IP。客服可以以用户的身份登录排查问题，期间的操作记入审计日志。' },
         { label: '工单', shot: 'tickets', alt: '管理端的工单详情：用户与客服的对话记录', text: '用户在控制台提交工单，访客通过举报反馈侵权和违规内容。公告、群发和通知模板也在管理中维护。' },
       ]"
@@ -146,8 +146,8 @@ onBeforeUnmount(() => observer?.disconnect())
       title="界面一览"
       lead="浅色和深色外观，主题色、字号、密度等可以按用户分别设置。"
       :tabs="[
-        { label: '查看器', shot: 'viewer', alt: '图片查看器：大图和右侧的信息栏', text: '查看器中显示图片的尺寸、格式、拍摄信息和链接，可以编辑名称、描述和标签。' },
-        { label: '相册', shot: 'album', alt: '相册「旅行」中的照片', text: '相册中的图片按网格排列，可以设置封面，分享整个相册。' },
+        { label: '查看器', shot: 'viewer', alt: '图片查看器：大图，宽屏下右侧是信息栏', text: '查看器中显示图片的尺寸、格式、拍摄信息和链接，可以编辑名称、描述和标签。' },
+        { label: '相册', shot: 'album', alt: '相册「自然风光」中的照片', text: '相册中的图片按网格排列，可以设置封面，分享整个相册。' },
         { label: '图片广场', shot: 'explore', alt: '图片广场：按最新、热门、精选浏览公开的图片', text: '公开的图片按最新、热门和精选浏览，按标签筛选。' },
         { label: '外观设置', shot: 'appearance', alt: '个人设置中的外观页：浅色或深色、主题色、字号和密度', text: '每个用户可以选择浅色或深色、主题色、字号和密度。存储、处理规则、AI、支付等系统设置也在「设置」中。' },
       ]"
@@ -204,8 +204,7 @@ html:not(.dark) .ls-home {
 }
 
 /* 截图窗口加 1px 细线（2026-12-23 用户定：程序侧栏的底色与官网背景几乎一样，窗口边缘看不出来）。
-   线画在盖住整个窗口的伪元素上（内阴影），跟随圆角、不占尺寸（截图按固定像素宽度截取，加 border 会缩小 2px 而发虚）。
-   不用 outline：窄屏时截图是定位元素（LsWindow 的局部裁剪），会盖住 outline */
+   线画在盖住整个窗口的伪元素上（内阴影），跟随圆角、不占尺寸（截图按固定像素宽度截取，加 border 会缩小 2px 而发虚） */
 .ls-home .ls-mac::after {
   content: '';
   position: absolute;
@@ -215,7 +214,7 @@ html:not(.dark) .ls-home {
   pointer-events: none;
 }
 
-/* 完整界面的截图：顶部加 macOS 窗口的标题栏（红黄绿三个圆点），白色界面在浅底上也有明确的上沿 */
+/* 宽屏的完整界面截图：顶部加 macOS 窗口的标题栏（红黄绿三个圆点），白色界面在浅底上也有明确的上沿 */
 .ls-mac::before {
   content: '';
   display: block;
@@ -227,14 +226,21 @@ html:not(.dark) .ls-home {
     var(--ls-mac-bar);
 }
 
-@media (max-width: 640px) {
-  .ls-mac::before {
-    height: 24px;
-    background:
-      radial-gradient(circle 4.5px at 14px 50%, #ff5f57 4px, transparent 4.5px),
-      radial-gradient(circle 4.5px at 28px 50%, #febc2e 4px, transparent 4.5px),
-      radial-gradient(circle 4.5px at 42px 50%, #28c840 4px, transparent 4.5px),
-      var(--ls-mac-bar);
+/* 窄屏时窗口中是程序的手机截图（LsShot）：不用 macOS 标题栏，改为手机外框（2026-12-24 用户定）。
+   圆角机身，边框与标题栏同色，外沿仍是上面的 1px 细线；不画刘海、按键等细节 */
+@media (max-width: 760px) {
+  .ls-home .ls-mac {
+    padding: 8px;
+    border-radius: 44px;
+    background: var(--ls-mac-bar);
+  }
+
+  .ls-home .ls-mac::before {
+    display: none;
+  }
+
+  .ls-home .ls-mac img {
+    border-radius: 36px;
   }
 }
 

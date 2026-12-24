@@ -83,8 +83,24 @@
 | GitHub | Client ID、Client Secret |
 | Google | Client ID、Client Secret |
 | 彩虹聚合登录 | 接口地址、应用 ID、应用密钥、登录方式（QQ、微信、支付宝、微博、百度、抖音、华为、小米、钉钉） |
+| 通用 OAuth2 / OIDC | Client ID、Client Secret、Issuer 地址或授权、令牌、用户信息三个地址，见下文 |
 
 彩虹聚合登录的每个驱动对应一种登录方式。需要 QQ 和微信两种时，添加两个驱动。
+
+**通用 OAuth2 / OIDC** 用于自建的身份提供方，如 Keycloak、Authentik、Casdoor、Gitea、Logto：
+
+| 字段 | 说明 |
+|---|---|
+| Issuer 地址 | 选填。支持 OpenID Connect 的服务填写后，没有填写的授权、令牌、用户信息地址从 `{Issuer}/.well-known/openid-configuration` 读取 |
+| 授权地址、令牌地址、用户信息地址 | 没有填写 Issuer 地址时三项都必填。填写的地址优先于发现文档中的地址 |
+| 授权范围 | 默认 `openid profile email` |
+| 令牌请求的客户端认证方式 | `client_secret_basic`（默认）或 `client_secret_post` |
+| 唯一标识字段、名称字段 | 用户信息中的字段名，默认 `sub`、`name`。嵌套字段用点号分隔，如 `data.id` |
+
+- Issuer 地址、三个地址和唯一标识字段在创建后不能修改，需要更换时新建驱动
+- 邮箱只取用户信息中的 `email` 字段，并且 `email_verified` 为 `true` 时才采用
+- 身份提供方可以在内网，地址可以是 HTTP
+- 驱动的「测试」用一个无效的授权码请求令牌地址，检查地址和 Client Secret 是否正确。GitHub、Google、彩虹聚合登录不能测试，需要实际登录验证
 
 <!-- 截图：社交登录驱动，下方显示回调地址 -->
 

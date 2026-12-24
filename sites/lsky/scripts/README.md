@@ -1,34 +1,47 @@
 # 首页截图
 
-首页的截图由 `screenshots.mjs` 从一个 Lsky Pro+ V3 实例截取，1440 × 900 的窗口按 2 倍像素截完整界面，浅色、深色各一张。截图只在可以随意改动的实例上做，不要连接正在使用的站点。
+首页的截图由 `screenshots.mjs` 从一个新安装的 Lsky Pro+ V3 实例截取，每张两种尺寸，浅色、深色各一套：
+
+| 尺寸 | 窗口 | 用途 |
+|---|---|---|
+| desk | 1440 × 900，按 2 倍截完整界面 | 宽屏下显示 |
+| mobile | 390 × 700，按 3 倍截程序的手机布局（文件名带 `-mobile`） | 首页宽度 ≤760px 时换用，窗口最宽 400px |
+
+截图只在可以随意改动的实例上做，不要连接正在使用的站点。
 
 ## 照片
 
-截图中的照片来自维基共享资源（Wikimedia Commons），授权均为 CC0，每张在截图中的文件名、原文件、作者和地址见 `photo-sources.json`。用 `fetch-photos.py` 按文件名下载 1920 宽的版本，只保留授权为 CC0 的：
+截图中的照片来自维基共享资源（Wikimedia Commons），授权均为 CC0，来源见 `photo-sources.json`：前 34 张是 lsky-pro-next 演示站的示例照片（与该仓库的 `scripts/demo/photo-sources.json` 相同），后 6 张用于上传队列（浅色、深色各 3 张）。用 `fetch-photos.py` 按文件名下载 1920 宽的版本，只保留授权为 CC0 的：
 
 ```sh
 python3 -I sites/lsky/scripts/fetch-photos.py <列出 commons.wikimedia.org/wiki/File: 链接的 Markdown> <输出目录>
 ```
 
-2026-12-23 用的清单是同目录的 `photos.md`（2.x 官网用过的同一批照片）。去掉 16 号（招牌文字）和 26 号（工地）后，按内容起中文文件名：20 张作为图库，另外两组各 3 张用于上传队列的浅色、深色截图。
-
 ## 准备实例
 
-1. 复制一份带模拟数据的实例（`.env`、`data/`，数据库用 `sqlite3 原库 ".backup 新库"` 复制），`.env` 的 `APP_URL` 改为新端口，按 PID 启动 `./lsky serve --port 18766`
-2. 在副本数据库中处理模拟数据：
-   - 名称中带"测试""示例"的存储、相册、图片和用户改名（图片还要改 `photo_search.content`），相册描述中的开发用语删掉
-   - 用户邮箱统一改为 `@lsky.pro`，像真人的名字（如 Ryan Gosling-Not、jack_ma）改掉
-   - 处理规则的水印文字 `Sample` 改为 `Lsky Pro+`，套餐名中英混写的改为中文，工单中的假 Key 换成像样的值
-   - 管理员的 `preferences.appearance.theme` 改为 `system`（否则深色截图仍是浅色界面），`preferences.gallery.zoom` 改为程序默认的 176（开发数据中是 96，图库的格子太小）
-   - 管理员的未读通知标为已读（`notifications.read_at`），否则顶栏的铃铛上有未读数字
-3. 上传照片、建相册和分享：`LSKY_URL=… LSKY_PASSWORD=… node sites/lsky/scripts/seed-shots.mjs <图库照片目录>`，记下输出的 `LSKY_ALBUM`、`LSKY_SHARE`
-4. 管理员图库中原有的模拟图片（程序生成的图片和来源不明的 IMG_ 照片）全部移到最近删除，截图中只出现有来源记录的照片
+2026-12-24 的做法（F12b）：
+
+1. 用 lsky-pro-next main 构建带 `license-testing` 特性的程序（`cargo build -p lsky --features license-testing`），复制出来运行，构建后再按普通方式构建一次，恢复主仓库中的程序
+2. 新建站点目录：复制 `app/.env.example` 为 `.env`，`APP_URL` 写 `http://lsky.localhost:<端口>`（回环地址不能激活），`key:generate`、`migrate --force`。启动时带 `LSKY_LICENSE_SERVER`、`LSKY_LICENSE_PUBLIC_KEY` 指向本机的授权中心替身（见 lsky-pro-next 的本机说明）
+3. 经安装向导的接口（`POST /api/v3/setup`，请求头 `X-Setup-Token` 为启动日志中的安装令牌）创建管理员 `admin`，站点名称用向导预填的 `Lsky Pro+`，不创建默认存储；再以管理员激活授权
+4. 用 lsky-pro-next 的 `scripts/demo/seed.mjs` 种入演示数据（图片目录用该仓库 `fetch-photos.py` 下载的照片）
+5. 补充截图用的数据：`LSKY_URL=… LSKY_DB=<站点目录>/data/database.sqlite node sites/lsky/scripts/seed-shots.mjs`（经接口，接口不能设定的直接改数据库，需要 `sqlite3`），记下输出的 `LSKY_ALBUM`、`LSKY_SHARE`。内容：
+   - 12 个用户（中文名和英文名，邮箱 `@lsky.pro`），演示用户 `user` 改为 `liuzihao`，名称"刘子豪"；注册时间分散到过去两年，最近登录分散到最近十天
+   - 处理规则「商品图」：缩放 1600、清除元数据、文字水印、输出 WebP
+   - 开启支付（`payment.enabled`），年付价格加限时活动价，另加会员套餐「团队版」和两个容量包
+   - 另外两位用户提交工单，管理员回复，其中一张三条对话、已关闭，时间错开
+   - 用户为广场中的图片点赞
+   - 管理员的相册「自然风光」建一个不设访问码的分享（演示数据中的分享带访问码）
+   - 看板的历史指标：到昨天为止两年每天的 `daily_metrics`（新增用户、上传数、存储、收入、付费、续费、订阅、流失），按逐步增长生成，按 12 个月看时环比约 50%～90%
+6. 每次截图前运行 `node sites/lsky/scripts/seed-shots.mjs --usage`（同样要 `LSKY_DB`）：写入各用户的已用容量（程序的定时校准会改回实际值），并把未读通知标为已读，否则顶栏的铃铛上有数字
 
 ## 截图
 
 ```sh
-LSKY_URL=http://127.0.0.1:18766 LSKY_PASSWORD=… LSKY_ALBUM=… LSKY_SHARE=… \
+LSKY_URL=http://lsky.localhost:8770 LSKY_PASSWORD=… LSKY_ALBUM=… LSKY_SHARE=… \
   LSKY_UPLOAD_DIR=<含 light/ 和 dark/ 两组照片的目录> pnpm --filter ./sites/lsky shots [名称...]
 ```
 
-需要 `cwebp`。每张截图前检查页面文字，出现"测试""示例"等字样时报错。上传队列截完后彻底删除上传的图片，浅色、深色两套的图库保持一致。设置 › API 页的界面文字含"配置示例"，不截。截完构建站点，浅色、深色各看一遍。
+`LSKY_SIZES=mobile`（或 `desk`）只截一种尺寸。需要 `cwebp`。每张截图前检查页面文字，出现"测试""示例""演示"等字样时报错。上传队列截完后彻底删除上传的图片，浅色、深色两套的图库保持一致。设置 › API 页的界面文字含"配置示例"，不截。
+
+清单中每张截图记有文件摘要 `v`，首页以 `?v=` 引用：lsky.pro 的 CDN 按地址长期缓存图片，重截后地址随之改变，不需要换文件名。截完构建站点，浅色、深色和手机宽度各看一遍。

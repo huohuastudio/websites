@@ -1,50 +1,110 @@
 {
   "album": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "f2cd6e99"
   },
   "appearance": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "85464164"
   },
   "explore": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "8d33d02e"
   },
   "gallery": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "9c560015"
   },
   "overview": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "6e291763"
   },
   "pricing": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "59f0cd1a"
   },
   "queue": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "a19b08c2"
   },
   "rule": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "50a0bb88"
   },
   "share": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "8c304b93"
   },
   "tickets": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "5f0e884f"
   },
   "users": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "30f55f64"
   },
   "viewer": {
     "width": 2880,
-    "height": 1800
+    "height": 1800,
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    },
+    "v": "b706bde2"
   }
 }

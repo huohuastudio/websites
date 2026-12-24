@@ -65,12 +65,16 @@
 |---|---|---|
 | SQLite | 用 `VACUUM INTO` 生成一致的副本 | SQLite 3.27 以上 |
 | MySQL 8.4 | 用 `mysqldump` 导出 SQL | 运行程序的服务器上安装同版本的 MySQL 客户端（含 `mysqldump`、`mysql`）。全部表使用 InnoDB |
+| MariaDB 11.4 | 用 `mariadb-dump` 导出 SQL | 安装同版本的 MariaDB 客户端（含 `mariadb-dump`、`mariadb`）。全部表使用 InnoDB |
 | PostgreSQL 17 | 用 `pg_dump` 导出 SQL | 安装同版本的 PostgreSQL 客户端（含 `pg_dump`、`psql`） |
 
-- 程序不附带 MySQL、PostgreSQL 的客户端。缺少时备份失败，不影响站点运行
+- 程序不附带数据库的客户端。缺少时备份失败，不影响站点运行。运行环境检查中的「数据库导出程序」一项显示找到的程序和版本
 - 导出最长 6 小时，超时后终止并记为失败
 - 导出期间请不要升级或执行数据库迁移
-- MariaDB 暂不支持自动备份，请用 MariaDB 自己的工具备份
+- MariaDB 优先使用 `mariadb-dump`，找不到时使用旧名 `mysqldump`。必须是 MariaDB 的客户端：Oracle MySQL 的 `mysqldump` 导出会失败，运行环境检查会给出警告。MariaDB 站点的备份记录中，数据库类型显示为 MySQL
+- MariaDB 的连接要求 TLS（`require`、`verify-ca`）时，导出时同时验证服务端的证书和主机名
+- 使用官方 Docker 镜像时，镜像中只带有 PostgreSQL 17 的客户端，MySQL、MariaDB 需要在数据库一侧备份，见 [Docker 安装](./docker#backup)
+- 在线升级前，程序按这里的备份目标自动备份一次数据库，见[升级](./upgrade#online)
 - 请预留足够的磁盘空间：备份先在 `data/backups/` 中生成完整的临时文件，SQL 格式中二进制字段的大小可能是原来的两倍以上
 
 在线备份只保证数据库内部一致，与存储中的图片文件不是同一时刻的快照。要求整站完全一致时，请停止服务后再同时备份数据库和文件。
@@ -135,14 +139,44 @@ chown -R lsky:lsky data .env
 
 第 3 步要先移走原来的上传目录：否则备份之后上传的图片文件仍在原位置，可以通过直链访问，但不在恢复后的图库中。
 
-### MySQL 和 PostgreSQL {#restore-sql}
+### MySQL、MariaDB 和 PostgreSQL {#restore-sql}
 
 1. 停止服务
-2. 新建一个空数据库，不要在原库上导入
-3. 用 `mysql` 或 `psql` 导入备份的 SQL 文件，出错时立即停止（`mysql` 默认如此，`psql` 需要加 `-v ON_ERROR_STOP=1`）。MySQL 的客户端和服务端 `max_allowed_packet` 都至少设为 128 MiB
+2. 新建一个空数据库（字符集 `utf8mb4`），不要在原库上导入
+3. 用 `mysql`、`mariadb` 或 `psql` 导入备份的 SQL 文件，出错时立即停止（`mysql`、`mariadb` 默认如此，`psql` 需要加 `-v ON_ERROR_STOP=1`）。MySQL、MariaDB 的客户端和服务端 `max_allowed_packet` 都至少设为 128 MiB
 4. 把 `.env` 中的 `DATABASE_URL` 改为新库，恢复对应的图片文件
 5. 按下文[处理旧的运行状态](#after-restore)
 6. 启动服务
+
+MariaDB 的备份请用与导出时相同版本的 `mariadb` 客户端导入。2024 年 5 月之后的 `mariadb-dump` 在副本的第一行启用沙箱模式，MySQL 的客户端和更早的 MariaDB 客户端不能导入这样的文件。
+
+::: details MariaDB 的恢复脚本
+把目标主机、端口、账号、密码和 TLS 要求写进一个只有恢复账号可读（权限 `0600`）的选项文件的 `[client]` 段。设置 `RESTORE_DB`（新库名）、`DUMP`（备份文件的路径）、`MARIADB_CNF`（选项文件的绝对路径）后执行，任一步失败即停止。脚本最后一段即下文的[处理旧的运行状态](#after-restore)：
+
+```bash
+set -eu
+: "${RESTORE_DB:?}" "${DUMP:?}" "${MARIADB_CNF:?}"
+restore_mariadb() {
+  mariadb --defaults-file="$MARIADB_CNF" --max-allowed-packet=128M --default-character-set=utf8mb4 --database="$RESTORE_DB" "$@"
+}
+test "$(restore_mariadb -N -e 'SELECT @@max_allowed_packet')" -ge 134217728
+restore_mariadb < "$DUMP"
+restore_mariadb <<'SQL'
+SET SESSION time_zone = '+00:00';
+START TRANSACTION;
+UPDATE settings SET value='false', updated_at=CURRENT_TIMESTAMP WHERE `key`='backup.enabled';
+UPDATE backups SET status='failed', active=NULL, error='storage.backup.interrupted',
+    needs_review=TRUE, finished_at=CURRENT_TIMESTAMP, updated_at=CURRENT_TIMESTAMP
+    WHERE status IN ('pending','running');
+UPDATE sessions SET last_activity='2000-01-01 00:00:00';
+UPDATE cache_locks SET expiration='2000-01-01 00:00:00';
+UPDATE jobs SET queue='restore-hold';
+COMMIT;
+SQL
+```
+
+导入失败时不要在这个库上重试，删掉它重新建一个空库再导入。
+:::
 
 ### 启动前处理旧的运行状态 {#after-restore}
 
@@ -166,7 +200,7 @@ SQL
 ```
 :::
 
-::: details MySQL
+::: details MySQL 和 MariaDB
 ```sql
 SET SESSION time_zone = '+00:00';
 START TRANSACTION;

@@ -9,14 +9,18 @@
 | 项目 | 要求 |
 |---|---|
 | `APP_URL` | 写成用户实际访问的地址，如 `https://img.example.com` |
-| `Host` | 代理把浏览器请求的 `Host` 原样转发给程序 |
+| `Host` | 代理把浏览器请求的 `Host` 原样转发给程序。必须设置，见下文 |
 | 转发头 | 代理用真实的值覆盖 `X-Forwarded-For`、`X-Forwarded-Proto`、`X-Forwarded-Host`，不沿用客户端传来的值 |
-| `TRUSTED_PROXIES` | 写代理的 IP，见[下文](#trusted-proxies) |
+| `TRUSTED_PROXIES` | 写代理的 IP，见[可信代理](#trusted-proxies) |
 | 请求体大小 | 建议 64 MB。单个文件最大 32 MiB，加上表单字段后会更大 |
+
+::: warning 必须转发 Host
+程序只响应 `APP_URL` 中的域名及其子域名的请求。代理不转发 `Host` 时，程序收到的是 `127.0.0.1:8000` 之类的地址，所有请求都返回 400。Nginx 的 `proxy_pass` 默认不转发原来的 `Host`，请一定写上 `proxy_set_header Host`。
+:::
 
 ## Caddy {#caddy}
 
-Caddy 自动申请证书，默认不限制请求体大小：
+Caddy 自动申请证书，默认转发 `Host`，也不限制请求体大小：
 
 ```caddyfile
 img.example.com {
@@ -33,22 +37,58 @@ TRUSTED_PROXIES=127.0.0.1
 
 ## Nginx {#nginx}
 
-把以下内容放入已配置好证书的 HTTPS 站点：
+完整的站点配置。证书路径改为您的证书，可以用 Certbot 等工具申请：
 
 ```nginx
-location / {
+server {
+    listen 80;
+    server_name img.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name img.example.com;
+
+    ssl_certificate     /etc/ssl/img.example.com/fullchain.pem;
+    ssl_certificate_key /etc/ssl/img.example.com/privkey.pem;
+
     client_max_body_size 64m;
-    proxy_set_header Host $http_host;
-    proxy_set_header X-Forwarded-For $remote_addr;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-Host $http_host;
-    proxy_pass http://127.0.0.1:8000;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+    }
 }
 ```
 
+已有 HTTPS 站点时，只需要把 `client_max_body_size` 和 `location /` 一段放进去。
+
 `client_max_body_size` 不设置时，Nginx 默认只允许 1 MB 的请求体，较大的图片会在到达程序前被拒绝（413）。
 
-宝塔、1Panel 等面板的反向代理，请在配置文件中确认以上几行都存在。
+Nginx 1.25 之前的版本不支持 `http2 on;`，请改为 `listen 443 ssl http2;`。
+
+`.env` 中同样设置 `APP_URL` 和 `TRUSTED_PROXIES=127.0.0.1`。
+
+## 宝塔和 1Panel {#panels}
+
+面板的"反向代理"功能会生成 Nginx 配置。添加后请打开生成的配置，确认：
+
+- 有 `proxy_set_header Host $host;` 或 `$http_host`
+- 有 `proxy_set_header X-Forwarded-Proto $scheme;`，没有时手动加上
+- `server` 块中有 `client_max_body_size 64m;`
+
+面板生成的配置通常用 `$proxy_add_x_forwarded_for` 设置 `X-Forwarded-For`，在 `TRUSTED_PROXIES` 只写代理地址时可以正常取得用户的 IP，不需要修改。
+
+具体操作见[宝塔和 1Panel](./panels)。
+
+## 程序在 Docker 中 {#docker}
+
+程序在容器中、代理在宿主机上时，容器看到的请求来源是 Docker 网络的网关地址，不是 `127.0.0.1`。`TRUSTED_PROXIES` 要写这个网关地址，见 [Docker 安装](./docker#proxy)。
 
 ## 可信代理 {#trusted-proxies}
 
@@ -80,8 +120,18 @@ TRUSTED_PROXIES=192.0.2.10,198.51.100.0/28
 
 图片使用单独的 CDN 域名分发，见[分发域名和 CDN](./domains-cdn)。
 
+## 从旧版迁移的站点 {#legacy}
+
+从旧版 Lsky Pro、EasyImage 导入的站点，旧的本地图片目录和原图保护的旧链接需要由代理继续提供，配置见[从旧版导入](./import#lsky-pro-local-links)。
+
 ## 健康检查 {#health}
 
 通过 `APP_URL` 的地址请求 `/api/v3/bootstrap`，返回 HTTP 200 和 JSON 说明程序在处理请求。它不检查队列、调度进程和存储。
 
 `/up` 目前返回前端首页（HTTP 200，HTML），只能用来判断进程是否在响应，不检查数据库。
+
+在本机直接请求 `127.0.0.1:8000` 时，要带上与 `APP_URL` 一致的 `Host` 头，否则返回 400：
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: img.example.com' http://127.0.0.1:8000/up
+```

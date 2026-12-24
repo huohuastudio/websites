@@ -1,6 +1,8 @@
 # 命令行 {#cli}
 
-`lsky` 程序自带一组命令：启动服务、生成密钥、创建管理员、执行数据库迁移、处理队列中失败的任务，以及几项维护命令。
+`lsky` 程序自带一组命令：启动服务、生成密钥、安装和激活、升级、从旧版导入、执行数据库迁移、处理队列中失败的任务，以及几项维护命令。
+
+使用 Docker 时，命令一律通过 `docker compose exec lsky lsky <命令>` 执行，见 [Docker 安装](./docker#commands)。
 
 ## 基本用法 {#usage}
 
@@ -38,8 +40,19 @@ sudo -u lsky ./lsky help <命令>
 | 命令 | 说明 |
 |---|---|
 | `key:generate` | 生成 `APP_KEY` 写入 `.env`，没有 `.env` 时新建。已有密钥时拒绝覆盖，`--force` 强制覆盖，见[配置](./configuration#app-key) |
+| `setup:token` | 重新生成安装令牌，原令牌随即失效。站点已完成安装时报错 |
+| `license:activate` | 在命令行激活授权，见下文 |
 | `admin:create` | 创建超级管理员，按提示输入用户名和密码 |
 | `user:reset-password` | 重置任意用户的密码，包括超级管理员 |
+
+### license:activate {#license-activate}
+
+```bash
+sudo -u lsky ./lsky license:activate           # 提示输入授权码
+sudo -u lsky ./lsky license:activate --trial   # 申请试用
+```
+
+用于网页无法用 `APP_URL` 的地址打开的情况。授权码在提示后输入，不显示，也不能写在命令行参数中。命令显示将要提交的域名，确认后激活；加 `--yes` 跳过确认。见[授权和激活](./license#activate)。
 
 ### admin:create {#admin-create}
 
@@ -48,6 +61,8 @@ sudo -u lsky ./lsky admin:create
 ```
 
 密码至少 8 个字符、不超过 72 字节。这个命令需要在交互式终端中运行。
+
+新站点通常在[安装向导](./setup#wizard)中创建管理员。在安装向导之前用这个命令创建时，站点随即完成安装，不再显示安装向导，管理员登录后进入激活页。
 
 也可以用它在已有站点上再建一个超级管理员。
 
@@ -65,14 +80,36 @@ sudo -u lsky ./lsky user:reset-password <用户名或邮箱>
 
 | 命令 | 说明 |
 |---|---|
-| `migrate` | 执行待处理的迁移。生产环境需要确认，`--force` 跳过确认，数据库不存在时直接建库 |
+| `migrate` | 执行待处理的迁移。生产环境需要确认，`--force` 跳过确认。数据库不存在时报错，不会建库 |
 | `migrate:status` | 列出迁移和执行状态 |
 
-服务启动时会自动执行迁移，一般不需要手动运行，见[升级](./upgrade#migrate)。
+服务启动时会自动执行迁移，一般不需要手动运行，见[升级](./upgrade#migrate)。多个进程同时执行迁移时，只有一个执行，其他的等待它完成。
 
 ::: danger 不要运行 migrate:fresh
 `migrate:fresh` 会删除数据库中的全部表再重建，所有数据都会丢失。`db:seed` 用于开发环境填充测试数据，生产环境也不要运行。
 :::
+
+## 升级 {#upgrade}
+
+```bash
+sudo -u lsky ./lsky upgrade           # 检查更新，显示新版本和更新说明，确认后升级
+sudo -u lsky ./lsky upgrade --check   # 只检查更新
+```
+
+下载和替换由正在运行的服务执行，命令登记升级请求后显示进度，直到成功或失败。服务没有运行时，请求在 10 分钟后过期。加 `--yes` 跳过确认。适用条件与网页中的在线升级相同，见[升级](./upgrade#online)。
+
+## 导入 {#import}
+
+| 命令 | 说明 |
+|---|---|
+| `import:lsky-pro` | 从付费版 Lsky Pro+ 2.5.x 或开源版 Lsky Pro 2.0～2.1 导入，在安装向导之前执行 |
+
+```bash
+sudo -u lsky ./lsky import:lsky-pro --path <旧版程序目录> --check   # 预检
+sudo -u lsky ./lsky import:lsky-pro --path <旧版程序目录>           # 导入
+```
+
+参数和步骤见[从旧版导入](./import#lsky-pro)。
 
 ## 队列 {#queue}
 
