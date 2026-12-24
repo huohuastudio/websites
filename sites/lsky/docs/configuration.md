@@ -95,10 +95,10 @@ GRANT ALL PRIVILEGES ON lsky.* TO 'lsky'@'127.0.0.1';
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
 | `LOG_CHANNEL` | `stderr` | 日志输出到标准错误，由 systemd 等进程管理器收集，用 `journalctl -u lsky` 查看 |
-| `LOG_LEVEL` | `info` | 日志级别：`error`、`warn`、`info`、`debug`、`trace` |
+| `LOG_LEVEL` | `info` | 日志级别：`error`、`warn`、`info`、`debug`、`trace`。设置了 `RUST_LOG` 时以 `RUST_LOG` 为准 |
 
-::: danger 生产环境不要使用 trace 级别
-FTP 存储驱动使用的底层库会在 `trace` 级别记录 FTP 控制命令，其中包括明文密码。
+::: danger 生产环境不要使用 debug 和 trace 级别
+`debug` 级别会记录请求外部服务的完整网址，含部分云服务签名请求中的 AccessKey ID 和签名，例如阿里云 CDN。`trace` 级别另外记录 FTP 控制命令，其中包括明文密码。生产环境请保持默认的 `info`，见[安全建议](./security#log-level)。
 :::
 
 ## 登录会话 {#session}

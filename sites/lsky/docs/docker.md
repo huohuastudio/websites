@@ -92,7 +92,7 @@ services:
     environment:
       APP_URL: https://img.example.com
       DB_CONNECTION: mysql
-      DATABASE_URL: mysql://lsky:<数据库密码>@mysql:3306/lsky
+      DATABASE_URL: mysql://lsky:${LSKY_DB_PASSWORD:?在这个文件所在目录的 .env 中设置 LSKY_DB_PASSWORD}@mysql:3306/lsky
       PUID: "1000"
       PGID: "1000"
     volumes:
@@ -106,7 +106,7 @@ services:
     environment:
       MYSQL_DATABASE: lsky
       MYSQL_USER: lsky
-      MYSQL_PASSWORD: <数据库密码>
+      MYSQL_PASSWORD: ${LSKY_DB_PASSWORD:?在这个文件所在目录的 .env 中设置 LSKY_DB_PASSWORD}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
@@ -117,17 +117,19 @@ services:
       - ./mysql:/var/lib/mysql
 ```
 
-PostgreSQL 17 的写法相同：数据库服务改用 `postgres:17` 镜像，`DB_CONNECTION` 改为 `postgres`，`DATABASE_URL` 改为 `postgres://lsky:<数据库密码>@postgres:5432/lsky`。
+PostgreSQL 17 的写法相同：数据库服务改用 `postgres:17` 镜像，`DB_CONNECTION` 改为 `postgres`，`DATABASE_URL` 改为 `postgres://lsky:${LSKY_DB_PASSWORD:?…}@postgres:5432/lsky`，数据库的密码变量 `POSTGRES_PASSWORD` 同样取 `LSKY_DB_PASSWORD`。
 
-使用 MySQL、PostgreSQL 时，程序不会自动生成密钥。先生成密钥，再启动：
+数据库密码不写在 compose 文件中，取自变量 `LSKY_DB_PASSWORD`，未设置时 `docker compose` 拒绝执行。程序也不会自动生成密钥。在 compose 文件所在的目录依次执行：
 
 ```bash
-docker compose run --rm lsky key:generate
+# 按提示输入数据库密码（只用字母和数字），以 0600 权限写入 .env，密码不进入命令历史
+(umask 077 && read -rsp '数据库密码：' p && echo "LSKY_DB_PASSWORD=$p" > .env)
+docker compose run --rm lsky key:generate   # 生成密钥，只在首次部署时执行一次
 docker compose up -d
 docker compose logs lsky   # 查看安装令牌
 ```
 
-`key:generate` 只在首次部署时执行一次。
+第一条命令需要在 bash 中执行。这里的 `.env` 只供 compose 替换变量，与程序的 `./lsky/.env` 是两个文件，请一并备份。
 
 ## 用户和权限 {#user}
 
@@ -170,6 +172,8 @@ docker network inspect <目录名>_default | grep Gateway
       TRUSTED_PROXIES: 172.18.0.1   # 改为上一条命令查到的地址
 ```
 
+部署在反向代理之后必须配置这一项，否则登录限流、游客的频率限制会按同一个 IP 计算，见[可信代理](./reverse-proxy#trusted-proxies)。
+
 不使用反向代理、直接用 IP 和端口访问时，把端口改为 `"8000:8000"`，`APP_URL` 写 `http://<IP>:8000`。这种方式没有 HTTPS，浏览器中无法使用通行密钥，只建议在内网中使用。内网 IP 只能用授权码激活，不能申请试用，见[授权和激活](./license#host)。
 
 ## 健康检查和停止 {#health}
@@ -184,7 +188,7 @@ docker network inspect <目录名>_default | grep Gateway
 
 ## 备份 {#backup}
 
-请定期备份整个 `./lsky` 目录（含 `.env`）和数据库。
+请定期备份整个 `./lsky` 目录（含 `.env`）和数据库。使用 MySQL、PostgreSQL 时，compose 文件所在目录的 `.env`（数据库密码）也要备份。
 
 程序中的「设置 › 备份」在容器中的情况：
 

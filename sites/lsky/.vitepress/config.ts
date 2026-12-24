@@ -242,6 +242,7 @@ export default defineSiteConfig({
           { text: '升级', link: '/docs/upgrade' },
           { text: '从旧版导入', link: '/docs/import' },
           { text: '多实例', link: '/docs/multi-instance' },
+          { text: '安全建议', link: '/docs/security' },
         ],
       },
       {

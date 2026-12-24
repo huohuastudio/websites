@@ -363,15 +363,15 @@ V3 文档中原本没有"旧版继续维护"之类的说法。archive/ 未动。
 - `pnpm --filter ./sites/lsky build` 通过（坏链检查开着），`pnpm typecheck` 通过；脚本核对了全部 `./页面#锚点` 链接都存在
 - 本地预览 15 个改动的页面，1440、390 宽无横向溢出、无脚本错误
 
-### 待用户确认
+### 已定（2026-12-24 用户定，按推荐方式处理）
 
-1. **镜像名称**：文档用 `huohuastudio/lsky-pro`（F9b 暂定，命名空间和阿里云镜像未定）。定了之后替换 docker、panels、faq 中的名称
-2. **下载地址**：install 用 `github.com/huohuastudio/lsky-pro-releases` 的 Releases（F7b 的 `RELEASES_URL`，上线前核对）。国内访问 GitHub 慢，是否另提供镜像地址
-3. **设置菜单的写法**：程序界面写"系统设置 › 授权"，本站已有文档统一写「设置 › 存储」，本批沿用「设置 › …」
-4. **试用期**：文档只写"由授权中心设定"，没有写 3 天（F0a 推荐值，授权中心侧未核对）
-5. **面板操作**：宝塔、1Panel 的菜单名和默认配置来自网上教程（子 agent 查询），未在真实面板上验证；1Panel 的 OpenResty 能否访问宿主机 `127.0.0.1` 未确认，文档只写了 502 时的排查方向
-6. **F12 验收项"在干净的 Debian 12 上按文档从零安装一次"未做**，建议与 F11a 一起执行
-7. **站点名称默认值 Lsky Pro+**：F12b 在 lsky-pro-next 的 `f12b` 分支，尚未合并到 main，文档按改名后的写法
+1. **镜像名称**：保持 `huohuastudio/lsky-pro`
+2. **下载地址**：用 GitHub Releases（`github.com/huohuastudio/lsky-pro-releases`），暂不提供国内镜像
+3. **设置菜单的写法**：沿用「设置 › …」
+4. **试用期**：写明 3 天（授权中心已建 3 天试用方案），license 已改
+5. **面板操作**：宝塔、1Panel 保留现有写法，panels 开头注明以面板实际菜单为准
+6. **Debian 12 从零安装的验收**：另行安排，不阻塞发布
+7. **站点名称默认值**：已是 Lsky Pro+
 
 ### 写进文档、需要代码批次跟进的事项（lsky-pro-next）
 
@@ -465,3 +465,40 @@ alt 文字随截图修改：首屏（按日期分组的时间线）、上传（�
 ### 临时环境
 
 截图实例在本会话的 scratchpad（`site/`，程序 `bin/lsky`），截完后按 PID 结束；授权中心替身是 `~/.config/lsky-pro-next/license-stub` 中原有的进程，没有动。
+
+## F12、F12b 发布 {#f12-release}
+
+2026-12-24 用户定 F12 的待确认项按推荐方式处理（见上方"已定"），合并 `lsky-f12b`（含 `lsky-f12`）到 main 并发布。
+
+### 同步 lsky-pro-next 当天的变化
+
+依据 lsky-pro-next main 的 `docs/部署.md`（`fa18fb7e`、`9c3801f6`）、`docker/compose.*.yaml`（`736dd5e4`、`9c3801f6`）和 03 文档 7.4 节（F15，`a941bde7`、`9152467c`）。
+
+| 页面 | 改动 |
+|---|---|
+| security（新） | 管理权限的授予（`settings:manage` 等六项只授予完全信任的管理员）、反向代理后必须配置 `TRUSTED_PROXIES`（后果表）、生产环境不用 `debug`、`trace` 日志、内部服务只监听回环或内网、开启短信注册时同时开启人机验证、Chevereto 网页导入明文传输、HEIC 解码程序。侧栏"开始使用"末尾加「安全建议」 |
+| reverse-proxy | 可信代理一节改为"必须配置"并加后果表；新增"返回'请求无效'"一节（原因、处理、本机 curl 判断） |
+| docker | MySQL compose 示例的数据库密码改为必填的 `${LSKY_DB_PASSWORD:?…}`，命令先以 `umask 077` + `read -rsp` 写入 `.env`（需 bash）；说明两个 `.env` 的区别，备份一节加上 compose 目录的 `.env`；代理一节说明必须配置 `TRUSTED_PROXIES` |
+| moderation | 驱动表加 NsfwJS、通用 HTTP 接口；新增两节的字段、变量、判定方式；"自建服务的地址"说明允许内网、`NO_PROXY` 和权限 |
+| configuration | 日志：`RUST_LOG` 优先；提示框改为不用 `debug` 和 `trace`，写明各自泄露的内容 |
+| roles | 驱动管理类权限的提示框 |
+| registration、mail-sms | 开启「注册须验证手机号」时同时开启人机验证 |
+| faq | "用 IP 或其他域名访问时被拒绝"改为"整站返回'请求无效'"（锚点 `#host` 不变）；所有 IP 为 127.0.0.1 一条补充登录被锁的后果 |
+| install | 安装向导一步后加"按安全建议核对" |
+| license | 试用期 3 天 |
+| panels | 开头注明以面板实际菜单为准；宝塔、1Panel 的编排使用 MySQL、PostgreSQL 时密码写在编排目录的 `.env` |
+
+CDN 刷新和邮件的通用 HTTP 驱动（F16）还在开发，本次未写。
+
+### 首页
+
+首屏和结尾版块的「阅读文档」改为「查看演示」，链接 `https://demo.lsky.pro`（`links.ts` 的 `DEMO_URL`，删去不再使用的 `DOCS_URL`）。结尾版块的说明原为"在授权中心下载程序"，与文档的 GitHub Releases 不符，改为"购买授权后，下载程序并按文档完成部署。"
+
+### 检查
+
+- `pnpm --filter ./sites/lsky build`（坏链检查开着）、`pnpm typecheck` 通过
+- 本地预览由 Sonnet 子 agent 检查：首页 1440、390 两处按钮文字和链接正确、排版正常、无控制台错误和横向溢出，48 个截图地址都带 `?v=` 并返回 200；security、moderation、docker、reverse-proxy 的表格、代码块、提示框正常，`{{secret}}`、`{{image_base64}}`、`${LSKY_DB_PASSWORD:?…}` 原样显示，页内和跨页锚点都存在；其余改动页 390 宽无溢出
+
+### 未验证
+
+- 1Panel、宝塔的编排界面能否在创建编排前写入 `.env`（`LSKY_DB_PASSWORD` 未设置时编排启动失败）。文档只写"密码写在编排目录的 `.env` 中"，没有写面板中的具体操作

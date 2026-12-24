@@ -193,6 +193,8 @@ curl -s -H 'Host: img.example.com' http://127.0.0.1:8000/api/v3/bootstrap
 
 要从旧版 Lsky Pro 迁移数据时，请不要打开安装向导，先按[从旧版导入](./import#lsky-pro)导入。
 
+安装完成后，请按[安全建议](./security)核对可信代理、日志级别、管理权限和内部服务的监听地址。
+
 ## 服务器配置 {#sizing}
 
 建议 2 核 2 GB 起步；经常上传或查看 4000 万像素以上的图片时，建议 4 GB 内存。

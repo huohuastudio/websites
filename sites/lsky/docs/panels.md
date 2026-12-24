@@ -2,7 +2,7 @@
 
 在宝塔、1Panel 面板上安装时，程序的运行方式与[安装](./install)、[Docker 安装](./docker)相同，面板主要用来配置网站、HTTPS 和反向代理。
 
-面板的菜单名称随版本变化，本页按常见的版本描述。找不到对应的菜单时，请以面板的说明为准，并对照本页核对生成的配置。
+面板的菜单名称和默认配置随版本变化，本页按常见的版本描述，具体请以您所用面板的实际菜单为准。找不到对应的菜单时，请参照面板的说明操作，并对照本页核对生成的配置。
 
 ## 宝塔面板 {#bt}
 
@@ -10,7 +10,7 @@
 
 建议在宝塔的「终端」中按[安装](./install)的步骤操作：程序放在 `/opt/lsky`，由 systemd 管理。数据库可以用默认的 SQLite，也可以用宝塔安装的 MySQL，见[配置](./configuration#database)。
 
-也可以用 Docker：在「Docker › 容器编排」中新建编排，填入 [Docker 安装](./docker)中的 compose 内容。
+也可以用 Docker：在「Docker › 容器编排」中新建编排，填入 [Docker 安装](./docker)中的 compose 内容。使用 MySQL、PostgreSQL 的示例时，数据库密码写在编排所在目录的 `.env` 中，见[使用 MySQL 或 PostgreSQL](./docker#database)。
 
 ::: warning 不建议用进程守护管理器
 宝塔的「进程守护管理器」基于 Supervisor，停止进程时默认只等待 10 秒，超时后强制结束，正在处理的上传和任务会中断。程序停止时最长需要约 40 秒。确实要使用时，把运行目录设为 `/opt/lsky`、启动用户设为 `lsky`，并在配置中把 `stopwaitsecs` 设为 `60`。
@@ -52,7 +52,7 @@ TRUSTED_PROXIES=127.0.0.1
 
 ### 运行程序 {#1panel-run}
 
-1. 在「容器 › 编排」中创建编排，选择直接编辑，名称如 `lsky`，填入 [Docker 安装](./docker)中的 compose 内容，修改 `APP_URL`
+1. 在「容器 › 编排」中创建编排，选择直接编辑，名称如 `lsky`，填入 [Docker 安装](./docker)中的 compose 内容，修改 `APP_URL`。使用 MySQL、PostgreSQL 的示例时，数据库密码写在编排目录的 `.env` 中，见[使用 MySQL 或 PostgreSQL](./docker#database)
 2. 创建后查看 `lsky` 容器的日志，找到安装令牌
 
 编辑方式创建的编排保存在 1Panel 安装目录下的 `docker/compose/<名称>/` 中（默认安装时为 `/opt/1panel/docker/compose/lsky/`）。compose 中的 `./lsky` 就是这个目录下的 `lsky`，备份时备份它。
