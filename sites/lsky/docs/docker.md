@@ -4,10 +4,15 @@
 
 | 标签 | 说明 |
 |---|---|
-| `latest` | 最新的正式版本 |
-| `3`、`3.0`、`3.0.0` | 主版本、次版本、完整版本号。需要固定版本时使用完整版本号 |
+| `3` | 3.x 的最新正式版本，本页的示例使用它 |
+| `3.0` | 3.0.x 的最新正式版本 |
+| `3.0.0` | 完整版本号。需要固定版本时使用 |
 
-测试版只有完整版本号的标签，`latest` 不会指向测试版。
+正式版有 `X.Y.Z`、`X.Y`、`X` 三个标签，预发布版本只有完整版本号的标签。
+
+::: warning 不要使用 latest 标签
+`latest` 是旧版 2.x 的镜像，3.x 不使用这个标签。2.x 的数据目录和配置与 3.x 不同，不能通过换镜像升级：把旧版编排文件中的镜像改为 3.x 后，程序读不到原有的数据，启动后是一个空站点。从 2.x 迁移见[从旧版导入](./import#lsky-pro)。
+:::
 
 ## 目录和配置 {#layout}
 
@@ -38,7 +43,7 @@
 ```yaml
 services:
   lsky:
-    image: 0xxb/lsky-pro:latest
+    image: 0xxb/lsky-pro:3
     container_name: lsky
     restart: unless-stopped
     ports:
@@ -80,7 +85,7 @@ docker compose exec lsky lsky setup:token
 ```yaml
 services:
   lsky:
-    image: 0xxb/lsky-pro:latest
+    image: 0xxb/lsky-pro:3
     container_name: lsky
     restart: unless-stopped
     depends_on:
@@ -217,7 +222,7 @@ docker compose up -d
 镜像默认不带 HEIC 解码程序，HEIC 照片原样保存，不生成缩略图。需要时构建一个派生镜像：
 
 ```dockerfile
-FROM 0xxb/lsky-pro:latest
+FROM 0xxb/lsky-pro:3
 RUN apk add --no-cache libheif-tools
 ```
 
