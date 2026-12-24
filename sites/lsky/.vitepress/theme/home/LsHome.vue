@@ -267,13 +267,6 @@ html:not(.dark) .ls-home {
   line-height: 1.5;
 }
 
-/* 浅灰底版块中，白色界面的截图直接放在浅灰底上，不用底板（LsWindow 中的 .sx-plate 只在白底版块中起作用） */
-.ls-home .sx-alt .sx-plate {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
 /* 价格、常见问题的标题与其他版块一致，居中；常见问题改为单栏，问题列表在下方居中 */
 .ls-home #pricing .sx-head,
 .ls-home #pricing .after {
