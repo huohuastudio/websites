@@ -8,14 +8,14 @@ defineProps<{ title: string; lead: string; gray?: boolean; chips?: string[]; car
 <template>
   <section class="sx-sec" :class="{ 'sx-alt': gray }">
     <div class="sx-wrap">
-      <div class="sx-head center rv">
+      <div class="sx-head center">
         <h2 class="sx-title">{{ title }}</h2>
         <p class="sx-lead">{{ lead }}</p>
       </div>
-      <ul v-if="chips" class="chips rv">
+      <ul v-if="chips" class="chips">
         <li v-for="chip in chips" :key="chip">{{ chip }}</li>
       </ul>
-      <div class="grid rv" :class="{ two: cards.length % 3 !== 0 }">
+      <div class="grid" :class="{ two: cards.length % 3 !== 0 }">
         <div v-for="card in cards" :key="card.title" class="ls-card">
           <h3>{{ card.title }}</h3>
           <p v-html="card.text" />

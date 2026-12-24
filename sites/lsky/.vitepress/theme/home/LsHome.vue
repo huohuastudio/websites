@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { prefersReducedMotion, SxCta, SxFaq, SxPlans } from '@huohuastudio/theme/showcase'
+import { SxCta, SxFaq, SxPlans } from '@huohuastudio/theme/showcase'
 import { useData } from 'vitepress'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
 import LsApi from './LsApi.vue'
 import LsCards from './LsCards.vue'
 import LsDeploy from './LsDeploy.vue'
@@ -11,40 +10,14 @@ import LsHero from './LsHero.vue'
 import LsTabs from './LsTabs.vue'
 import { BUY_URL, DEMO_URL, PRODUCT_URL } from './links'
 
-// Lsky Pro+ 官网首页：各版块按顺序排列，白底和浅灰底交替，静态图文为主（与 Keepbay 首页 W34 的做法相同）。
+// Lsky Pro+ 官网首页：各版块按顺序排列，白底和浅灰底交替，静态图文。
+// 只有首屏打开时依次淡入（LsHero 的 .sx-enter），其他版块滚动时直接显示，不做淡入（2026-12-24 用户定）。
 // 价格和常见问题的数据在 index.md 的 frontmatter 中；插槽 faq（常见问题下的文档链接）写在 index.md 中，构建时检查坏链
 const { frontmatter } = useData()
-
-// 滚动到时淡入上移：标了 rv 的元素进入视口时显示一次，之后不再变化。
-// 挂载时已在视口中或已滚过的直接显示；减少动态效果时不做。
-// 用 data 属性而不是 class 标记状态：这些元素的 class 由 Vue 管理，重新渲染时会被覆盖。
-// 与 Keepbay 的 KbHome 相同，第三个站点也用时再提到共用主题
-const root = ref<HTMLElement>()
-let observer: IntersectionObserver | undefined
-
-onMounted(() => {
-  if (prefersReducedMotion()) return
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue
-        ;(e.target as HTMLElement).dataset.rv = 'in'
-        observer!.unobserve(e.target)
-      }
-    },
-    { rootMargin: '0px 0px -12% 0px' },
-  )
-  for (const el of root.value!.querySelectorAll<HTMLElement>('.rv')) {
-    const seen = el.getBoundingClientRect().top < innerHeight
-    el.dataset.rv = seen ? 'in' : ''
-    if (!seen) observer.observe(el)
-  }
-})
-onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <div ref="root" class="sx ls-home">
+  <div class="sx ls-home">
     <LsHero />
     <LsFacts />
 
@@ -358,30 +331,6 @@ html:not(.dark) .ls-home {
 @media (max-width: 860px) {
   .ls-cols {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* 滚动到时淡入上移（见上方脚本）。紧挨着的第二个元素晚一点出现 */
-.ls-home [data-rv] {
-  transition:
-    opacity 0.8s var(--sx-ease),
-    transform 0.8s var(--sx-ease);
-}
-
-.ls-home [data-rv=''] {
-  opacity: 0;
-  transform: translateY(40px);
-}
-
-.ls-home [data-rv] + [data-rv] {
-  transition-delay: 0.12s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ls-home [data-rv] {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
 }
 </style>

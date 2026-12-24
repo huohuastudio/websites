@@ -15,14 +15,14 @@ defineProps<{ title: string; lead: string; shot: keyof typeof manifest; alt: str
 <template>
   <section class="sx-sec" :class="{ 'sx-alt': gray }">
     <div class="sx-wrap">
-      <div class="sx-head center rv">
+      <div class="sx-head center">
         <h2 class="sx-title">{{ title }}</h2>
         <p class="sx-lead">{{ lead }}</p>
       </div>
-      <div class="rv">
+      <div>
         <LsWindow :name="shot" :alt="alt" />
       </div>
-      <div class="ls-points rv">
+      <div class="ls-points">
         <div v-for="point in points" :key="point.title">
           <h3>{{ point.title }}</h3>
           <p v-html="point.text" />

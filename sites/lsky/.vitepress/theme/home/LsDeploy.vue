@@ -14,11 +14,11 @@ defineProps<{ points: LsPoint[] }>()
 <template>
   <section id="deploy" class="sx-sec">
     <div class="sx-wrap">
-      <div class="sx-head center rv">
+      <div class="sx-head center">
         <h2 class="sx-title">部署</h2>
         <p class="sx-lead">下载程序和配置文件，生成密钥后启动。首次启动时自动创建数据目录和数据库表。</p>
       </div>
-      <div class="ls-cols rv">
+      <div class="ls-cols">
         <div class="list ls-list">
           <div v-for="point in points" :key="point.title">
             <h3>{{ point.title }}</h3>

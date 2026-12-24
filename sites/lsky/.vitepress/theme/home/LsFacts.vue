@@ -10,7 +10,7 @@ const facts = [
 
 <template>
   <section class="sx-sec facts">
-    <div class="sx-wrap grid rv">
+    <div class="sx-wrap grid">
       <div v-for="fact in facts" :key="fact.unit">
         <div class="value">{{ fact.value }}<span>{{ fact.unit }}</span></div>
         <p>{{ fact.text }}</p>

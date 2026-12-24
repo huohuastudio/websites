@@ -18,11 +18,11 @@ const mcp = `{
 <template>
   <section class="sx-sec">
     <div class="sx-wrap">
-      <div class="sx-head center rv">
+      <div class="sx-head center">
         <h2 class="sx-title">API 与 MCP</h2>
         <p class="sx-lead">脚本、上传工具和 AI 代理都通过 API Token 访问图床，每个 Token 只能使用创建时选择的权限。</p>
       </div>
-      <div class="ls-cols cards rv">
+      <div class="ls-cols cards">
         <div class="ls-card">
           <h3>接口和上传工具</h3>
           <div>

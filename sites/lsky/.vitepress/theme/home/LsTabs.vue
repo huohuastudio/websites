@@ -20,11 +20,11 @@ const active = ref(0)
 <template>
   <section class="sx-sec" :class="{ 'sx-alt': gray }">
     <div class="sx-wrap">
-      <div class="sx-head center rv">
+      <div class="sx-head center">
         <h2 class="sx-title">{{ title }}</h2>
         <p class="sx-lead">{{ lead }}</p>
       </div>
-      <div class="rv">
+      <div>
         <div class="tabs" role="tablist">
           <button
             v-for="(tab, i) in tabs"
