@@ -22,9 +22,6 @@ Lsky Pro 是一个用于在线上传、管理图片的图床程序，中文名�
 - 支持在线增量更新、跨版本更新
 - 图片广场
 
-## 线上交流
-- Telegram 群组：[https://t.me/lsky_pro](https://t.me/lsky_pro)
-
 ## 安装要求
 - PHP >= 8.0.2
 - BCMath PHP 扩展

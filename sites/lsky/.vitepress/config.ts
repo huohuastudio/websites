@@ -22,13 +22,7 @@ export default defineSiteConfig({
   nav: [
     { text: '文档', link: DOCS_HOME, activeMatch: '^/docs/(?!archive/)' },
     { text: '价格', link: '/#pricing' },
-    {
-      text: '社区',
-      items: [
-        { text: '论坛', link: 'https://bbs.lskypro.com' },
-        { text: 'Telegram 群组', link: 'https://t.me/lsky_pro' },
-      ],
-    },
+    { text: '论坛', link: 'https://bbs.lskypro.com' },
     {
       text: '授权',
       items: [
