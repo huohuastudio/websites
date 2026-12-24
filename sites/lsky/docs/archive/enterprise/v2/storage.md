@@ -13,7 +13,7 @@
 - **七牛云 Kodo**：需要填写绑定的域名，否则无法使用云处理
 - **多吉云**：填写 Access Key、Secret Key 和 Bucket 名称，程序自动获取临时密钥
 
-不支持自行添加驱动。需要其他储存时，可以先看它是否兼容 S3、WebDAV、SFTP 或 FTP 协议，兼容的可以用对应驱动接入；也可以到[论坛](https://bbs.lskypro.com)提出需求。
+不支持自行添加驱动。需要其他储存时，可以先看它是否兼容 S3、WebDAV、SFTP 或 FTP 协议，兼容的可以用对应驱动接入；也可以在 [QQ 交流群](./getting-started#help)中提出需求。
 
 ### 兼容 S3 的储存 {#s3-compatible}
 

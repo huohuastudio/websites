@@ -13,7 +13,7 @@
 - **源码**：后端核心代码经过加密，运行环境要求见[环境要求](./requirement)；界面可以通过[主题](./theme)定制
 - **使用范围**：安装包和授权只限购买者本人或所属公司使用，不能传播或转售，否则我们有权停用许可证。完整条款见[许可与免责声明](./declaration)
 
-购买前建议先通过[演示站](https://v2.lskypro.com)、[论坛](https://bbs.lskypro.com)和 [GitHub](https://github.com/lsky-org/lsky-pro) 了解程序是否符合您的需求。
+购买前建议先通过[演示站](https://v2.lskypro.com)和 [GitHub](https://github.com/lsky-org/lsky-pro) 了解程序是否符合您的需求。
 
 ::: warning
 付费版是一次付费、永久使用的数字商品，**购买后不支持退款**。
@@ -37,7 +37,7 @@
 
 ## 获取帮助 {#help}
 
-遇到无法解决的问题时，可以加入 QQ 交流群（731983303）提问，也可以到[论坛](https://bbs.lskypro.com)发帖。提问时请附上程序版本、安装方式和 `storage/logs` 中的错误日志。
+遇到无法解决的问题时，可以加入 QQ 交流群（731983303）提问。提问时请附上程序版本、安装方式和 `storage/logs` 中的错误日志。
 
 ::: tip
 我们也提供付费安装和迁移服务，可以在交流群中咨询。

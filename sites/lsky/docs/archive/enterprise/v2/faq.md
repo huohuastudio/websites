@@ -70,7 +70,7 @@ proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 
 ## 能不能支持 xxxx 、xxxx 储存？ {#support-custom-storage}
 
-目前支持 10 种储存驱动，不支持自行添加；兼容 S3、WebDAV、SFTP 或 FTP 协议的储存可以用对应驱动接入，详见[支持的储存](./storage#drivers)。需要其他储存时，可以到[论坛](https://bbs.lskypro.com)提出需求。
+目前支持 10 种储存驱动，不支持自行添加；兼容 S3、WebDAV、SFTP 或 FTP 协议的储存可以用对应驱动接入，详见[支持的储存](./storage#drivers)。需要其他储存时，可以在 [QQ 交流群](./getting-started#help)中提出需求。
 
 ## 激活邮件中的激活链接，访问显示 403 INVALID SIGNATURE？ {#activation-link-403-invalid-signature}
 
