@@ -1,6 +1,6 @@
 # Docker 安装 {#docker}
 
-官方镜像 `huohuastudio/lsky-pro` 支持 `linux/amd64` 和 `linux/arm64`，内含程序、根证书和时区数据。本页用 Docker Compose 部署，前面由同一台服务器上的反向代理提供 HTTPS。
+官方镜像发布在 Docker Hub 的 `0xxb/lsky-pro`，支持 `linux/amd64` 和 `linux/arm64`，内含程序、根证书和时区数据。本页用 Docker Compose 部署，前面由同一台服务器上的反向代理提供 HTTPS。
 
 | 标签 | 说明 |
 |---|---|
@@ -38,7 +38,7 @@
 ```yaml
 services:
   lsky:
-    image: huohuastudio/lsky-pro:latest
+    image: 0xxb/lsky-pro:latest
     container_name: lsky
     restart: unless-stopped
     ports:
@@ -80,7 +80,7 @@ docker compose exec lsky lsky setup:token
 ```yaml
 services:
   lsky:
-    image: huohuastudio/lsky-pro:latest
+    image: 0xxb/lsky-pro:latest
     container_name: lsky
     restart: unless-stopped
     depends_on:
@@ -217,7 +217,7 @@ docker compose up -d
 镜像默认不带 HEIC 解码程序，HEIC 照片原样保存，不生成缩略图。需要时构建一个派生镜像：
 
 ```dockerfile
-FROM huohuastudio/lsky-pro:latest
+FROM 0xxb/lsky-pro:latest
 RUN apk add --no-cache libheif-tools
 ```
 

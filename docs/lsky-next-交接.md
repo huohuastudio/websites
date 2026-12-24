@@ -365,7 +365,7 @@ V3 文档中原本没有"旧版继续维护"之类的说法。archive/ 未动。
 
 ### 已定（2026-12-24 用户定，按推荐方式处理）
 
-1. **镜像名称**：保持 `huohuastudio/lsky-pro`
+1. **镜像名称**：保持 `huohuastudio/lsky-pro`（12-24 下午用户改定为 Docker Hub 的 `0xxb/lsky-pro`，不推阿里云，见下方"镜像名称"一节）
 2. **下载地址**：用 GitHub Releases（`github.com/huohuastudio/lsky-pro-releases`），暂不提供国内镜像
 3. **设置菜单的写法**：沿用「设置 › …」
 4. **试用期**：写明 3 天（授权中心已建 3 天试用方案），license 已改
@@ -568,3 +568,9 @@ CDN 刷新和邮件的通用 HTTP 驱动（F16）还在开发，本次未写。
 ## 去掉论坛 {#no-forum}
 
 2026-12-24 用户定（`58e2d16`，bbs.lskypro.com 已很久不维护）：导航删去「论坛」；付费版 2.x 文档中，storage、faq 的"到论坛提出需求"改为"在 QQ 交流群中提出需求"（链到入门页的"获取帮助"），入门页的"了解程序"只留演示站和 GitHub，"获取帮助"只留 QQ 交流群。15:57 在 workers.dev 确认部署后核对 `lsky.pro`、`www.lsky.pro`：首页和这三页返回 200，没有论坛链接。
+
+## 镜像名称改为 0xxb/lsky-pro {#docker-name}
+
+2026-12-24 用户定：Docker 镜像发布在 Docker Hub 的 `0xxb/lsky-pro`，不推阿里云。docker.md 中的 4 处 `huohuastudio/lsky-pro` 已替换，开头写明发布在 Docker Hub（文档中原本没有"暂定"和阿里云镜像的说法，其他页面没有引用镜像名）。
+
+在本地分支 `lsky-docker-name`，**未推送**：镜像在 3.0.0 发布时才推到 Docker Hub，等协调通知后再合并 main 发布。
