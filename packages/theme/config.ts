@@ -125,6 +125,12 @@ export function defineSiteConfig(options: SiteOptions) {
 
     markdown: {
       config(md) {
+        // 行内代码不做 Vue 插值：文档中常写 `{{变量}}` 这类模板变量，否则渲染为空
+        const codeInline = md.renderer.rules.code_inline!
+        md.renderer.rules.code_inline = (tokens, idx, ...rest) => {
+          tokens[idx].attrSet('v-pre', '')
+          return codeInline(tokens, idx, ...rest)
+        }
         if (mermaid) mermaidMarkdown(md)
         if (blog) blogMarkdown(md)
       },
