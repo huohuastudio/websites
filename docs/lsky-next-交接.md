@@ -525,3 +525,8 @@ CDN 刷新和邮件的通用 HTTP 驱动（F16）还在开发，本次未写。
 预览检查发现行内代码中的 `{{变量}}` 被 Vue 当作插值，渲染为空。已上线的短信通用 HTTP 一节（变量表、说明）和审核页通用 HTTP 一节的变量表此前都是空的。Novaix 的 email-template、plugin 两页靠手写的 `<div v-pre>`、`<code v-pre>` 避开。
 
 `packages/theme/config.ts` 的 `markdown.config` 给所有行内代码加 `v-pre`。三个站点中没有在行内代码中有意使用 Vue 插值的地方（已 grep），Novaix 原有的手写 v-pre 不用删。三个站点都重新构建，Lsky 三页和 Novaix 两页的构建产物中不再有空的 `<code>`。
+
+### 上线核对（2026-12-24 约 11:55）
+
+- 推送 `9f4d0aa`、`7b9c995`；`lsky.pro`、`www.lsky.pro` 的 mail-sms、domains-cdn、moderation、security、faq 均返回 200，HTML 中没有空的 `<code>`，mail-sms 21 个、domains-cdn 4 个、moderation 2 个行内变量正常输出；mail-sms 引用的脚本都返回 200。novaix.cc 的 email-template、keepbay.app 的文档正常
+- 部署前曾在 www.lsky.pro 上请求本地构建的 `docs_mail-sms.md.DUXnO_Hx.lean.js`，CDN 缓存了它的 404。Cloudflare 构建的哈希不同（线上为 `60ftzg87`），这个文件名不会被引用，没有影响
