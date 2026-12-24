@@ -9,7 +9,7 @@ import LsFacts from './LsFacts.vue'
 import LsFeature from './LsFeature.vue'
 import LsHero from './LsHero.vue'
 import LsTabs from './LsTabs.vue'
-import { BUY_URL, DOCS_URL, PRODUCT_URL } from './links'
+import { BUY_URL, DEMO_URL, PRODUCT_URL } from './links'
 
 // Lsky Pro+ 官网首页：各版块按顺序排列，白底和浅灰底交替，静态图文为主（与 Keepbay 首页 W34 的做法相同）。
 // 价格和常见问题的数据在 index.md 的 frontmatter 中；插槽 faq（常见问题下的文档链接）写在 index.md 中，构建时检查坏链
@@ -171,10 +171,10 @@ onBeforeUnmount(() => observer?.disconnect())
 
     <SxCta
       title="开始使用 Lsky Pro+"
-      lead="购买授权后，在授权中心下载程序，按文档完成部署。"
+      lead="购买授权后，下载程序并按文档完成部署。"
       :actions="[
         { text: '购买授权', link: BUY_URL },
-        { text: '阅读文档', link: DOCS_URL, theme: 'alt' },
+        { text: '查看演示', link: DEMO_URL, theme: 'alt' },
       ]"
     >
       <p><span>截图中的照片来自<a href="https://commons.wikimedia.org/">维基共享资源</a>，以 CC0 授权发布。</span></p>

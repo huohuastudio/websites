@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BUY_URL, DOCS_URL } from './links'
+import { BUY_URL, DEMO_URL } from './links'
 import LsWindow from './LsWindow.vue'
 
 // 首屏：静态，标题、一句介绍、两个按钮、一张完整界面的截图（图库的时间线视图），打开时依次淡入（共用的 .sx-enter）。
@@ -15,7 +15,7 @@ import LsWindow from './LsWindow.vue'
       </p>
       <div class="sx-actions sx-enter d3">
         <a class="sx-btn primary" :href="BUY_URL">购买授权</a>
-        <a class="sx-btn ghost" :href="DOCS_URL">阅读文档</a>
+        <a class="sx-btn ghost" :href="DEMO_URL">查看演示</a>
       </div>
     </div>
     <div class="sx-wrap shot sx-enter d4">
