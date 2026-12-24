@@ -12,7 +12,7 @@
 | `Host` | 代理把浏览器请求的 `Host` 原样转发给程序。必须设置，见下文 |
 | 转发头 | 代理用真实的值覆盖 `X-Forwarded-For`、`X-Forwarded-Proto`、`X-Forwarded-Host`，不沿用客户端传来的值 |
 | `TRUSTED_PROXIES` | 写代理的 IP，见[可信代理](#trusted-proxies) |
-| 请求体大小 | 建议 64 MB。单个文件最大 32 MiB，加上表单字段后会更大 |
+| 请求体大小 | 默认配置下建议 64 MB。单个文件默认最大 32 MiB，加上表单字段后会更大；调大了 `UPLOAD_MAX_BYTES` 时，至少设为该值的 1.4 倍，如 100 MiB 对应 `140m`，见[配置](./configuration#upload) |
 
 ::: warning 必须转发 Host
 程序只响应 `APP_URL` 中的域名及其子域名的请求。代理不转发 `Host` 时，程序收到的是 `127.0.0.1:8000` 之类的地址，所有请求都返回 400"请求无效"。Nginx 的 `proxy_pass` 默认不转发原来的 `Host`，请一定写上 `proxy_set_header Host`。排查方法见[返回"请求无效"](#invalid-request)。

@@ -113,7 +113,7 @@ curl -X POST https://img.example.com/api/v3/photos \
 | `GET /shares`、`POST /shares` | 分享列表、新建分享 |
 | `GET /trash`、`POST /trash/restore` | 最近删除、恢复 |
 
-大文件分片上传使用 [tus 1.0.0](https://tus.io/protocols/resumable-upload) 协议，地址是 `/api/v3/uploads`，单片最多 4 MiB，文件总大小同样不超过 32 MiB。
+大文件分片上传使用 [tus 1.0.0](https://tus.io/protocols/resumable-upload) 协议，地址是 `/api/v3/uploads`，单片最多 4 MiB，文件总大小同样不超过单文件上传上限（默认 32 MiB，见[配置](./configuration#upload)）。
 
 ### 列表和分页 {#pagination}
 
@@ -142,7 +142,7 @@ curl -X POST https://img.example.com/api/v3/photos \
 | 403 | Token 没有所需的权限，或账号被封禁 |
 | 404 | 资源不存在，或不属于您 |
 | 409 | 冲突，如已存在相同的图片（`duplicate`） |
-| 413 | 文件超过 32 MiB，或请求体、分片超过上限。角色组设置的更小上限返回 422 |
+| 413 | 文件超过系统的单文件上限（默认 32 MiB），或请求体、分片超过上限。角色组设置的更小上限返回 422 |
 | 422 | 字段校验失败、容量不足（`capacity_exceeded`）、未通过内容审核（`content_rejected`）、格式不允许 |
 | 429 | 请求过于频繁，按响应头 `Retry-After` 的秒数后重试 |
 | 503 | 服务器繁忙，稍后重试 |

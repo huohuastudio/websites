@@ -108,7 +108,7 @@ Chevereto（V3、4.x、5.x）和 EasyImage 2.x 的图片和相册可以在「设
 
 ### 上传大图片时失败，提示 413？ {#413}
 
-单个文件的上限是 32 MiB。文件没有超过这个大小时，通常是反向代理拦截了请求：Nginx 默认只允许 1 MB 的请求体。请设置 `client_max_body_size 64m;`，见[反向代理和 HTTPS](./reverse-proxy#nginx)。
+单个文件的上限默认是 32 MiB，管理员可以通过 `UPLOAD_MAX_BYTES` 调整，见[配置](./configuration#upload)。文件没有超过这个大小时，通常是反向代理拦截了请求：Nginx 默认只允许 1 MB 的请求体。请设置 `client_max_body_size 64m;`，见[反向代理和 HTTPS](./reverse-proxy#nginx)。调大了 `UPLOAD_MAX_BYTES` 的，`client_max_body_size` 至少设为该值的 1.4 倍。
 
 角色组设置了更小的单文件上限时，提示中会写明上限。
 
