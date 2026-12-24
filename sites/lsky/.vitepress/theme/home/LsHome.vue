@@ -244,13 +244,16 @@ html:not(.dark) .ls-home {
   margin-top: 16px;
 }
 
+/* 说明在视觉上是列表的第一行（12-24 用户指出与列表行距不一致）：字号、行高和到分隔线的距离与列表各项相同 */
 .ls-home #pricing .plan .note {
   margin-top: 16px;
-  line-height: 1.6;
+  min-height: 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .ls-home #pricing .plan ul {
-  margin: 24px 0 32px;
+  margin: 12px 0 32px;
 }
 
 .ls-home #pricing .plan li {
