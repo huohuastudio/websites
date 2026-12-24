@@ -1,13 +1,18 @@
-// 首页截图：登录 Lsky Pro+ 实例，按 1440 × 900 的窗口、2 倍像素截取完整界面，浅色、深色各一张，
-// 存为 public/screenshots/<名称>-<light|dark>.webp，并把像素尺寸写进 .vitepress/theme/screenshots.json（首页组件按它设定宽高）。
+// 首页截图：登录 Lsky Pro+ 实例，每张截两种尺寸，浅色、深色各一套，存为 public/screenshots/<名称><后缀>-<light|dark>.webp，
+// 并把像素尺寸写进 .vitepress/theme/screenshots.json（首页组件按它设定宽高）：
+// - desk：1440 × 900 的窗口按 2 倍截完整界面，宽屏下显示
+// - mobile：390 × 700 按 3 倍截程序的手机布局（后缀 -mobile），首页在 ≤760px 时换用这张。
+//   完整界面缩到手机宽度只有约 0.22 倍，文字看不清（做法同 Keepbay）。按真手机模拟（isMobile、hasTouch），否则页面右侧留出滚动条的宽度
 //
-// 用法：LSKY_URL=http://127.0.0.1:18766 LSKY_PASSWORD=… LSKY_ALBUM=<相册 key> LSKY_SHARE=<分享 slug> LSKY_UPLOAD_DIR=<目录> pnpm --filter ./sites/lsky shots [名称...]
-// 不写名称时截全部。截图实例的准备（照片来源、相册和分享）见 scripts/README.md。
+// 用法：LSKY_URL=http://lsky.localhost:8770 LSKY_PASSWORD=… LSKY_ALBUM=<相册 key> LSKY_SHARE=<分享 slug> LSKY_UPLOAD_DIR=<目录> pnpm --filter ./sites/lsky shots [名称...]
+// 不写名称时截全部；LSKY_SIZES=mobile（或 desk）只截一种尺寸。截图实例的准备（演示数据、相册和分享）见 scripts/README.md。
 // queue 把 LSKY_UPLOAD_DIR/<light|dark>/ 中的图片上传到实例截上传队列，截完彻底删除，浅色、深色两套的图库保持一致。
 // 只在可以随意改动的实例上运行。
-// 名称不要用 2.x 官网用过的（photos、upload、dashboard 等）：lsky.pro 的 CDN 长期缓存同名的旧图，换名才能生效
+// lsky.pro 的 CDN 按地址长期缓存图片（不理会源站的 max-age）：清单中每张截图另记文件摘要 v，首页按 ?v= 引用，重截后地址随之改变。
+// 名称也不要用 2.x 官网用过的（photos、upload、dashboard 等），那些地址不带查询参数，已缓存的是旧图
 // 需要 cwebp（brew install webp）。截图中不能出现"示例""测试"等字样：每张截图前检查页面文字，出现时报错
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, extname, join } from 'node:path'
@@ -16,24 +21,30 @@ import { chromium } from 'playwright'
 const root = new URL('..', import.meta.url).pathname
 const outDir = join(root, 'public/screenshots')
 const manifestFile = join(root, '.vitepress/theme/screenshots.json')
-const base = process.env.LSKY_URL ?? 'http://127.0.0.1:8766'
+const base = process.env.LSKY_URL ?? 'http://lsky.localhost:8770'
 const user = process.env.LSKY_USER ?? 'admin'
 const password = process.env.LSKY_PASSWORD
 if (!password) throw new Error('请用 LSKY_PASSWORD 提供登录密码')
 
-const VIEWPORT = { width: 1440, height: 900 }
-const BANNED = /测试|示例|example|lorem/i
+const SIZES = {
+  desk: { suffix: '', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
+  mobile: { suffix: '-mobile', viewport: { width: 390, height: 700 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+}
+const BANNED = /测试|示例|演示|example|lorem/i
 
 /** 关掉顶部的公告条，等图片加载完 */
 async function settle(page) {
   await page.waitForLoadState('networkidle')
   const close = page.getByRole('button', { name: '关闭公告' })
   if (await close.isVisible()) await close.click()
-  // 只等窗口中的图片：窗口外懒加载的图片不会开始加载
+  // 只等窗口中显示的图片：窗口外和隐藏的（手机布局中收起的侧栏等）懒加载图片不会开始加载
   await page.evaluate(() =>
     Promise.all(
       [...document.images]
-        .filter((img) => img.getBoundingClientRect().top < innerHeight)
+        .filter((img) => {
+          const box = img.getBoundingClientRect()
+          return box.width > 0 && box.bottom > 0 && box.top < innerHeight
+        })
         .map((img) => img.complete || new Promise((r) => (img.onload = img.onerror = r))),
     ),
   )
@@ -51,15 +62,33 @@ async function open(page, path) {
   await settle(page)
 }
 
-// 每张截图：打开页面并做好准备，guest 为 true 时用未登录的窗口
+/** 点选分段控件中的一项（单选、标签页或按钮） */
+async function choose(page, name) {
+  await page.getByRole('radio', { name }).or(page.getByRole('tab', { name })).or(page.getByRole('button', { name })).first().click()
+}
+
+/** 滚动页面，让元素的上沿位于窗口的 top 像素处 */
+async function scrollTo(page, locator, top) {
+  await locator.first().evaluate((el, top) => {
+    // 程序的页面在内层容器中滚动；分段控件等小元素也会有溢出，只认高度超过半个窗口的容器
+    const scrolls = (box) => box.clientHeight > innerHeight / 2 && box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY)
+    let box = el.parentElement
+    while (box && !scrolls(box)) box = box.parentElement
+    const scroller = box ?? document.scrollingElement
+    scroller.scrollTop += el.getBoundingClientRect().top - top
+  }, top)
+  await settle(page)
+}
+
+// 每张截图：打开页面并做好准备（第二个参数是主题和是否手机尺寸），guest 为 true 时用未登录的窗口
 const shots = {
   // 首屏用：图库切到时间线视图（视图保存在账户偏好中，每次截图前都选一次）
   gallery: async (page) => {
     await open(page, '/photos')
-    await page.getByRole('radio', { name: '时间线' }).or(page.getByRole('tab', { name: '时间线' })).or(page.getByRole('button', { name: '时间线' })).first().click()
+    await choose(page, '时间线')
     await settle(page)
   },
-  queue: async (page, scheme) => {
+  queue: async (page, { scheme }) => {
     await open(page, '/photos')
     const dir = join(process.env.LSKY_UPLOAD_DIR ?? '', scheme)
     const files = readdirSync(dir).map((f) => join(dir, f))
@@ -73,33 +102,55 @@ const shots = {
       await api(page, 'POST', '/trash/purge', { keys })
     }
   },
-  viewer: async (page) => {
+  // 宽屏打开第一张并显示信息栏。手机上信息栏与图片左右并排，图片只剩一条：改为打开一张竖幅的照片，不显示信息栏
+  viewer: async (page, { mobile }) => {
     await open(page, '/photos')
-    await page.getByRole('gridcell').first().dblclick()
-    await page.getByRole('button', { name: '显示信息' }).click()
+    if (!mobile) {
+      await page.getByRole('gridcell').first().dblclick()
+      await page.getByRole('button', { name: '显示信息' }).click()
+    } else {
+      // 图库按需渲染格子，这张可能不在页面中：按名称查出 key，直接打开查看器的地址
+      const photo = (await api(page, 'GET', '/photos?per_page=100')).data.find((p) => p.name === '哈尼亚灯塔')
+      await open(page, `/photos?view=${photo.key}`)
+    }
     await settle(page)
   },
   album: (page) => open(page, `/albums/${process.env.LSKY_ALBUM}`),
   share: { guest: true, prepare: (page) => open(page, `/s/${process.env.LSKY_SHARE}`) },
-  rule: async (page) => {
+  // 手机上页面底部的「删除规则」按钮正好落在窗口下沿：往下滚一点，让它完整露出
+  rule: async (page, { mobile }) => {
     await open(page, '/settings/processing')
     await page.getByText('商品图').click()
     await settle(page)
+    if (mobile) await scrollTo(page, page.getByRole('button', { name: '删除规则' }), 700 - 64)
   },
   appearance: (page) => open(page, '/settings/appearance'),
   users: (page) => open(page, '/admin/users'),
-  pricing: { guest: true, prepare: (page) => open(page, '/pricing') },
-  explore: (page) => open(page, '/explore'),
-  overview: async (page) => {
-    await open(page, '/admin/dashboard')
-    // 模拟数据集中在最近几周，按 12 个月看时环比不会出现几千倍的增长
-    await page.getByRole('button', { name: '12 个月' }).or(page.getByRole('radio', { name: '12 个月' })).or(page.getByRole('tab', { name: '12 个月' })).first().click()
-    await settle(page)
+  // 各套餐都切到年付：年付的价格带限时活动价和剩余时间
+  pricing: {
+    guest: true,
+    prepare: async (page, { mobile }) => {
+      await open(page, '/pricing')
+      for (const option of await page.getByRole('radio', { name: '365 天' }).all()) await option.click()
+      await settle(page)
+      // 手机上套餐卡片排成一列，第二张的价格落在窗口下沿：往下滚，让它完整露出
+      if (mobile) await scrollTo(page, page.getByRole('radio', { name: '365 天' }).last(), 700 - 150)
+    },
   },
-  tickets: async (page) => {
-    await open(page, '/admin/tickets')
-    await page.getByRole('row').nth(1).click()
+  explore: (page) => open(page, '/explore'),
+  overview: async (page, { mobile }) => {
+    await open(page, '/admin/dashboard')
+    await choose(page, '12 个月')
     await settle(page)
+    // 手机上待处理事项和指标卡片排成一列，图表在很下面：滚到第一张图表
+    if (mobile) await scrollTo(page, page.getByRole('button', { name: '新增用户图表的操作' }), 80)
+  },
+  // 打开有三条对话的那张工单。手机上工单信息在对话上面：滚到底，露出全部对话
+  tickets: async (page, { mobile }) => {
+    await open(page, '/admin/tickets')
+    await page.getByText('能否批量导出相册中的原图').first().click()
+    await settle(page)
+    if (mobile) await scrollTo(page, page.getByText('好的，已经下载好了，谢谢。'), 700 - 160)
   },
 }
 
@@ -141,37 +192,49 @@ function toWebp(png, out) {
 
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(shots)
 for (const name of names) if (!shots[name]) throw new Error(`没有这张截图：${name}`)
+const sizes = (process.env.LSKY_SIZES ?? 'desk,mobile').split(',')
+for (const size of sizes) if (!SIZES[size]) throw new Error(`没有这种尺寸：${size}`)
 
 const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'))
 const tmp = mkdtempSync(join(tmpdir(), 'lsky-shots-'))
 const browser = await chromium.launch()
 try {
-  for (const scheme of ['light', 'dark']) {
-    const options = { viewport: VIEWPORT, deviceScaleFactor: 2, colorScheme: scheme, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' }
-    const member = await browser.newContext(options)
-    await login(member)
-    const guest = await browser.newContext(options)
-    for (const name of names) {
-      const shot = typeof shots[name] === 'function' ? { prepare: shots[name] } : shots[name]
-      const page = await (shot.guest ? guest : member).newPage()
-      const cleanup = await shot.prepare(page, scheme)
-      const theme = await page.evaluate(() => document.documentElement.dataset.theme)
-      if (theme !== scheme) throw new Error(`${name}：界面是 ${theme}，应为 ${scheme}`)
-      const banned = (await page.evaluate(() => document.body.innerText)).match(BANNED)
-      if (banned) throw new Error(`${name}：页面中有"${banned[0]}"`)
-      const png = join(tmp, `${name}-${scheme}.png`)
-      await page.screenshot({ path: png })
-      toWebp(png, join(outDir, `${name}-${scheme}.webp`))
-      manifest[name] = { width: VIEWPORT.width * 2, height: VIEWPORT.height * 2 }
-      await cleanup?.()
-      console.log(`${name}-${scheme}`)
-      await page.close()
+  for (const size of sizes) {
+    const { suffix, ...device } = SIZES[size]
+    for (const scheme of ['light', 'dark']) {
+      const options = { ...device, colorScheme: scheme, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' }
+      const member = await browser.newContext(options)
+      await login(member)
+      const guest = await browser.newContext(options)
+      for (const name of names) {
+        const shot = typeof shots[name] === 'function' ? { prepare: shots[name] } : shots[name]
+        const page = await (shot.guest ? guest : member).newPage()
+        const cleanup = await shot.prepare(page, { scheme, mobile: size === 'mobile' })
+        const theme = await page.evaluate(() => document.documentElement.dataset.theme)
+        if (theme !== scheme) throw new Error(`${name}：界面是 ${theme}，应为 ${scheme}`)
+        const banned = (await page.evaluate(() => document.body.innerText)).match(BANNED)
+        if (banned) throw new Error(`${name}：页面中有"${banned[0]}"`)
+        const png = join(tmp, `${name}${suffix}-${scheme}.png`)
+        await page.screenshot({ path: png })
+        toWebp(png, join(outDir, `${name}${suffix}-${scheme}.webp`))
+        const pixels = { width: device.viewport.width * device.deviceScaleFactor, height: device.viewport.height * device.deviceScaleFactor }
+        manifest[name] = size === 'desk' ? { ...manifest[name], ...pixels } : { ...manifest[name], mobile: pixels }
+        await cleanup?.()
+        console.log(`${name}${suffix}-${scheme}`)
+        await page.close()
+      }
+      await member.close()
+      await guest.close()
     }
-    await member.close()
-    await guest.close()
   }
 } finally {
   await browser.close()
   rmSync(tmp, { recursive: true })
+}
+// 文件内容的摘要，首页引用截图时加在查询参数中（?v=）：lsky.pro 的 CDN 按完整地址长期缓存图片，重截后不换名也能更新
+for (const name of names) {
+  const hash = createHash('sha256')
+  for (const file of readdirSync(outDir).filter((f) => f.startsWith(`${name}-`)).sort()) hash.update(readFileSync(join(outDir, file)))
+  manifest[name].v = hash.digest('hex').slice(0, 8)
 }
 writeFileSync(manifestFile, JSON.stringify(Object.fromEntries(Object.entries(manifest).sort()), null, 2) + '\n')

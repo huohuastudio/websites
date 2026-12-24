@@ -1,4 +1,5 @@
-// 分享卡片的预览图（Open Graph、Twitter Card）：1200 × 630 的 public/og.png，版式与 Keepbay 的分享图相同。
+// 分享卡片的预览图（Open Graph、Twitter Card）：1200 × 630 的 public/og-v3.png，版式与 Keepbay 的分享图相同。
+// 文件名不用 og.png：lsky.pro 的 CDN 长期缓存同名的旧图，换图时要换名（或请用户在 CDN 控制台刷新），站点配置的 ogImage 同步修改
 // 深色底，左边是标识、站名和一句介绍，右边是首页的图片页截图（深色）。截图更新后重新运行。
 //
 // 用法：pnpm --filter ./sites/lsky og
@@ -41,8 +42,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
   await page.setContent(html)
   await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0))
-  await page.screenshot({ path: join(site, 'public/og.png') })
-  console.log('public/og.png')
+  await page.screenshot({ path: join(site, 'public/og-v3.png') })
+  console.log('public/og-v3.png')
 } finally {
   await browser.close()
 }

@@ -15,7 +15,7 @@ export default defineSiteConfig({
   dir: 'sites/lsky',
   logo: '/logo.png',
   googleAnalyticsId: 'G-1GTW3FFKNL',
-  ogImage: { src: '/og.png', width: 1200, height: 630, alt: 'Lsky Pro+ 标识和“自部署的图床程序”，右侧是图库页的截图' },
+  ogImage: { src: '/og-v3.png', width: 1200, height: 630, alt: 'Lsky Pro+ 标识和“自部署的图床程序”，右侧是图库页的截图' },
   app: { category: 'MultimediaApplication', os: 'Linux' },
   // V3 文档的介绍页用 mermaid 画结构图
   mermaid: true,
