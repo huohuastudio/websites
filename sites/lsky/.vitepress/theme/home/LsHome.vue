@@ -214,7 +214,7 @@ html:not(.dark) .ls-home {
   pointer-events: none;
 }
 
-/* 完整界面的截图：顶部加 macOS 窗口的标题栏（红黄绿三个圆点），白色界面在浅底上也有明确的上沿 */
+/* 宽屏的完整界面截图：顶部加 macOS 窗口的标题栏（红黄绿三个圆点），白色界面在浅底上也有明确的上沿 */
 .ls-mac::before {
   content: '';
   display: block;
@@ -226,14 +226,21 @@ html:not(.dark) .ls-home {
     var(--ls-mac-bar);
 }
 
-@media (max-width: 640px) {
-  .ls-mac::before {
-    height: 24px;
-    background:
-      radial-gradient(circle 4.5px at 14px 50%, #ff5f57 4px, transparent 4.5px),
-      radial-gradient(circle 4.5px at 28px 50%, #febc2e 4px, transparent 4.5px),
-      radial-gradient(circle 4.5px at 42px 50%, #28c840 4px, transparent 4.5px),
-      var(--ls-mac-bar);
+/* 窄屏时窗口中是程序的手机截图（LsShot）：不用 macOS 标题栏，改为手机外框（2026-12-24 用户定）。
+   圆角机身，边框与标题栏同色，外沿仍是上面的 1px 细线；不画刘海、按键等细节 */
+@media (max-width: 760px) {
+  .ls-home .ls-mac {
+    padding: 8px;
+    border-radius: 44px;
+    background: var(--ls-mac-bar);
+  }
+
+  .ls-home .ls-mac::before {
+    display: none;
+  }
+
+  .ls-home .ls-mac img {
+    border-radius: 36px;
   }
 }
 
