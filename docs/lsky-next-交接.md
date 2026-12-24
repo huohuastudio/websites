@@ -508,3 +508,20 @@ CDN 刷新和邮件的通用 HTTP 驱动（F16）还在开发，本次未写。
 - 推送 `7f3feb9` 后约 3 分钟部署完成
 - `lsky.pro`、`www.lsky.pro` 的首页和 security、moderation、docker、reverse-proxy、license、faq、roles、install、panels 均返回 200；首页两处按钮为「查看演示」，链接 `demo.lsky.pro`
 - 首页引用的 48 个带 `?v=` 的截图地址（两个域名共 96 个）逐个下载，与仓库中的文件 SHA-256 一致，CDN 没有返回旧图，不需要刷新 `/screenshots/`；`og-v3.png` 返回 200
+
+## F16 CDN 和邮件的通用 HTTP 驱动 {#f16}
+
+2026-12-24 按 lsky-pro-next main（F16，`50bd91e5`、`993d3e41`、`e24375b3`）的 06 文档"邮件与短信驱动""CDN 关联与刷新"两节和 `docs/批次/F16-CDN与邮件通用HTTP驱动-交接.md` 补写客户文档。
+
+| 页面 | 改动 |
+|---|---|
+| mail-sms | 邮件开头加驱动表（SMTP、通用 HTTP 接口）；新增 `#mail-http`：与短信不同的字段（POST JSON 或 POST 表单、发件地址、发件人名称）、六个变量、必须引用的变量、Resend 示例、SendGrid 发件人写法、名称加引号；短信 `#sms-http` 表格加「查询参数模板」一行，必须引用的变量改为两个模板合计；"只能发往公网地址"一句注明邮件和 CDN 的通用接口相同 |
+| domains-cdn | 添加 CDN 的表格加「通用 HTTP 接口」；测试一段区分前四种和通用接口；新增 `#cdn-http`：字段（请求方式三种、每次请求的地址数、测试刷新地址）、`{{urls}}` 和 `{{url}}` 的用法、地址数组示例、BunnyCDN 示例、失败重试、"测试会消耗一条刷新额度"的提示框 |
+| security | 可指向内网的驱动中"邮件"改为"SMTP 邮件"，并注明邮件、短信、CDN 的通用 HTTP 接口只能访问公网 |
+| faq | 收不到验证码邮件一条的"确认 SMTP 配置正确"改为"确认驱动配置正确" |
+
+### 共用主题：行内代码加 v-pre
+
+预览检查发现行内代码中的 `{{变量}}` 被 Vue 当作插值，渲染为空。已上线的短信通用 HTTP 一节（变量表、说明）和审核页通用 HTTP 一节的变量表此前都是空的。Novaix 的 email-template、plugin 两页靠手写的 `<div v-pre>`、`<code v-pre>` 避开。
+
+`packages/theme/config.ts` 的 `markdown.config` 给所有行内代码加 `v-pre`。三个站点中没有在行内代码中有意使用 Vue 插值的地方（已 grep），Novaix 原有的手写 v-pre 不用删。三个站点都重新构建，Lsky 三页和 Novaix 两页的构建产物中不再有空的 `<code>`。
