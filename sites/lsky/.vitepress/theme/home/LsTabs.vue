@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import type manifest from '../screenshots.json'
 import LsWindow from './LsWindow.vue'
 
@@ -12,9 +12,38 @@ export interface LsTab {
 }
 
 // 分段切换：标题下一排按钮，每个按钮对应一句说明和一张完整界面的截图。
-// 截图都渲染出来、只显示选中的一张，切换时不用等加载
-defineProps<{ title: string; lead: string; gray?: boolean; tabs: LsTab[] }>()
+// 桌面端点击切换，只显示选中的一张。触屏设备上各面板横排在一个横向滚动的容器中（CSS scroll-snap），
+// 左右滑动跟手、松开后吸附到一张；滚动时按位置同步选中的标签，点标签时滚动到对应的面板
+const props = defineProps<{ title: string; lead: string; gray?: boolean; tabs: LsTab[] }>()
 const active = ref(0)
+const id = useId()
+const track = ref<HTMLElement>()
+
+// 点标签后平滑滚动的过程中会经过中间的面板，到达目标前不按滚动位置改选中，免得标签逐个闪过
+let target: number | null = null
+
+// 可以横向滚动即为滑动模式（样式只在触屏设备上让容器横向滚动）
+const swipeable = (el: HTMLElement) => el.scrollWidth > el.clientWidth + 1
+
+function select(i: number) {
+  active.value = i
+  const el = track.value
+  if (!el || !swipeable(el)) return
+  target = i
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollTo({ left: i * el.clientWidth, behavior: smooth ? 'smooth' : 'auto' })
+}
+
+function onScroll() {
+  const el = track.value
+  if (!el) return
+  const i = Math.min(props.tabs.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)))
+  if (target !== null) {
+    if (i !== target || Math.abs(el.scrollLeft - i * el.clientWidth) > 2) return
+    target = null
+  }
+  active.value = i
+}
 </script>
 
 <template>
@@ -28,16 +57,29 @@ const active = ref(0)
         <div class="tabs" role="tablist">
           <button
             v-for="(tab, i) in tabs"
+            :id="`${id}-tab-${i}`"
             :key="tab.label"
             type="button"
             role="tab"
             :aria-selected="i === active"
-            @click="active = i"
+            :aria-controls="`${id}-panel-${i}`"
+            @click="select(i)"
           >{{ tab.label }}</button>
         </div>
-        <div v-for="(tab, i) in tabs" v-show="i === active" :key="tab.label" role="tabpanel">
-          <p class="text">{{ tab.text }}</p>
-          <LsWindow :name="tab.shot" :alt="tab.alt" />
+        <div ref="track" class="track" @scroll.passive="onScroll" @touchstart.passive="target = null">
+          <div
+            v-for="(tab, i) in tabs"
+            :id="`${id}-panel-${i}`"
+            :key="tab.label"
+            class="panel"
+            :class="{ on: i === active }"
+            role="tabpanel"
+            :aria-labelledby="`${id}-tab-${i}`"
+            :aria-hidden="i === active ? undefined : 'true'"
+          >
+            <p class="text">{{ tab.text }}</p>
+            <LsWindow :name="tab.shot" :alt="tab.alt" />
+          </div>
         </div>
       </div>
     </div>
@@ -82,6 +124,40 @@ const active = ref(0)
   margin: 24px auto 28px;
   color: var(--sx-text-2);
   text-align: center;
+}
+
+/* 桌面端：只显示选中的面板 */
+.panel:not(.on) {
+  display: none;
+}
+
+/* 触屏设备：面板横排，每张占满一屏宽，左右滑动后吸附到一张，一次只翻一张。
+   容器向两侧伸到屏幕边缘（抵消 .sx-wrap 的 24px 边距），相邻的面板从屏幕边缘滑入；面板自己补回边距 */
+@media (hover: none) and (pointer: coarse) {
+  .track {
+    display: flex;
+    align-items: flex-start;
+    margin-inline: -24px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .panel,
+  .panel:not(.on) {
+    display: block;
+    flex: 0 0 100%;
+    min-width: 0;
+    padding-inline: 24px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
 }
 
 /* 窄屏时排成一行等宽的分段控件，不换行：标签多了会换成两行，选中的背景贴边、上下留白不一 */
