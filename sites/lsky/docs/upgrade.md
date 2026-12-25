@@ -14,6 +14,8 @@
 
 在「设置 › 关于」中可以看到当前版本、维护状态、最近一次检查的结果，点「检查更新」立即检查。有新版本时显示版本号、发布日期、安装包大小和更新说明。
 
+这里还有「反馈问题」链接（打开 GitHub 的新建 issue 页面）和「复制版本信息」按钮（复制版本、平台、数据库和部署方式，可以直接粘贴到反馈中）。
+
 当前版本是正式版时只检查正式版；当前版本是测试版（版本号带 `-beta`、`-rc`）时，同时检查测试版和正式版。
 
 ## 在线升级 {#online}
@@ -170,6 +172,8 @@ docker compose up -d
 | 定价页说明 | 设置过的站点，写入定价页「套餐列表」版块的说明 |
 | 彩虹聚合登录的登录方式、易支付的支付方式 | 原来的单个值转为多选，已绑定的账号和已有订单不受影响。易支付中非内置的取值移入「其他支付方式」 |
 | 个人外观中的圆角、阴影、边框、密度 | 已保存为原默认值（圆角标准、阴影柔和、边框弹窗和菜单、密度标准）的，改为跟随站点的[全站外观](./appearance#user) |
+| 已有角色组的基础张数、每月流量 | 均为不限；已有图片数自动回填为各用户的已用张数，见[套餐和订阅](./plans#images) |
+| 通用 HTTP 邮件、短信、图片审核、CDN 刷新驱动的自定义请求头 | 原来的三组固定字段自动转为可增减的列表：名称为空的组丢弃，名称相同的组只保留第一组，见[邮件和短信](./mail-sms#mail-http) |
 
 3.0 中修改过彩虹聚合登录方式的驱动，之前用其他方式绑定的账号会归到当前的方式，需要的话请用户解绑后重新绑定。
 
@@ -181,3 +185,6 @@ docker compose up -d
 - 通过 `/api/v3/drivers` 创建或修改彩虹聚合登录、易支付驱动时，登录方式 `type` 和支付方式 `pay_type` 需要传数组
 - `GET /api/v3/auth/oauth-drivers` 和 `GET /api/v3/me/oauth-accounts` 的 `drivers` 每种登录方式一项，彩虹聚合登录的跳转接口需要传 `type`；`POST /api/v3/order-quotes` 的 `drivers` 每种支付方式一项，使用易支付下单时需要传 `pay_type`（只启用一种方式时可省略）
 - `GET /api/v3/photos` 的 `sort` 增加 `created_at`、`name`、`-name`、`size`、`-size`
+- 张数不足时上传接口返回 422，`code` 为 `image_quota_exceeded`，带 `excess_images`；角色组增加 `base_images`、`monthly_traffic`，套餐、订单、兑换码增加 `capacity_images`、`traffic_bytes`，`GET /api/v3/me/subscription` 和后台用户详情的 `capacity` 增加 `used_images`、`base_images`、`extra_images`、`total_images`、`used_traffic`、`base_traffic`、`extra_traffic`、`total_traffic`
+- 通过 `/api/v3/drivers` 创建或修改 HTTP 邮件、短信、通用审核、通用 CDN 刷新驱动时，`header_1_name`～`header_3_value` 改为列表字段 `headers`（每项 `name`、`value`）
+- `POST /api/v3/admin/users/{id}/capacity-grants` 的 `bytes` 改为选填，增加 `images`、`traffic_bytes`

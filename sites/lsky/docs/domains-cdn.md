@@ -109,7 +109,7 @@ example.com
 }
 ```
 
-只接受单个地址的接口用 `{{url}}`。例如 BunnyCDN：接口地址 `https://api.bunny.net/purge`，请求方式 POST JSON，参数模板 `{}`，查询参数模板 `{"url": "{{url}}"}`，请求头 1 为 `AccessKey`，值为 API 密钥。
+只接受单个地址的接口用 `{{url}}`。例如 BunnyCDN：接口地址 `https://api.bunny.net/purge`，请求方式 POST JSON，参数模板 `{}`，查询参数模板 `{"url": "{{url}}"}`，添加一个请求头，名称 `AccessKey`，值为 API 密钥。
 
 接口返回非 2xx 或不满足成功判断时，刷新失败，按上文的间隔重试。调低每次请求的地址数后，已登记的刷新不重新拆分。
 

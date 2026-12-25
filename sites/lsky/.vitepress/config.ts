@@ -295,6 +295,7 @@ export default defineSiteConfig({
           { text: '站点', link: '/docs/site' },
           { text: '存储', link: '/docs/storage' },
           { text: '分发域名和 CDN', link: '/docs/domains-cdn' },
+          { text: '流量计费', link: '/docs/traffic-billing' },
           { text: '存储迁移', link: '/docs/storage-migration' },
           { text: '图片处理', link: '/docs/processing' },
           { text: 'AI 设置', link: '/docs/ai-settings' },

@@ -59,7 +59,7 @@
 }
 ```
 
-接口地址填 `https://api.resend.com/emails`，请求头 1 填 `Authorization`，值为 `Bearer` 加 API 密钥。SendGrid 的发件人写成 `{"email": "{{from}}", "name": "{{from_name}}"}`。发件人名称含逗号等字符时，请按服务的要求加引号，如 `"\"{{from_name}}\" <{{from}}>"`。
+接口地址填 `https://api.resend.com/emails`，添加一个请求头，名称 `Authorization`，值为 `Bearer` 加 API 密钥。SendGrid 的发件人写成 `{"email": "{{from}}", "name": "{{from_name}}"}`。发件人名称含逗号等字符时，请按服务的要求加引号，如 `"\"{{from_name}}\" <{{from}}>"`。
 
 测试与 SMTP 相同，发送一封测试邮件。
 
@@ -117,7 +117,7 @@
 | 参数模板 | JSON 对象，见下文 |
 | 查询参数模板 | 选填，仅 POST 表单和 POST JSON。JSON 对象，只能有一层，值为字符串或数字，可引用的变量与参数模板相同，追加到接口地址后。用于要求 POST 请求同时带查询参数的接口；接口地址本身不能含查询参数 |
 | 成功判断 | HTTP 状态码为 2xx；或者另要求响应 JSON 中某个字段等于指定的值，字段用点号分隔层级，如 `result.0.code` |
-| 请求头 1～3 | 选填，最多三个自定义请求头，如 `Authorization`。值加密保存，不回显。不能设置 Host、Content-Length、Content-Type、Transfer-Encoding |
+| 请求头 | 选填，点「添加请求头」逐个填写名称和值，最多 10 个，如 `Authorization`。值加密保存，已设置的显示"已设置"，留空不修改；按名称对应原来的值，删除其他请求头不受影响，改了名称的项要重新填写值。不能设置 Host、Content-Length、Content-Type、Transfer-Encoding |
 
 参数模板中的 `{{变量}}` 在发送时替换：
 
