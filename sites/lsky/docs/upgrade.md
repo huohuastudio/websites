@@ -180,6 +180,7 @@ docker compose up -d
 通过接口调用 V3 的脚本，需要留意以下变化：
 
 - `PUT /api/v3/settings/site` 不再有 `home_title`、`home_subtitle`、`home_background` 和 `pricing_intro`，改用页面配置接口（`/api/v3/admin/page-layouts/{key}`）
+- `PUT /api/v3/settings/site` 的 `explore_enabled`（布尔值）改为 `explore_access`，取值 `off`（关闭）、`login`（登录查看）、`public`（全部查看）
 - `GET /api/v3/bootstrap` 的 `site` 不再返回上述四项，增加 `appearance`；用户偏好中的圆角、阴影、边框、密度可以为 `null`，表示跟随站点
 - 自定义页面的创建、修改和详情（`/api/v3/admin/pages`）不再有 `content`；`GET /api/v3/public/pages/{slug}` 返回 `layout`（版块）代替 `content`
 - 通过 `/api/v3/drivers` 创建或修改彩虹聚合登录、易支付驱动时，登录方式 `type` 和支付方式 `pay_type` 需要传数组
