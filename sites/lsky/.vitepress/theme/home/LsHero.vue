@@ -4,7 +4,8 @@ import LsWindow from './LsWindow.vue'
 
 // 首屏：标题、一句介绍、两个按钮、一张完整界面的截图（图库的时间线视图），打开时依次淡入（共用的 .sx-enter）。
 // 浅灰底，与导航栏之间不留白：向上延伸到导航栏下面。
-// 截图后面是品牌色的光晕，从截图底边向上晕开；截图旁错落放三张用 HTML 画的功能小卡片（上传完成、复制格式、页面编辑器），
+// 背景铺满整个首屏（含导航栏下面）：两个上角各一团很淡的冷色，四周隐约的点阵底纹（中间和文字区域淡出），
+// 截图底边向上、向两侧晕开品牌色的光晕；截图旁错落放三张用 HTML 画的功能小卡片（上传完成、复制格式、页面编辑器），
 // 跟在截图之后淡入，之后轻微上下浮动。卡片只是示意，对读屏隐藏。平板只留一张，手机（≤760px）不显示
 </script>
 
@@ -22,7 +23,6 @@ import LsWindow from './LsWindow.vue'
     </div>
     <div class="sx-wrap shot sx-enter d4">
       <div class="stage">
-        <div class="glow" aria-hidden="true" />
         <LsWindow name="gallery" alt="Lsky Pro+ 的图库：图片按日期分组，排成时间线" priority />
 
         <div class="float f-upload sx-enter" aria-hidden="true">
@@ -70,21 +70,64 @@ import LsWindow from './LsWindow.vue'
 
 <style scoped>
 .hero {
-  /* 底部留白：光晕向下延伸到这里，在首屏底边前渐隐 */
+  /* 底部留白：光晕在这里渐隐，到首屏底边为零 */
   --pb: clamp(80px, 9vw, 120px);
-  /* 光晕的颜色：品牌色掺青色，比品牌色本身亮一些，在浅灰底上不发灰 */
-  --glow: color-mix(in srgb, var(--vp-c-brand-1) 40%, #3cc8e8);
-  --glow-1: color-mix(in srgb, var(--glow) 42%, transparent);
-  --glow-2: color-mix(in srgb, #3cc8e8 30%, transparent);
+  /* 光晕的颜色：品牌色掺饱和的青色，比品牌色本身亮，在浅灰底上不发灰 */
+  --glow: color-mix(in srgb, var(--vp-c-brand-1) 30%, #1ec0f0);
+  --glow-1: color-mix(in srgb, var(--glow) 55%, transparent);
+  --glow-2: color-mix(in srgb, #1ec0f0 38%, transparent);
+  /* 两个上角：左上品牌青，右上偏蓝紫的冷色 */
+  --corner-l: color-mix(in srgb, var(--glow) 32%, transparent);
+  --corner-r: color-mix(in srgb, #6f86f5 26%, transparent);
+  --dot: rgba(0, 0, 0, 0.14);
+  position: relative;
+  isolation: isolate;
   margin-top: calc(-1 * var(--vp-nav-height));
   padding-block: calc(var(--vp-nav-height) + clamp(48px, 7vw, 96px)) var(--pb);
-  /* 光晕和伸出截图边缘的卡片不超出首屏，也不让页面横向滚动 */
+  /* 伸出截图边缘的卡片不超出首屏，也不让页面横向滚动 */
   overflow: clip;
 }
 
 .dark .hero {
-  --glow-1: color-mix(in srgb, var(--glow) 46%, transparent);
-  --glow-2: color-mix(in srgb, #3cc8e8 28%, transparent);
+  --glow-1: color-mix(in srgb, var(--glow) 55%, transparent);
+  --glow-2: color-mix(in srgb, #1ec0f0 34%, transparent);
+  --corner-l: color-mix(in srgb, var(--glow) 28%, transparent);
+  --corner-r: color-mix(in srgb, #6f86f5 26%, transparent);
+  --dot: rgba(255, 255, 255, 0.13);
+}
+
+/* 背景两层，都铺满首屏、在内容下面：
+   ::before 是颜色——两个上角的淡色和截图底边的光晕，光晕中心在截图底边，底部留白中渐隐，首屏底边处为零；
+   ::after 是点阵底纹，用遮罩在中间和文字区域淡出、往下逐渐消失，只在四周和上角隐约可见 */
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero::before {
+  background:
+    radial-gradient(clamp(320px, 46vw, 760px) clamp(280px, 34vw, 560px) at 0 0, var(--corner-l), transparent),
+    radial-gradient(clamp(320px, 46vw, 760px) clamp(280px, 34vw, 560px) at 100% 0, var(--corner-r), transparent),
+    radial-gradient(clamp(200px, 24vw, 420px) clamp(420px, 44vw, 680px) at 4% calc(100% - var(--pb)), var(--glow-2), transparent),
+    radial-gradient(clamp(200px, 24vw, 420px) clamp(420px, 44vw, 680px) at 96% calc(100% - var(--pb)), var(--glow-2), transparent),
+    radial-gradient(clamp(420px, 80vw, 1400px) clamp(520px, 56vw, 820px) at 50% calc(100% - var(--pb)), var(--glow-1), color-mix(in srgb, var(--glow-1) 45%, transparent) 50%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pb)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pb)), transparent);
+}
+
+.hero::after {
+  --mask:
+    radial-gradient(clamp(260px, 38vw, 620px) clamp(300px, 30vw, 460px) at 50% clamp(260px, 26vw, 400px), transparent 40%, #000),
+    linear-gradient(to bottom, #000 25%, transparent 70%);
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) 0 0 / 24px 24px;
+  -webkit-mask-image: var(--mask);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--mask);
+  mask-composite: intersect;
 }
 
 .head {
@@ -108,20 +151,6 @@ import LsWindow from './LsWindow.vue'
   /* 卡片伸出截图左右边缘的距离：随两侧留白变化，留白不够时不伸出 */
   --out: clamp(0px, calc((100vw - 1248px) / 2), 48px);
   position: relative;
-  isolation: isolate;
-}
-
-/* 光晕：中心在截图底边，向上和两侧晕开，截图下方的部分在首屏底边前渐隐。从截图上部开始，不碰标题和介绍 */
-.glow {
-  position: absolute;
-  z-index: -1;
-  inset: 12% -20% calc(-1 * var(--pb));
-  background:
-    radial-gradient(26% 60% at 18% calc(100% - var(--pb)), var(--glow-2), transparent),
-    radial-gradient(26% 60% at 82% calc(100% - var(--pb)), var(--glow-2), transparent),
-    radial-gradient(64% 100% at 50% calc(100% - var(--pb)), var(--glow-1), color-mix(in srgb, var(--glow-1) 45%, transparent) 50%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pb)), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pb)), transparent);
 }
 
 /* 功能小卡片：样式同默认主题的浮层（下拉菜单）——圆角、1px 细线、阴影。跟在截图之后依次淡入 */
