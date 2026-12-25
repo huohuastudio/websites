@@ -126,7 +126,7 @@
 
 ## 群发 {#broadcasts}
 
-群发在「管理 › 群发」中，见[公告、群发和页面](./notices#broadcasts)。
+群发在「管理 › 群发」中，见[公告和群发](./notices#broadcasts)。
 
 ## 权限 {#permissions}
 

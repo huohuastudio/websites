@@ -57,4 +57,4 @@ flameshot gui --raw | curl --config ~/lsky-flameshot.curl | jq -er '.links.url'
 | 额外的表单字段 | 选填。`on_duplicate=reuse`：已有相同的图片时直接返回已有图片，不写时返回 409 |
 | 链接的路径 | `links.url` |
 
-只支持旧版接口格式的工具，可以使用 [V1 兼容接口](./api-v1)。
+只支持旧版接口格式的工具，可以使用 [V1、V2 兼容接口](./api-v1)。

@@ -111,7 +111,7 @@ sudo systemctl start lsky
 
 改过时区的站点，用 `--source-timezone` 指定实际的时区。旧版使用 MySQL、且 MySQL 的全局时区无法识别时，命令报错，提示用这个参数指定。
 
-这个时区同时写入 V3 的站点时区，见[站点和首页](./site#info)。
+这个时区同时写入 V3 的站点时区，见[站点](./site#info)。
 
 ### 存储的转换 {#lsky-pro-storages}
 

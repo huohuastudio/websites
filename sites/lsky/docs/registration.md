@@ -46,7 +46,7 @@
 
 填写版本后必须同时填写地址，注册时必须勾选同意对应的协议，同意记录会保存。修改版本号后，尚未同意新版本的用户在使用控制台时会收到提示，需要重新同意。版本留空表示不要求同意。
 
-协议的内容可以写成站点的[自定义页面](./notices#pages)，地址填写页面的完整网址，如 `https://img.example.com/pages/terms`。
+协议的内容可以写成站点的[自定义页面](./page-sections#custom-pages)，地址填写页面的完整网址，如 `https://img.example.com/pages/terms`。
 
 ## 人机验证 {#captcha}
 

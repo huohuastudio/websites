@@ -157,5 +157,5 @@ curl -X POST https://img.example.com/api/v3/photos \
 
 - 常用上传工具的配置文件可以直接导出，见[上传工具](./upload-tools)
 - AI 代理通过 MCP 使用图床，见 [MCP](./mcp)
-- 旧版本的 V1 接口仍然可用，见 [V1 兼容接口](./api-v1)
+- 旧版本的 V1 接口仍然可用，见 [V1、V2 兼容接口](./api-v1)
 - 图片上传、删除等事件推送到您的服务器，见 [Webhook](./webhooks)
