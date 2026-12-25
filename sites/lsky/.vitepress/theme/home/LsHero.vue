@@ -5,8 +5,7 @@ import LsWindow from './LsWindow.vue'
 // 首屏：标题、一句介绍、两个按钮、一张完整界面的截图（图库的时间线视图），打开时依次淡入（共用的 .sx-enter）。
 // 浅灰底，与导航栏之间不留白：向上延伸到导航栏下面。
 // 背景铺满整个首屏（含导航栏下面）：两个上角各一团很淡的冷色，四周隐约的点阵底纹（中间和文字区域淡出），
-// 截图底边向上、向两侧晕开品牌色的光晕；截图旁错落放三张用 HTML 画的功能小卡片（上传完成、复制格式、页面编辑器），
-// 跟在截图之后淡入，之后轻微上下浮动。卡片只是示意，对读屏隐藏。平板只留一张，手机（≤760px）不显示
+// 截图底边向上、向两侧晕开品牌色的光晕
 </script>
 
 <template>
@@ -22,48 +21,7 @@ import LsWindow from './LsWindow.vue'
       </div>
     </div>
     <div class="sx-wrap shot sx-enter d4">
-      <div class="stage">
-        <LsWindow name="gallery" alt="Lsky Pro+ 的图库：图片按日期分组，排成时间线" priority />
-
-        <div class="float f-upload sx-enter" aria-hidden="true">
-          <div class="card">
-            <div class="row">
-              <svg class="ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" /><path d="m4.6 8.2 2.3 2.3 4.5-4.7" /></svg>
-              <b>3 张图片上传完成</b>
-            </div>
-            <div class="link">
-              <span class="url">https://img.example.com/2026/12/25/k3J9xqP2aB7c.webp</span>
-              <span class="btn">复制链接</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="float f-format sx-enter" aria-hidden="true">
-          <div class="card">
-            <div class="seg">
-              <span>URL</span><span class="on">Markdown</span><span>BBCode</span><span>HTML</span>
-            </div>
-            <code class="out">![海边日落](https://img.example.com/2026/12/25/k3J9xqP2aB7c.webp)</code>
-          </div>
-        </div>
-
-        <div class="float f-editor sx-enter" aria-hidden="true">
-          <div class="card">
-            <div class="row">
-              <b>首页</b>
-              <span class="tag">草稿</span>
-              <span class="btn primary">发布</span>
-            </div>
-            <ul>
-              <li v-for="(name, i) in ['首屏', '功能介绍', '精选图片']" :key="name" :class="{ on: i === 0 }">
-                <svg class="grip" viewBox="0 0 16 16"><circle cx="6" cy="4" r="1.2" /><circle cx="10" cy="4" r="1.2" /><circle cx="6" cy="8" r="1.2" /><circle cx="10" cy="8" r="1.2" /><circle cx="6" cy="12" r="1.2" /><circle cx="10" cy="12" r="1.2" /></svg>
-                <span>{{ name }}</span>
-                <svg class="eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" /><circle cx="8" cy="8" r="2" /></svg>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      <LsWindow name="gallery" alt="Lsky Pro+ 的图库：图片按日期分组，排成时间线" priority />
     </div>
   </section>
 </template>
@@ -84,8 +42,6 @@ import LsWindow from './LsWindow.vue'
   isolation: isolate;
   margin-top: calc(-1 * var(--vp-nav-height));
   padding-block: calc(var(--vp-nav-height) + clamp(48px, 7vw, 96px)) var(--pb);
-  /* 伸出截图边缘的卡片不超出首屏，也不让页面横向滚动 */
-  overflow: clip;
 }
 
 .dark .hero {
@@ -147,223 +103,6 @@ import LsWindow from './LsWindow.vue'
   margin-top: clamp(48px, 6vw, 72px);
 }
 
-.stage {
-  /* 卡片伸出截图左右边缘的距离：随两侧留白变化，留白不够时不伸出 */
-  --out: clamp(0px, calc((100vw - 1248px) / 2), 48px);
-  position: relative;
-}
-
-/* 功能小卡片：样式同默认主题的浮层（下拉菜单）——圆角、1px 细线、阴影。跟在截图之后依次淡入 */
-.float {
-  position: absolute;
-  z-index: 1;
-  animation-duration: 0.9s;
-}
-
-.f-upload {
-  top: 13%;
-  right: calc(20px - var(--out));
-  width: 304px;
-  animation-delay: 1.15s;
-}
-
-.f-format {
-  top: 62%;
-  left: calc(20px - var(--out));
-  width: 336px;
-  animation-delay: 1.35s;
-}
-
-.f-editor {
-  right: 15%;
-  bottom: -36px;
-  width: 248px;
-  animation-delay: 1.55s;
-}
-
-.card {
-  --in: #f5f5f7;
-  padding: 14px;
-  border: 1px solid var(--sx-line);
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: var(--vp-shadow-3);
-  color: var(--sx-text);
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: left;
-  animation: float 6s ease-in-out infinite alternate;
-}
-
-.dark .card {
-  --in: #1c1c1e;
-  background: #2c2c2e;
-}
-
-.f-format .card {
-  animation-delay: -2s;
-}
-
-.f-editor .card {
-  animation-delay: -4s;
-}
-
-@keyframes float {
-  to {
-    transform: translateY(-6px);
-  }
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.row b {
-  font-weight: 600;
-}
-
-.ok {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
-.ok circle {
-  fill: #28a745;
-}
-
-.ok path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.btn {
-  flex: none;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.btn.primary {
-  margin-left: auto;
-  background: var(--vp-c-brand-3);
-  color: #fff;
-}
-
-.link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 4px 4px 4px 10px;
-  border-radius: 10px;
-  background: var(--in);
-}
-
-.url {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--sx-text-2);
-  font: 12px/1.5 var(--vp-font-family-mono);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 复制格式：分段控件，与程序中的格式菜单相同的四种 */
-.seg {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 2px;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--in);
-  color: var(--sx-text-2);
-  font-size: 12px;
-  text-align: center;
-}
-
-.seg span {
-  padding: 3px 6px;
-  border-radius: 7px;
-}
-
-.seg .on {
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  color: var(--sx-text);
-  font-weight: 600;
-}
-
-.dark .seg .on {
-  background: #3a3a3c;
-}
-
-.out {
-  display: block;
-  margin-top: 10px;
-  padding: 0;
-  background: none;
-  color: var(--sx-text-2);
-  font: 12px/1.6 var(--vp-font-family-mono);
-  word-break: break-all;
-}
-
-/* 页面编辑器的一角：版块列表，选中的一行衬品牌色 */
-.tag {
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: var(--in);
-  color: var(--sx-text-2);
-  font-size: 11px;
-}
-
-.f-editor ul {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.f-editor li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px 6px 4px;
-  border-radius: 8px;
-  color: var(--sx-text-2);
-}
-
-.f-editor li.on {
-  background: var(--vp-c-brand-soft);
-  color: var(--sx-text);
-  font-weight: 500;
-}
-
-.grip {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  fill: var(--sx-text-3);
-}
-
-.eye {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin-left: auto;
-  fill: none;
-  stroke: var(--sx-text-3);
-  stroke-width: 1.3;
-}
-
 /* 介绍文字各行等长，避免末行只剩一两个字（宽屏下三行自然断开，不需要） */
 @media (max-width: 1100px) {
   .sx-lead {
@@ -371,35 +110,9 @@ import LsWindow from './LsWindow.vue'
   }
 }
 
-/* 平板：截图缩小后卡片显得大，只留「上传完成」一张，放在截图底边外，不压住工具栏和侧栏 */
-@media (max-width: 1023px) {
-  .f-upload {
-    top: auto;
-    right: 24px;
-    bottom: -32px;
-    width: 280px;
-  }
-
-  .f-format,
-  .f-editor {
-    display: none;
-  }
-}
-
-/* 手机：截图换成手机外框，卡片放不下，不显示 */
 @media (max-width: 760px) {
   .hero {
     padding-top: calc(var(--vp-nav-height) + 32px);
-  }
-
-  .float {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    animation: none;
   }
 }
 </style>
