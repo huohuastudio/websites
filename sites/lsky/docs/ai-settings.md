@@ -11,7 +11,7 @@ AI 功能使用站点自己配置的模型服务，费用由站点承担。在�
 | 驱动 | 接口地址 | API 密钥 |
 |---|---|---|
 | OpenAI 兼容接口 | 必填。可以从 OpenAI、Google Gemini、OpenRouter、DeepSeek、火山方舟、智谱 BigModel、硅基流动中选择，也可以填写其他兼容服务的地址 | 选填，本机的 Ollama 等服务可以不填 |
-| OpenAI | 选填，留空时使用官方地址。用于反向代理或中转服务 | 必填 |
+| OpenAI | 默认填入官方地址，使用反向代理或中转服务时修改。清空时同样使用官方地址 | 必填 |
 | Anthropic | 同上 | 必填 |
 | Google Gemini | 同上 | 必填 |
 | xAI | 同上 | 必填 |
