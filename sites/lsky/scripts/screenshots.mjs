@@ -125,6 +125,17 @@ const shots = {
     if (mobile) await scrollTo(page, page.getByRole('button', { name: '删除规则' }), 700 - 64)
   },
   appearance: (page) => open(page, '/settings/appearance'),
+  // 页面编辑器：左侧是版块列表，右侧是预览（站点自己的首页，在 iframe 中）。预览中的图片加载完再截
+  editor: async (page) => {
+    await open(page, '/admin/appearance')
+    const preview = page.frameLocator('iframe').first()
+    await preview.locator('h1').first().waitFor()
+    await page.waitForLoadState('networkidle')
+    await preview.locator('body').evaluate((body) =>
+      Promise.all([...body.ownerDocument.images].filter((img) => img.loading !== 'lazy' || img.getBoundingClientRect().top < innerHeight).map((img) => img.complete || new Promise((r) => (img.onload = img.onerror = r)))),
+    )
+    await page.waitForTimeout(800)
+  },
   users: (page) => open(page, '/admin/users'),
   // 各套餐都切到年付：年付的价格带限时活动价和剩余时间
   pricing: {

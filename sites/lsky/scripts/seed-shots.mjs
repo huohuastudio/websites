@@ -182,6 +182,9 @@ function metrics() {
       commerce_renewals: Math.max(0, Math.round(3 * grow * random(0.8, 1.2) - random(0, 1.5))),
       commerce_active_subscriptions: Math.round(90 + 430 * t ** 1.15),
       commerce_churned: Math.max(0, Math.round(random(-0.6, 1.6))),
+      traffic_bytes: Math.round(70 * grow * random(0.85, 1.15) * 1024 ** 3),
+      commerce_traffic_pack_orders: Math.max(0, Math.round(2.4 * grow * random(0.6, 1.4))),
+      commerce_traffic_pack_revenue: Math.max(0, Math.round(2.4 * grow * random(0.6, 1.4))) * 990,
     }
     for (const [key, value] of Object.entries(values)) rows.push(`(${date}, '${key}', ${value}, ${now})`)
   }

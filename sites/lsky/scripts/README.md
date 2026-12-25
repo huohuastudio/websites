@@ -24,7 +24,7 @@ python3 -I sites/lsky/scripts/fetch-photos.py <列出 commons.wikimedia.org/wiki
 1. 用 lsky-pro-next main 构建带 `license-testing` 特性的程序（`cargo build -p lsky --features license-testing`），复制出来运行，构建后再按普通方式构建一次，恢复主仓库中的程序
 2. 新建站点目录：复制 `app/.env.example` 为 `.env`，`APP_URL` 写 `http://lsky.localhost:<端口>`（回环地址不能激活），`key:generate`、`migrate --force`。启动时带 `LSKY_LICENSE_SERVER`、`LSKY_LICENSE_PUBLIC_KEY` 指向本机的授权中心替身（见 lsky-pro-next 的本机说明）
 3. 经安装向导的接口（`POST /api/v3/setup`，请求头 `X-Setup-Token` 为启动日志中的安装令牌）创建管理员 `admin`，站点名称用向导预填的 `Lsky Pro+`，不创建默认存储；再以管理员激活授权
-4. 用 lsky-pro-next 的 `scripts/demo/seed.mjs` 种入演示数据（图片目录用该仓库 `fetch-photos.py` 下载的照片）
+4. 用 lsky-pro-next 的 `scripts/demo/seed.mjs` 种入演示数据（图片目录用该仓库 `fetch-photos.py` 下载的照片）。3.1 起自定义页面的接口不再接受 `content`，脚本最后一步创建「关于演示站点」页面会返回 422：截图用的实例把这一行（`/admin/pages`）去掉后运行
 5. 补充截图用的数据：`LSKY_URL=… LSKY_DB=<站点目录>/data/database.sqlite node sites/lsky/scripts/seed-shots.mjs`（经接口，接口不能设定的直接改数据库，需要 `sqlite3`），记下输出的 `LSKY_ALBUM`、`LSKY_SHARE`。内容：
    - 12 个用户（中文名和英文名，邮箱 `@lsky.pro`），演示用户 `user` 改为 `liuzihao`，名称"刘子豪"；注册时间分散到过去两年，最近登录分散到最近十天
    - 处理规则「商品图」：缩放 1600、清除元数据、文字水印、输出 WebP
@@ -32,7 +32,7 @@ python3 -I sites/lsky/scripts/fetch-photos.py <列出 commons.wikimedia.org/wiki
    - 另外两位用户提交工单，管理员回复，其中一张三条对话、已关闭，时间错开
    - 用户为广场中的图片点赞
    - 管理员的相册「自然风光」建一个不设访问码的分享（演示数据中的分享带访问码）
-   - 看板的历史指标：到昨天为止两年每天的 `daily_metrics`（新增用户、上传数、存储、收入、付费、续费、订阅、流失），按逐步增长生成，按 12 个月看时环比约 50%～90%
+   - 看板的历史指标：到昨天为止两年每天的 `daily_metrics`（新增用户、上传数、存储、全站流量、收入、付费、续费、订阅、流失、流量包销量和收入），按逐步增长生成，按 12 个月看时环比约 50%～90%
 6. 每次截图前运行 `node sites/lsky/scripts/seed-shots.mjs --usage`（同样要 `LSKY_DB`）：写入各用户的已用容量（程序的定时校准会改回实际值），并把未读通知标为已读，否则顶栏的铃铛上有数字
 
 ## 截图
@@ -42,6 +42,6 @@ LSKY_URL=http://lsky.localhost:8770 LSKY_PASSWORD=… LSKY_ALBUM=… LSKY_SHARE=
   LSKY_UPLOAD_DIR=<含 light/ 和 dark/ 两组照片的目录> pnpm --filter ./sites/lsky shots [名称...]
 ```
 
-`LSKY_SIZES=mobile`（或 `desk`）只截一种尺寸。需要 `cwebp`。每张截图前检查页面文字，出现"测试""示例""演示"等字样时报错。上传队列截完后彻底删除上传的图片，浅色、深色两套的图库保持一致。设置 › API 页的界面文字含"配置示例"，不截。
+`LSKY_SIZES=mobile`（或 `desk`）只截一种尺寸。需要 `cwebp`。每张截图前检查页面文字，出现"测试""示例""演示"等字样时报错。上传队列截完后彻底删除上传的图片，浅色、深色两套的图库保持一致。设置 › API 页的界面文字含"配置示例"，不截。`editor` 是页面编辑器（管理 › 外观），窗口窄于 1024 像素时程序显示"请使用电脑编辑页面"，所以只有电脑尺寸，没有手机截图（`LSKY_SIZES=desk`）；截图脚本不检查预览 iframe 中的文字，要另行看图确认。
 
 清单中每张截图记有文件摘要 `v`，首页以 `?v=` 引用：lsky.pro 的 CDN 按地址长期缓存图片，重截后地址随之改变，不需要换文件名。截完构建站点，浅色、深色和手机宽度各看一遍。
