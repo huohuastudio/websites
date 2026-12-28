@@ -11,7 +11,7 @@ import LsWindow from './LsWindow.vue'
     <div class="sx-wrap head">
       <h1 class="sx-display sx-phrase sx-enter d1">自部署的图床程序</h1>
       <p class="sx-lead sx-enter d2">
-        上传图片，得到可以直接引用的链接，并对图片做整理、处理和分享。可以给自己和团队使用，也可以对外运营图床站点。程序是单个文件，下载后直接运行。
+        上传图片，得到可以直接引用的链接，并对图片做整理、处理和分享。可以给自己和团队使用，也可以对外运营图床站点。
       </p>
       <div class="sx-actions sx-enter d3">
         <a class="sx-btn primary" :href="BUY_URL">购买授权</a>
