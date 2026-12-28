@@ -2,7 +2,7 @@
 layout: home
 title: Lsky Pro+
 titleTemplate: 自部署的图床程序
-description: Lsky Pro+ 是自部署的图床程序，以一个程序文件部署在您自己的服务器上。提供上传和图库、相册与分享、图片处理规则、多种存储和 CDN、AI 标签和文字识别，以及注册、套餐支付、图片审核等对外运营图床站点需要的功能。
+description: Lsky Pro+ 是自行部署的图床程序，以单个程序文件运行。提供上传和图库、相册与分享、图片处理规则、多种存储和 CDN、AI 标签和文字识别，以及注册、套餐支付、图片审核等对外运营图床站点需要的功能。
 # 首页不套文档正文样式，版式由首页组件（.vitepress/theme/home/）负责
 markdownStyles: false
 
