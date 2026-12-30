@@ -23,7 +23,10 @@ export default defineSiteConfig({
     { text: blog.title, link: '/blog/', activeMatch: '^/blog/' },
     { text: '演示', link: 'https://demo.keepbay.app' },
   ],
-  socialLinks: [{ icon: 'github', link: 'https://github.com/huohuastudio/keepbay-releases' }],
+  socialLinks: [
+    { icon: 'github', link: 'https://github.com/huohuastudio/keepbay-releases' },
+    { icon: 'x', link: 'https://x.com/0xxbing' },
+  ],
   sidebar: {
     '/docs/': [
       {

@@ -21,7 +21,10 @@ export default defineSiteConfig({
     { text: '更新日志', link: `${RELEASES}/releases` },
     { text: '购买授权', link: 'https://huohuastudio.com/products/novaix#plans' },
   ],
-  socialLinks: [{ icon: 'github', link: RELEASES }],
+  socialLinks: [
+    { icon: 'github', link: RELEASES },
+    { icon: 'x', link: 'https://x.com/0xxbing' },
+  ],
   sidebar: {
     '/docs/': [
       {

@@ -55,7 +55,10 @@ export default defineSiteConfig({
       ],
     },
   },
-  socialLinks: [{ icon: 'github', link: 'https://github.com/huohuastudio/lsky-pro-releases' }],
+  socialLinks: [
+    { icon: 'github', link: 'https://github.com/huohuastudio/lsky-pro-releases' },
+    { icon: 'x', link: 'https://x.com/0xxbing' },
+  ],
   versions: {
     text: 'V3.x',
     current: { text: 'V3.x（当前）', link: DOCS_HOME },
