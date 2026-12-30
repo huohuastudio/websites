@@ -1,25 +1,25 @@
 <script setup lang="ts">
 import { BUY_URL, DEMO_URL } from './links'
 import LsWindow from './LsWindow.vue'
+import { useHomeText } from './text'
 
 // 首屏：静态，标题、一句介绍、两个按钮、一张完整界面的截图（图库的时间线视图），打开时依次淡入（共用的 .sx-enter）。
 // 浅灰底，与导航栏之间不留白：向上延伸到导航栏下面
+const t = useHomeText()
 </script>
 
 <template>
   <section class="hero sx-alt">
     <div class="sx-wrap head">
-      <h1 class="sx-display sx-phrase sx-enter d1">自部署的图床程序</h1>
-      <p class="sx-lead sx-enter d2">
-        上传图片，得到可以直接引用的链接，并对图片做整理、处理和分享。可以给自己和团队使用，也可以对外运营图床站点。
-      </p>
+      <h1 class="sx-display sx-phrase sx-enter d1">{{ t.hero.title }}</h1>
+      <p class="sx-lead sx-enter d2">{{ t.hero.lead }}</p>
       <div class="sx-actions sx-enter d3">
-        <a class="sx-btn primary" :href="BUY_URL">购买授权</a>
-        <a class="sx-btn ghost" :href="DEMO_URL">查看演示</a>
+        <a class="sx-btn primary" :href="BUY_URL">{{ t.buy }}</a>
+        <a class="sx-btn ghost" :href="DEMO_URL">{{ t.demo }}</a>
       </div>
     </div>
     <div class="sx-wrap shot sx-enter d4">
-      <LsWindow name="gallery" alt="Lsky Pro+ 的图库：图片按日期分组，排成时间线" priority />
+      <LsWindow name="gallery" :alt="t.hero.alt" priority />
     </div>
   </section>
 </template>

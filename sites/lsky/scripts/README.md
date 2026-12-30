@@ -44,4 +44,23 @@ LSKY_URL=http://lsky.localhost:8770 LSKY_PASSWORD=… LSKY_ALBUM=… LSKY_SHARE=
 
 `LSKY_SIZES=mobile`（或 `desk`）只截一种尺寸。需要 `cwebp`。每张截图前检查页面文字，出现"测试""示例""演示"等字样时报错。上传队列截完后彻底删除上传的图片，浅色、深色两套的图库保持一致。设置 › API 页的界面文字含"配置示例"，不截。`editor` 是页面编辑器（管理 › 外观），窗口窄于 1024 像素时程序显示"请使用电脑编辑页面"，所以只有电脑尺寸，没有手机截图（`LSKY_SIZES=desk`）；截图脚本不检查预览 iframe 中的文字，要另行看图确认。
 
+### 英文界面
+
+英文首页（`/en/`）用英文界面的截图，名称加 `-en`（清单中的 `gallery-en` 等，文件 `gallery-en-light.webp`、`gallery-en-mobile-dark.webp`），不覆盖中文版。清单中没有 `-en` 的那张时，英文首页用中文的截图。2026-12-30 的做法：
+
+1. 按上面的步骤准备一个新实例（不要用中文截图的实例，演示数据会被改成英文）
+2. 站点默认语言设为 English（`PUT /api/v3/settings/site`，`default_locale` 为 `en`），管理员的界面语言设为 English（`PUT /api/v3/me/preferences`，`appearance.locale` 为 `en`）。访客页面（分享页、定价页）按浏览器语言显示，脚本用 `en-US` 打开
+3. `LSKY_URL=… LSKY_DB=… node sites/lsky/scripts/seed-shots-en.mjs`：把截图中出现的演示数据（照片、相册、套餐、工单、处理规则、公告等）改为英文
+4. 上传队列中显示文件名：`LSKY_UPLOAD_DIR` 用另一份英文文件名的照片（浅色 `Beech and ferns.jpg`、`Spruce forest at Holma.jpg`、`Forest path along wall.jpg`，深色 `Bir-Hakeim bridge.jpg`、`Pont Royal and Musée d'Orsay.jpg`、`Chain Bridge at night.jpg`，按 `photo-sources.json` 后 6 张的原标题取名）
+5. 截图时加 `LSKY_LANG=en`；检查页面文字时禁用的是 demo、test、sample、example、lorem 这几个英文单词
+
+```sh
+LSKY_LANG=en LSKY_URL=http://lsky.localhost:8771 LSKY_PASSWORD=… LSKY_ALBUM=… LSKY_SHARE=… \
+  LSKY_UPLOAD_DIR=… pnpm --filter ./sites/lsky shots [名称...]
+```
+
+截完运行 `pnpm --filter ./sites/lsky og`，用英文的图库截图生成英文首页的分享图 `og-v3-en.png`（中文的 `og-v3.png` 一并重新生成，内容不变时不要提交）。
+
+## 缓存和检查
+
 清单中每张截图记有文件摘要 `v`，首页以 `?v=` 引用：lsky.pro 的 CDN 按地址长期缓存图片，重截后地址随之改变，不需要换文件名。截完构建站点，浅色、深色和手机宽度各看一遍。

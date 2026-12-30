@@ -1,26 +1,27 @@
 <script setup lang="ts">
-import type { LsPoint } from './LsFeature.vue'
+import { computed } from 'vue'
+import { useHomeText } from './text'
 
 // 部署：左边几条要点，右边首次部署的命令；两栏等高，终端面板拉伸到与要点列同高
-const steps = `$ cp .env.example .env
+const t = useHomeText()
+
+const steps = computed(() => `$ cp .env.example .env
 $ ./lsky key:generate
 $ ./lsky
-<span class="c"># 在另一个终端中创建管理员</span>
-$ ./lsky admin:create`
-
-defineProps<{ points: LsPoint[] }>()
+<span class="c">${t.value.deploy.comment}</span>
+$ ./lsky admin:create`)
 </script>
 
 <template>
   <section id="deploy" class="sx-sec">
     <div class="sx-wrap">
       <div class="sx-head center">
-        <h2 class="sx-title">部署</h2>
-        <p class="sx-lead">下载程序和配置文件，生成密钥后启动。首次启动时自动创建数据目录和数据库表。</p>
+        <h2 class="sx-title">{{ t.deploy.title }}</h2>
+        <p class="sx-lead">{{ t.deploy.lead }}</p>
       </div>
       <div class="ls-cols">
         <div class="list ls-list">
-          <div v-for="point in points" :key="point.title">
+          <div v-for="point in t.deploy.points" :key="point.title">
             <h3>{{ point.title }}</h3>
             <p v-html="point.text" />
           </div>

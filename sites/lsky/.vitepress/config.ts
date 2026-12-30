@@ -6,6 +6,9 @@ const FREE_V1 = '/docs/archive/free/v1/'
 const FREE_V2 = '/docs/archive/free/v2/'
 const PRO_V1 = '/docs/archive/enterprise/v1/'
 const PRO_V2 = '/docs/archive/enterprise/v2/'
+const BUY_URL = 'https://huohuastudio.com/products/lsky-pro#plans'
+const LICENSE_CENTER = 'https://huohuastudio.com/dashboard'
+const VERIFY_URL = 'https://huohuastudio.com/verify'
 
 export default defineSiteConfig({
   licenseUrl: 'https://huohuastudio.com/products/lsky-pro/license',
@@ -25,12 +28,33 @@ export default defineSiteConfig({
     {
       text: '授权',
       items: [
-        { text: '购买授权', link: 'https://huohuastudio.com/products/lsky-pro#plans' },
-        { text: '授权中心', link: 'https://huohuastudio.com/dashboard' },
-        { text: '正版查询', link: 'https://huohuastudio.com/verify' },
+        { text: '购买授权', link: BUY_URL },
+        { text: '授权中心', link: LICENSE_CENTER },
+        { text: '正版查询', link: VERIFY_URL },
       ],
     },
   ],
+  // 英文版只有首页（en/index.md，2026-12-30 用户定）。文档只有中文，导航中的文档入口注明
+  locales: {
+    en: {
+      lang: 'en',
+      title: 'Lsky Pro+',
+      description: 'Self-hosted image hosting',
+      ogImage: { src: '/og-v3-en.png', width: 1200, height: 630, alt: 'The Lsky Pro+ logo and “Self-hosted image hosting”, with a screenshot of the library on the right' },
+      nav: [
+        { text: 'Docs (Chinese)', link: DOCS_HOME },
+        { text: 'Pricing', link: '/en/#pricing' },
+        {
+          text: 'License',
+          items: [
+            { text: 'Buy a license', link: BUY_URL },
+            { text: 'License Center', link: LICENSE_CENTER },
+            { text: 'Verify a license', link: VERIFY_URL },
+          ],
+        },
+      ],
+    },
+  },
   socialLinks: [{ icon: 'github', link: 'https://github.com/huohuastudio/lsky-pro-releases' }],
   versions: {
     text: 'V3.x',

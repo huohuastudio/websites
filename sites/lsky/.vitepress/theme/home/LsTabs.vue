@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
-import type manifest from '../screenshots.json'
 import LsWindow from './LsWindow.vue'
-
-export interface LsTab {
-  label: string
-  /** 选中时截图上方的一句说明 */
-  text: string
-  shot: keyof typeof manifest
-  alt: string
-}
+import type { LsTab } from './text'
 
 // 分段切换：标题下一排按钮，每个按钮对应一句说明和一张完整界面的截图。
 // 桌面端点击切换，只显示选中的一张。触屏设备上各面板横排在一个横向滚动的容器中（CSS scroll-snap），
@@ -171,8 +163,10 @@ function onScroll() {
   }
 
   .tabs button {
+    overflow: hidden;
     padding: 8px 4px;
     font-size: 14px;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 }

@@ -8,135 +8,34 @@ import LsFacts from './LsFacts.vue'
 import LsFeature from './LsFeature.vue'
 import LsHero from './LsHero.vue'
 import LsTabs from './LsTabs.vue'
-import { BUY_URL, DEMO_URL, PRODUCT_URL } from './links'
+import { BUY_URL, DEMO_URL } from './links'
+import { useHomeText } from './text'
 
 // Lsky Pro+ 官网首页：各版块按顺序排列，白底和浅灰底交替，静态图文。
 // 只有首屏打开时依次淡入（LsHero 的 .sx-enter），其他版块滚动时直接显示，不做淡入（2026-12-24 用户定）。
-// 价格和常见问题的数据在 index.md 的 frontmatter 中；插槽 faq（常见问题下的文档链接）写在 index.md 中，构建时检查坏链
+// 中文首页（index.md）和英文首页（en/index.md）共用这套组件，各版块的文字按页面语言取自 text.ts；
+// 价格和常见问题的数据在各自 index.md 的 frontmatter 中；插槽 faq（常见问题下的文档链接）写在 index.md 中，构建时检查坏链
 const { frontmatter } = useData()
+const t = useHomeText()
 </script>
 
 <template>
   <div class="sx ls-home">
     <LsHero />
     <LsFacts />
-
-    <LsFeature
-      gray
-      title="上传，然后复制链接"
-      lead="拖拽、粘贴、选择文件或填写网址上传。一批图片上传完成后，按需要的格式复制这一批的链接。"
-      shot="queue"
-      alt="图库中的上传队列：三张图片已上传完成，每张都可以复制链接"
-      :points="[
-        { title: '上传', text: '大文件分片上传，网络中断后从断点继续。上传时可以按次选择存储和相册。' },
-        { title: '复制链接', text: 'URL、Markdown、HTML、BBCode，或按自己的模板生成，例如带尺寸和替代文字的 img 标签。' },
-        { title: '图库', text: '时间线和方格两种视图，按格式、标签、上传或拍摄日期筛选。删除的图片先进入最近删除。' },
-        { title: '搜索', text: '名称、描述、标签和图中的文字都可以搜索。相同或相似的图片在上传时提示。' },
-      ]"
-    />
-
-    <LsFeature
-      title="相册与分享"
-      lead="把图片整理进相册，或者设置规则自动归入。分享相册或选中的图片时，可以加访问码和有效期。"
-      shot="share"
-      alt="未登录的访客打开的分享页，按网格显示分享的照片"
-      :points="[
-        { title: '相册', text: '手动整理，也可以设为智能相册，按标签、格式、上传时间、拍摄时间或图片分类自动归入。' },
-        { title: '分享', text: '分享页不需要登录。分享撤销或过期后无法再打开，访问次数在分享列表中可以看到。' },
-        { title: '打包下载', text: '选中的图片或整个相册打包下载，完成后保留 24 小时。' },
-        { title: '图片广场', text: '开启后，用户可以把图片或相册公开到广场和个人主页，登录用户可以点赞，访客可以举报。' },
-      ]"
-    />
-
-    <LsFeature
-      gray
-      title="图片处理"
-      lead="每个存储可以选择一条处理规则，上传的图片按规则缩放、裁剪、加水印和转换格式。"
-      shot="rule"
-      alt="处理规则「商品图」：缩放、文字水印、清除元数据和输出格式四个步骤"
-      :points="[
-        { title: '处理规则', text: '缩放、裁剪、按 EXIF 方向自动旋转、文字或图片水印、输出格式和质量、清除 EXIF 和定位信息。' },
-        { title: '预设尺寸', text: '缩略图在上传时生成，其他尺寸在第一次访问时生成并保存，图片链接可以指定预设的尺寸。' },
-        { title: '格式', text: '上传 JPEG、PNG、WebP、AVIF、GIF、HEIC、BMP、TIFF、SVG、ICO，处理后输出 JPEG、PNG、WebP 或 AVIF。' },
-        { title: '替换与重新处理', text: '替换图片时链接不变。保留原图的存储，修改规则后可以重新处理已有的图片。' },
-      ]"
-    />
-
-    <LsCards
-      title="存储与分发"
-      lead="图片可以存在本地或对象存储中。一个站点可以同时使用多个存储，按角色组分配。"
-      :chips="['本地', 'Amazon S3 及兼容服务', '阿里云 OSS', '腾讯云 COS', '七牛云', '又拍云', '多吉云', 'SFTP', 'FTP', 'WebDAV']"
-      :cards="[
-        { title: '访问方式', text: '直链、由程序转发或签名链接。程序转发的图片可以设置防盗链，并按天统计请求数和流量。' },
-        { title: '分发域名和 CDN', text: '一个存储可以有多个访问地址，用户复制链接时选择。删除或替换图片后，通过 Cloudflare、阿里云、腾讯云、七牛云刷新 CDN 缓存。' },
-        { title: '存储迁移', text: '把一个存储的图片迁移到另一个存储，逐张复制、校验后切换，可以暂停和继续。' },
-        { title: '数据库备份', text: '按计划备份数据库，保存到数据目录或非直链的存储，保留最近若干份。' },
-      ]"
-    />
-
-    <LsCards
-      gray
-      title="AI"
-      lead="连接 OpenAI 兼容接口，或 OpenAI、Anthropic、Google Gemini、xAI 的原生接口。每种功能分别选择模型和开关，使用次数按角色组限定。"
-      :cards="[
-        { title: '标签和描述', text: '生成标签和图片描述，确认后写入。描述可以作为替代文字。' },
-        { title: '文件名', text: '按内容生成有意义的名称，替代 IMG_1234、截屏这类文件名。' },
-        { title: '文字识别', text: '识别图中的文字，可以复制，也可以被搜索到。截图中有手机号、密钥一类的信息时提示。' },
-        { title: '图片分类', text: '分为截图、文档、照片、插画等类别，可以作为智能相册的条件。' },
-        { title: '润色和去背景', text: '结果另存为新图片，不覆盖原图，并标记为 AI 生成。' },
-        { title: '对话式管理', text: '用自然语言整理图片，例如把上周的截图放进工作相册。执行前列出要做的操作，由您确认。' },
-      ]"
-    />
-
-    <LsFeature
-      title="对外运营图床站点"
-      lead="开放注册后，用户按角色组获得容量和上传限制，也可以购买套餐。自用的站点不开启注册和支付即可。"
-      shot="pricing"
-      alt="站点的公开定价页：两个会员套餐的年付价格，其中一个显示活动价和剩余时间"
-      :points="[
-        { title: '注册与安全', text: '邮箱或手机验证码注册，人机验证，两步验证和通行密钥，GitHub、Google 和彩虹聚合登录。' },
-        { title: '角色组', text: '按角色组设定容量、单文件大小、每日上传数，以及可用的存储和分发域名。' },
-        { title: '套餐与订阅', text: '会员套餐和容量包按时长定价。升级按剩余金额折算，支持首购价、活动价和免费试用。' },
-        { title: '支付和优惠', text: '支付宝、微信支付、银联、易支付、Stripe、PayPal。优惠券、兑换码和邀请奖励，订单可以退款和打印收据。' },
-      ]"
-    />
-
-    <LsTabs
-      gray
-      title="审核与运营"
-      lead="上传的图片可以交给阿里云、腾讯云、百度、自建的 NsfwJS 等审核服务或大模型审核，按角色组或存储选择方式。屏蔽的图片记入感知哈希黑名单，相似的图片再次上传时直接拒绝。"
-      :tabs="[
-        { label: '运营看板', shot: 'overview', alt: '运营看板：待处理事项，以及近 12 个月的新增用户、收入、订阅等指标', text: '待审核图片、待回复工单、待处理举报一目了然。新增用户、上传数、存储用量、收入、付费用户、续费和流失订阅，按 7 天到 12 个月查看。' },
-        { label: '用户', shot: 'users', alt: '管理端的用户列表：用户名、角色组、容量和状态', text: '按角色组和状态筛选用户，调整容量，封禁用户和 IP。客服可以以用户的身份登录排查问题，期间的操作记入审计日志。' },
-        { label: '工单', shot: 'tickets', alt: '管理端的工单详情：用户与客服的对话记录', text: '用户在控制台提交工单，访客通过举报反馈侵权和违规内容。公告、群发和通知模板也在管理中维护。' },
-      ]"
-    />
-
+    <LsFeature gray shot="queue" v-bind="t.upload" />
+    <LsFeature shot="share" v-bind="t.share" />
+    <LsFeature gray shot="rule" v-bind="t.rule" />
+    <LsCards v-bind="t.storage" />
+    <LsCards gray v-bind="t.ai" />
+    <LsFeature shot="pricing" v-bind="t.operate" />
+    <LsTabs gray v-bind="t.moderation" />
     <LsApi />
+    <LsTabs gray v-bind="t.ui" />
+    <LsDeploy />
 
-    <LsTabs
-      gray
-      title="界面一览"
-      lead="管理员用编辑器调整站点的页面，每个用户可以按自己的习惯设置浅色或深色外观、主题色、字号和密度。"
-      :tabs="[
-        { label: '页面编辑', shot: 'editor', alt: '页面编辑器：左侧是首页的版块列表，右侧是首页的预览', text: '首页、定价页和自定义页面由版块组成，管理员可以添加、隐藏版块，调整顺序和样式，不需要修改代码。预览显示发布后的样子，发布前可以先保存草稿，发布后可以回滚。编辑器需要在电脑浏览器中使用。' },
-        { label: '查看器', shot: 'viewer', alt: '图片查看器：大图，宽屏下右侧是信息栏', text: '查看器中显示图片的尺寸、格式、拍摄信息和链接，可以编辑名称、描述和标签。' },
-        { label: '相册', shot: 'album', alt: '相册「自然风光」中的照片', text: '相册中的图片按网格排列，可以设置封面，分享整个相册。' },
-        { label: '图片广场', shot: 'explore', alt: '图片广场：按最新、热门、精选浏览公开的图片', text: '公开的图片按最新、热门和精选浏览，按标签筛选。' },
-        { label: '外观设置', shot: 'appearance', alt: '个人设置中的外观页：浅色或深色、主题色、字号和密度', text: '每个用户可以选择浅色或深色、主题色、字号和密度。存储、处理规则、AI、支付等系统设置也在「设置」中。' },
-      ]"
-    />
-
-    <LsDeploy
-      :points="[
-        { title: '一个程序文件', text: '界面和图片编解码库都已编译在内，不需要 PHP、单独的 Web 服务器或图片处理扩展。' },
-        { title: '数据库', text: '默认使用 SQLite，不需要另外安装。用户量大或多台服务器时，可以使用 MySQL、MariaDB 或 PostgreSQL。' },
-        { title: '运行环境', text: 'x86_64 或 arm64 的 Linux。由 Nginx、Caddy 等反向代理提供 HTTPS。服务器安装 heif-dec 后可以处理 HEIC 图片，没有时原样保存。' },
-      ]"
-    />
-
-    <SxPlans lead="只有一个版本，包含全部功能。一次付费，永久使用，之后的版本免费升级。" :plans="frontmatter.plans">
-      <p>授权为数字商品，付款后即交付，不支持退款。购买和管理授权在<a :href="PRODUCT_URL">授权中心</a>。</p>
+    <SxPlans :lead="t.pricing.lead" :plans="frontmatter.plans">
+      <p v-html="t.pricing.note" />
     </SxPlans>
 
     <SxFaq :items="frontmatter.faq">
@@ -144,14 +43,14 @@ const { frontmatter } = useData()
     </SxFaq>
 
     <SxCta
-      title="开始使用 Lsky Pro+"
-      lead="购买授权后，下载程序并按文档完成部署。"
+      :title="t.cta.title"
+      :lead="t.cta.lead"
       :actions="[
-        { text: '购买授权', link: BUY_URL },
-        { text: '查看演示', link: DEMO_URL, theme: 'alt' },
+        { text: t.buy, link: BUY_URL },
+        { text: t.demo, link: DEMO_URL, theme: 'alt' },
       ]"
     >
-      <p><span>截图中的照片来自<a href="https://commons.wikimedia.org/">维基共享资源</a>，以 CC0 授权发布。</span></p>
+      <p><span v-html="t.cta.credit" /></p>
     </SxCta>
   </div>
 </template>

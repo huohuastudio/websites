@@ -8,6 +8,15 @@
     },
     "v": "2dab9e7f"
   },
+  "album-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "46997fae",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
+  },
   "appearance": {
     "width": 2880,
     "height": 1800,
@@ -17,10 +26,24 @@
     },
     "v": "95b9a8e8"
   },
+  "appearance-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "095ab125",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
+  },
   "editor": {
     "width": 2880,
     "height": 1800,
     "v": "2eb25ecc"
+  },
+  "editor-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "06c2d6a5"
   },
   "explore": {
     "width": 2880,
@@ -31,6 +54,15 @@
     },
     "v": "0ed38536"
   },
+  "explore-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "051dfdaa",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
+  },
   "gallery": {
     "width": 2880,
     "height": 1800,
@@ -39,6 +71,15 @@
       "height": 2100
     },
     "v": "423385b8"
+  },
+  "gallery-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "61df16b7",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
   },
   "overview": {
     "width": 2880,
@@ -49,6 +90,15 @@
     },
     "v": "6618f52a"
   },
+  "overview-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "1b79d42f",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
+  },
   "pricing": {
     "width": 2880,
     "height": 1800,
@@ -57,6 +107,15 @@
       "height": 2100
     },
     "v": "0302b8f1"
+  },
+  "pricing-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "1701c70a",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
   },
   "queue": {
     "width": 2880,
@@ -67,6 +126,15 @@
     },
     "v": "b4251340"
   },
+  "queue-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "b9fd4185",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
+  },
   "rule": {
     "width": 2880,
     "height": 1800,
@@ -75,6 +143,15 @@
       "height": 2100
     },
     "v": "4d39121b"
+  },
+  "rule-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "4857061c",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
   },
   "share": {
     "width": 2880,
@@ -85,6 +162,15 @@
     },
     "v": "b30abefc"
   },
+  "share-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "606ced3d",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
+  },
   "tickets": {
     "width": 2880,
     "height": 1800,
@@ -93,6 +179,15 @@
       "height": 2100
     },
     "v": "4b03a338"
+  },
+  "tickets-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "809937b3",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
   },
   "users": {
     "width": 2880,
@@ -103,6 +198,15 @@
     },
     "v": "b0807562"
   },
+  "users-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "90196f65",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
+  },
   "viewer": {
     "width": 2880,
     "height": 1800,
@@ -111,5 +215,14 @@
       "height": 2100
     },
     "v": "62839416"
+  },
+  "viewer-en": {
+    "width": 2880,
+    "height": 1800,
+    "v": "fe219899",
+    "mobile": {
+      "width": 1170,
+      "height": 2100
+    }
   }
 }

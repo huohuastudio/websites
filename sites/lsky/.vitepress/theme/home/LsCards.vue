@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LsPoint } from './LsFeature.vue'
+import type { LsPoint } from './text'
 
 // 文字卡片版块：标题和说明，可选的一排名称标签（如支持的存储），下面是若干张卡片
 defineProps<{ title: string; lead: string; gray?: boolean; chips?: string[]; cards: LsPoint[] }>()

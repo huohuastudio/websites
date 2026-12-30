@@ -1,17 +1,14 @@
 <script setup lang="ts">
+import { useHomeText } from './text'
+
 // 首屏下方的几项数字：部署和接入范围一眼可见
-const facts = [
-  { value: '1', unit: '个程序文件', text: '界面和图片编解码库已编译在内' },
-  { value: '3', unit: '种数据库', text: 'SQLite、MySQL 或 MariaDB、PostgreSQL' },
-  { value: '10', unit: '种存储', text: '本地、对象存储、SFTP、FTP、WebDAV' },
-  { value: '6', unit: '种支付渠道', text: '支付宝、微信支付、银联、易\u2060支\u2060付、Stripe、PayPal' },
-]
+const t = useHomeText()
 </script>
 
 <template>
   <section class="sx-sec facts">
     <div class="sx-wrap grid">
-      <div v-for="fact in facts" :key="fact.unit">
+      <div v-for="fact in t.facts" :key="fact.unit">
         <div class="value">{{ fact.value }}<span>{{ fact.unit }}</span></div>
         <p>{{ fact.text }}</p>
       </div>
@@ -41,6 +38,12 @@ const facts = [
   margin-left: 6px;
   font-size: 20px;
   letter-spacing: 0;
+}
+
+/* 英文的单位较长（storage types），窄屏放不下时整个换到数字下面一行，不在单位中间断开 */
+.value span:lang(en) {
+  display: inline-block;
+  line-height: 1.3;
 }
 
 p {

@@ -24,8 +24,13 @@ export interface AppInfo {
 
 interface Context {
   hostname: string
+  /** 页面所在语言的站点名称和介绍 */
   title: string
   description: string
+  /** 页面的语言，如 zh-Hans、en */
+  lang: string
+  /** 页面所在语言的首页地址：中文为 /，其他语言如 /en/ */
+  home: string
   /** 分享图的完整地址 */
   image?: string
   app?: AppInfo
@@ -106,7 +111,7 @@ function breadcrumbList(ctx: Context, crumbs: { name: string; path: string }[]) 
 function breadcrumb(ctx: Context, page: Page) {
   const trail = trailOf(sidebarOf(ctx.sidebar, page.path), page.path)
   if (!trail.length) return
-  const crumbs = [{ name: ctx.title, path: '/' }]
+  const crumbs = [{ name: ctx.title, path: ctx.home }]
   for (const group of trail.slice(0, -1)) {
     const link = firstLink(group)
     if (link && link !== page.path && group.text) crumbs.push({ name: stripTags(group.text), path: link })
@@ -127,13 +132,13 @@ function blogPosting(ctx: Context, blog: BlogConfig, page: Page, org: { '@id': s
       datePublished: dateOf(page.frontmatter.date),
       url,
       mainEntityOfPage: url,
-      inLanguage: 'zh-Hans',
+      inLanguage: ctx.lang,
       image: ctx.image,
       author: author && !author.organization ? { '@type': 'Person', name: author.name, url: author.link ?? (author.github && githubUrl(author.github)) } : org,
       publisher: org,
     },
     breadcrumbList(ctx, [
-      { name: ctx.title, path: '/' },
+      { name: ctx.title, path: ctx.home },
       { name: blog.title, path: BLOG_PATH },
       { name: page.title, path: page.path },
     ]),
@@ -146,22 +151,23 @@ function blogPosting(ctx: Context, blog: BlogConfig, page: Page, org: { '@id': s
  * 文档页另有面包屑（BreadcrumbList，按侧栏分组）
  */
 export function structuredData(ctx: Context, page: Page): string {
-  const { hostname, title } = ctx
+  const { hostname, title, home } = ctx
   const org = { '@id': `${hostname}/#organization` }
+  // 每种语言一个 WebSite：地址是这种语言的首页
   const graph: Record<string, unknown>[] = [
     { '@type': 'Organization', ...org, name: 'Spark Studio' },
     {
       '@type': 'WebSite',
-      '@id': `${hostname}/#website`,
-      url: hostname + '/',
+      '@id': `${hostname}${home}#website`,
+      url: hostname + home,
       name: title,
       description: ctx.description,
-      inLanguage: 'zh-Hans',
+      inLanguage: ctx.lang,
       publisher: org,
     },
   ]
 
-  if (page.path === '/') {
+  if (page.path === home) {
     const { plans = [], faq = [] } = page.frontmatter as { plans?: Plan[]; faq?: Faq[] }
     if (ctx.app) {
       const list = offers(plans)
@@ -169,7 +175,8 @@ export function structuredData(ctx: Context, page: Page): string {
         '@type': 'SoftwareApplication',
         name: title,
         description: page.description,
-        url: hostname + '/',
+        url: hostname + home,
+        inLanguage: ctx.lang,
         applicationCategory: ctx.app.category,
         operatingSystem: ctx.app.os,
         image: ctx.image,

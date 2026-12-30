@@ -156,6 +156,22 @@ Lsky Pro+ 新版（Rust 重写，¥299.99，一次付费、永久使用）的官
 |---|---|---|
 | LN1 | 文档和首页迁入、2.x 文档归档和跳转；首屏改为截图和照片的瀑布流，并排卡片等高 | 已上线 |
 
+## Lsky 英文首页和语言提示（lsky-en 分支，2026-12-30 用户定）
+
+只做首页的英文版，路径 `/en/`，中文仍在根路径，现有地址不变。文档只有中文。在 `lsky-en` 分支完成，由协调给用户看过预览后再合并。
+
+- **多语言配置（共用主题）**：站点配置传 `locales`（键是路径前缀，如 `en`，写 `lang`、`title`、`description`、`nav`，可选 `ogImage`），生成 VitePress 的 locales，导航出现语言菜单。共用主题的界面文字（页脚的许可协议、搜索、本页目录、404、外观按钮，以及 SxPlans、SxFaq 的标题）按页面语言取自 `packages/theme/i18n.ts`，目前有中文和英文。语言菜单切换到目标语言的首页（`i18nRouting: false`），因为其他语言没有文档页。没有传 `locales` 的站点不变
+- **站内搜索**：非中文页面隐藏搜索按钮（base.css）。其他语言只有首页，按语言分开的索引中搜不到文档
+- **语言提示（LangPrompt）**：浏览器语言与页面语言不同、且这个页面有该语言版本时，右下角显示一张小卡片，用目标语言写（中文首页对英文浏览器显示 "This page is available in English." 和切换按钮）。语言按主语言比较（en-GB 算英文、zh-TW 算中文）。不自动消失：带按钮的提示定时消失，读得慢的访客来不及操作。关闭、点切换或经语言菜单换了语言后记在 localStorage（`vitepress-lang-prompt`），以后不再提示。嵌入模式和存储不可用时不提示。样式用默认主题的变量，层级低于导航栏，窄屏贴底边、两侧留 12px，减少动态效果时不做动画
+- **SEO**：页面的对应版本按文件是否存在判断（`en/index.md` 对 `index.md`），互相加 hreflang 备用链接，x-default 指向中文版，同时写进 frontmatter 的 `alternates` 供语言提示使用。sitemap 由 VitePress 按 locales 生成，含 `/en/` 和备用链接。og:locale、og:image 改为每页输出（英文首页用 `og-v3-en.png`）。结构化数据按页面语言输出：英文首页的 WebSite、SoftwareApplication 用英文和 `inLanguage: en`，报价取英文 frontmatter 的价格（¥299.99，CNY），常见问题为英文
+- **首页组件**：中文、英文首页共用 LsHome 等组件，各版块的文字集中在 `home/text.ts`（中文从组件中原样移入），按页面语言取值；价格和常见问题在各自 `index.md` 的 frontmatter 中。英文按中文的意思撰写，术语与程序英文界面一致（Library、Explore、Recently deleted、User groups、Processing rules）。导航和正文中的文档入口注明是中文（"Docs (Chinese)"）
+- **英文截图**：13 张截图另截一套英文界面（`<名称>-en`，浅深、宽屏和手机），不覆盖中文版；LsShot 在英文页面优先用 `-en`，清单中没有时用中文的。截图实例是新建的（8771，用完结束），站点默认语言和管理员的界面语言设为 English，演示数据用新写的 `scripts/seed-shots-en.mjs` 改为英文（照片、相册、套餐、工单、处理规则、公告、用户显示名称等），上传队列用英文文件名的照片。`screenshots.mjs` 加 `LSKY_LANG=en`：按界面文字定位的地方按语言取值，禁用词检查改查 demo、test、sample、example、lorem；文件摘要改为只认这张截图自己的文件（原来按前缀匹配会把 `gallery-en-*` 算进 `gallery`）。做法见 `sites/lsky/scripts/README.md`
+- **窄屏**：英文较长，数字版块的单位放不下时整个换到下一行；「界面一览」的英文标签取短词（Editor、Viewer、Albums、Explore、Display），分段控件的按钮放不下时显示省略号
+
+| 批次 | 内容 | 状态 |
+|---|---|---|
+| LE1 | 英文首页、语言菜单和提示、hreflang 和英文结构化数据、英文截图 | 待用户看预览 |
+
 ## W10 Keepbay 首页改用真实截图和动效（2026-11-15 用户定）
 
 用户觉得首页没有动效、示意图仿照程序界面画得不像。改为（取代 W6 中"内测期不放真实截图，示意图用 HTML/CSS 画"和 Keepbay 一节"不放界面截图"）：

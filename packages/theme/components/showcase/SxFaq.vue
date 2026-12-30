@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useData } from 'vitepress'
+import { computed } from 'vue'
+import { uiText } from '../../i18n.ts'
+
 export interface SxFaqItem {
   q: string
   /** 回答，允许站内维护的 HTML（如链接） */
@@ -7,13 +11,16 @@ export interface SxFaqItem {
 
 // 常见问题：左边标题和说明（header 插槽），右边每题一个可展开的 details
 defineProps<{ items: SxFaqItem[] }>()
+
+const { lang } = useData()
+const title = computed(() => uiText(lang.value).faq)
 </script>
 
 <template>
   <section id="faq" class="sx-sec">
     <div class="sx-wrap faq">
       <div>
-        <h2 class="sx-title">常见问题</h2>
+        <h2 class="sx-title">{{ title }}</h2>
         <div v-if="$slots.header" class="header"><slot name="header" /></div>
       </div>
       <div>

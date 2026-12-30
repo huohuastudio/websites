@@ -6,14 +6,18 @@ import type { ThemeConfig } from '../config'
 import BlogPostFooter from '../blog/BlogPostFooter.vue'
 import BlogPostHeader from '../blog/BlogPostHeader.vue'
 import BlogPostSide from '../blog/BlogPostSide.vue'
+import LangPrompt from './LangPrompt.vue'
 import { postSlug } from '../blog/shared.ts'
 
 const { Layout } = DefaultTheme
-const { isDark, theme, page } = useData<ThemeConfig>()
+const { isDark, theme, page, site } = useData<ThemeConfig>()
 const route = useRoute()
 
 // 博客文章（blog/<slug>.md）：正文上方是标题通栏，左侧是作者和前后文章，窄屏时前后文章移到正文下方
 const isPost = computed(() => !!theme.value.blog && !!postSlug(page.value.relativePath))
+
+// 站点配置了多种语言时才有语言提示
+const multilingual = computed(() => Object.keys(site.value.locales).length > 1)
 
 // 旧版本的页面：顶部提示并链到当前版本
 const archivedVersion = computed(() =>
@@ -106,6 +110,9 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
     </template>
     <template #doc-after>
       <BlogPostFooter v-if="isPost" />
+    </template>
+    <template #layout-bottom>
+      <LangPrompt v-if="multilingual" />
     </template>
   </Layout>
 </template>

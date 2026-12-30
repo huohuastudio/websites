@@ -136,3 +136,8 @@ ul.VPDocOutlineItem .outline-link {
   white-space: normal;
   overflow: visible;
 }
+
+/* 站内搜索只在中文页面显示：其他语言目前只有首页，搜索只能搜到同语言的页面，搜不到文档 */
+html:not(:lang(zh)) .VPNavBarSearch {
+  display: none;
+}

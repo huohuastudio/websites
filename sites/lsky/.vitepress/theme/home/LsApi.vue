@@ -1,40 +1,44 @@
 <script setup lang="ts">
-// API 与 MCP：两张卡片，各带一个 macOS 终端样式的代码面板
-const upload = `$ curl https://<站点地址>/api/v3/photos \\
-    -H "Authorization: Bearer <API Token>" \\
-    -F "file=@screenshot.png"`
+import { computed } from 'vue'
+import { useHomeText } from './text'
 
-const mcp = `{
+// API 与 MCP：两张卡片，各带一个 macOS 终端样式的代码面板
+const t = useHomeText()
+
+const upload = computed(() => `$ curl https://${t.value.api.site}/api/v3/photos \\
+    -H "Authorization: Bearer ${t.value.api.token}" \\
+    -F "file=@screenshot.png"`)
+
+const mcp = computed(() => `{
   "mcpServers": {
     "lsky": {
       "type": "http",
-      "url": "https://<站点地址>/mcp",
-      "headers": { "Authorization": "Bearer <API Token>" }
+      "url": "https://${t.value.api.site}/mcp",
+      "headers": { "Authorization": "Bearer ${t.value.api.token}" }
     }
   }
-}`
+}`)
 </script>
 
 <template>
   <section class="sx-sec">
     <div class="sx-wrap">
       <div class="sx-head center">
-        <h2 class="sx-title">API 与 MCP</h2>
-        <p class="sx-lead">脚本、上传工具和 AI 代理都通过 API Token 访问图床，每个 Token 只能使用创建时选择的权限。</p>
+        <h2 class="sx-title">{{ t.api.title }}</h2>
+        <p class="sx-lead">{{ t.api.lead }}</p>
       </div>
       <div class="ls-cols cards">
         <div class="ls-card">
-          <h3>接口和上传工具</h3>
+          <h3>{{ t.api.upload.title }}</h3>
           <div>
-            <p>接口文档在「设置 › API」中查看，也可以下载 OpenAPI 文件导入调试工具。ShareX、PicGo、uPic、Flameshot 的配置文件可以直接下载。</p>
-            <p>旧版的 V1 接口保持兼容，按旧版接口编写的上传工具和脚本，换成 V3 的 Token 即可使用。</p>
+            <p v-for="text in t.api.upload.text" :key="text">{{ text }}</p>
           </div>
           <pre class="sx-term" data-title="server — curl">{{ upload }}</pre>
         </div>
         <div class="ls-card">
-          <h3>MCP 服务</h3>
+          <h3>{{ t.api.mcp.title }}</h3>
           <div>
-            <p>程序内置 MCP 端点。AI 代理可以上传图片（文件或网址）、搜索图片、获取链接、把图片加入相册。可用的工具取决于 Token 的权限。</p>
+            <p v-for="text in t.api.mcp.text" :key="text">{{ text }}</p>
           </div>
           <pre class="sx-term" data-title="mcp.json">{{ mcp }}</pre>
         </div>

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,6 +6,7 @@ import { defineConfigWithTheme, type DefaultTheme, type HeadConfig } from 'vitep
 import { blogPageData, writeBlogFiles } from './blog/build.ts'
 import { blogMarkdown, KEEP_POST_TITLE } from './blog/markdown.ts'
 import { FEED_PATH, type BlogConfig } from './blog/shared.ts'
+import { uiText, type UiText } from './i18n.ts'
 import { mermaidMarkdown } from './mermaid-markdown.ts'
 import { structuredData, type AppInfo } from './structured-data.ts'
 import { summaryOf } from './summary.ts'
@@ -30,6 +31,27 @@ export interface ThemeConfig extends DefaultTheme.Config {
   blog?: BlogConfig
 }
 
+type OgImage = { src: string; width: number; height: number; alt: string }
+
+/** 另一种语言的页面：放在站点的 <键>/ 目录中（如 en/index.md → /en/），中文仍在根路径 */
+export interface LocaleOptions {
+  /** 页面的 lang，如 en；共用主题的界面文字按它取（见 i18n.ts） */
+  lang: string
+  title: string
+  description: string
+  /** 这种语言的导航；不写时没有导航链接 */
+  nav?: DefaultTheme.NavItem[]
+  /** 这种语言页面的分享预览图，不写时用站点的 ogImage */
+  ogImage?: OgImage
+}
+
+/** 页面在各语言中的版本，写在 frontmatter 的 alternates 中，供语言提示（LangPrompt）使用 */
+export interface Alternate {
+  lang: string
+  /** 站内地址，如 /en/ */
+  link: string
+}
+
 export interface SiteOptions {
   /** 站点地址，不带结尾斜杠，如 https://example.com */
   hostname: string
@@ -40,7 +62,7 @@ export interface SiteOptions {
   /** public 下的标识文件，如 /logo.svg */
   logo: string
   /** 分享预览图：src 为 public 下的文件（如 /og.png），宽高与文件一致，alt 描述图片内容 */
-  ogImage?: { src: string; width: number; height: number; alt: string }
+  ogImage?: OgImage
   /** 首页结构化数据（SoftwareApplication）中的软件类别和运行系统，不传时首页不生成这一项 */
   app?: AppInfo
   /** 搜索引擎的关键词，页面 frontmatter 中的 keywords 优先 */
@@ -63,7 +85,15 @@ export interface SiteOptions {
    * 列表页 blog/index.md 和分类页 blog/category/[category].md 由站点提供，正文用 <BlogIndex />
    */
   blog?: BlogConfig
+  /**
+   * 其他语言（键是路径前缀，如 en）。配置后导航中出现语言菜单，切换时到目标语言的首页；
+   * 有对应版本的页面互相加 hreflang 备用链接，浏览器语言不同的访客看到切换提示（LangPrompt）
+   */
+  locales?: Record<string, LocaleOptions>
 }
+
+/** 根路径（中文）的 lang */
+const ROOT_LANG = 'zh-Hans'
 
 /** 分享标题，照搬 VitePress 生成 <title> 的规则（createTitle）：页面的 titleTemplate 优先，否则为"页面标题 | 站点名" */
 function shareTitle(pageTitle: string, template: string | boolean | undefined, siteTitle: string): string {
@@ -83,8 +113,7 @@ function pagePath(relativePath: string): string {
 }
 
 export function defineSiteConfig(options: SiteOptions) {
-  const { hostname, title, description, dir, logo, ogImage, app, sidebar, keywords, analyticsToken, googleAnalyticsId, versions, mermaid, licenseUrl, blog } = options
-  const image = ogImage && hostname + ogImage.src
+  const { hostname, title, description, dir, logo, ogImage, app, sidebar, keywords, analyticsToken, googleAnalyticsId, versions, mermaid, licenseUrl, blog, locales = {} } = options
   const year = new Date().getFullYear()
   // head 中写了 robots noindex 的页面（如跳转页），不进 sitemap。
   // 由 transformPageData 收集，生成 sitemap 时读取：构建时所有页面先渲染完才生成 sitemap
@@ -95,10 +124,52 @@ export function defineSiteConfig(options: SiteOptions) {
     nav.push({ text: versions.text, items: [versions.current, ...versions.archived] })
   }
 
+  // 各语言的页面目录：根路径为空，其他语言为 <键>/
+  const localeDirs = [{ key: 'root', dir: '', lang: ROOT_LANG }, ...Object.entries(locales).map(([key, l]) => ({ key, dir: `${key}/`, lang: l.lang }))]
+  const localeOf = (relativePath: string) => localeDirs.find((l) => l.dir && relativePath.startsWith(l.dir)) ?? localeDirs[0]
+
+  // 随语言变化的主题配置。各语言的 themeConfig 与根的合并（对象逐层合并，数组整个替换）
+  const localeTheme = (text: UiText) => ({
+    footer: {
+      message: licenseUrl ? `<a href="${licenseUrl}" target="_blank" rel="noopener">${text.license}</a>` : undefined,
+      copyright: `© 2018-${year} Spark Studio`,
+    },
+    editLink: { pattern: `${REPO}/edit/main/${dir}/:path`, text: text.editLink },
+    lastUpdated: { text: text.lastUpdated, formatOptions: { dateStyle: 'medium' as const } },
+    docFooter: text.docFooter,
+    outline: { level: [2, 3] as [number, number], label: text.outline },
+    notFound: text.notFound,
+    langMenuLabel: text.langMenuLabel,
+    returnToTopLabel: text.returnToTopLabel,
+    sidebarMenuLabel: text.sidebarMenuLabel,
+    darkModeSwitchLabel: text.darkModeSwitchLabel,
+    lightModeSwitchTitle: text.lightModeSwitchTitle,
+    darkModeSwitchTitle: text.darkModeSwitchTitle,
+    skipToContentLabel: text.skipToContentLabel,
+  })
+
   return defineConfigWithTheme<ThemeConfig>({
-    lang: 'zh-Hans',
+    lang: ROOT_LANG,
     title,
     description,
+    locales: localeDirs.length > 1
+      ? {
+          root: { label: uiText(ROOT_LANG).label, lang: ROOT_LANG },
+          ...Object.fromEntries(
+            Object.entries(locales).map(([key, l]) => [
+              key,
+              {
+                label: uiText(l.lang).label,
+                lang: l.lang,
+                link: `/${key}/`,
+                title: l.title,
+                description: l.description,
+                themeConfig: { ...localeTheme(uiText(l.lang)), nav: l.nav ?? [] },
+              },
+            ]),
+          ),
+        }
+      : undefined,
     cleanUrls: true,
     // 站点的 scripts/ 放截图等工具脚本和说明，其中的 .md 不生成页面
     srcExclude: ['scripts/**'],
@@ -140,15 +211,6 @@ export function defineSiteConfig(options: SiteOptions) {
       ['link', { rel: 'icon', href: logo }],
       ['meta', { property: 'og:type', content: 'website' }],
       ['meta', { property: 'og:site_name', content: title }],
-      ['meta', { property: 'og:locale', content: 'zh_CN' }],
-      ...(ogImage
-        ? ([
-            ['meta', { property: 'og:image', content: hostname + ogImage.src }],
-            ['meta', { property: 'og:image:width', content: String(ogImage.width) }],
-            ['meta', { property: 'og:image:height', content: String(ogImage.height) }],
-            ['meta', { property: 'og:image:alt', content: ogImage.alt }],
-          ] satisfies HeadConfig[])
-        : []),
       ...(blog
         ? ([['link', { rel: 'alternate', type: 'application/rss+xml', title: `${title} ${blog.title}`, href: FEED_PATH }]] satisfies HeadConfig[])
         : []),
@@ -162,9 +224,19 @@ export function defineSiteConfig(options: SiteOptions) {
       const blogTags = blog ? blogPageData(pageData, blog, siteConfig.srcDir) : []
       const path = pagePath(pageData.relativePath)
       const url = hostname + path
-      const pageTitle = shareTitle(pageData.title || title, pageData.titleTemplate ?? pageData.frontmatter.titleTemplate, title)
+      const locale = localeOf(pageData.relativePath)
+      const site = locale.key === 'root' ? { title, description, ogImage } : { ogImage, ...locales[locale.key] }
+      const pageTitle = shareTitle(pageData.title || site.title, pageData.titleTemplate ?? pageData.frontmatter.titleTemplate, site.title)
       pageData.description ||= pageSummary(join(siteConfig.srcDir, pageData.filePath))
-      const pageDescription = pageData.description || description
+      const pageDescription = pageData.description || site.description
+      const image = site.ogImage && { ...site.ogImage, src: hostname + site.ogImage.src }
+
+      // 同一页面在各语言中的版本（按文件是否存在判断）：互相加 hreflang 备用链接，x-default 指向中文版
+      const rest = pageData.relativePath.slice(locale.dir.length)
+      const alternates: Alternate[] = localeDirs
+        .filter((l) => existsSync(join(siteConfig.srcDir, l.dir + rest)))
+        .map((l) => ({ lang: l.lang, link: pagePath(l.dir + rest) }))
+      if (alternates.length > 1) pageData.frontmatter.alternates = alternates
       const pageKeywords = pageData.frontmatter.keywords ?? keywords
       const head: HeadConfig[] = (pageData.frontmatter.head ??= [])
       const keyOf = (attrs?: Record<string, string>) => attrs?.rel ?? attrs?.property ?? attrs?.name
@@ -175,18 +247,31 @@ export function defineSiteConfig(options: SiteOptions) {
         ['meta', { property: 'og:title', content: pageTitle }],
         ['meta', { property: 'og:description', content: pageDescription }],
         ['meta', { property: 'og:url', content: url }],
-        ['meta', { name: 'twitter:card', content: ogImage ? 'summary_large_image' : 'summary' }],
+        ['meta', { property: 'og:locale', content: uiText(locale.lang).ogLocale }],
+        ...(image
+          ? ([
+              ['meta', { property: 'og:image', content: image.src }],
+              ['meta', { property: 'og:image:width', content: String(image.width) }],
+              ['meta', { property: 'og:image:height', content: String(image.height) }],
+              ['meta', { property: 'og:image:alt', content: image.alt }],
+            ] satisfies HeadConfig[])
+          : []),
+        ['meta', { name: 'twitter:card', content: image ? 'summary_large_image' : 'summary' }],
         ['meta', { name: 'twitter:title', content: pageTitle }],
         ['meta', { name: 'twitter:description', content: pageDescription }],
         ...(pageKeywords ? ([['meta', { name: 'keywords', content: pageKeywords }]] satisfies HeadConfig[]) : []),
         ...blogTags,
       ]
       head.push(...tags.filter(([, attrs]) => !has(keyOf(attrs))))
+      if (alternates.length > 1) {
+        for (const alt of alternates) head.push(['link', { rel: 'alternate', hreflang: alt.lang, href: hostname + alt.link }])
+        head.push(['link', { rel: 'alternate', hreflang: 'x-default', href: hostname + alternates[0].link }])
+      }
       head.push([
         'script',
         { type: 'application/ld+json' },
         structuredData(
-          { hostname, title, description, image, app, sidebar, blog },
+          { hostname, title: site.title, description: site.description, lang: locale.lang, home: '/' + locale.dir, image: image?.src, app, sidebar, blog },
           { path, relativePath: pageData.relativePath, title: pageData.title || title, description: pageDescription, frontmatter: pageData.frontmatter },
         ),
       ])
@@ -236,49 +321,14 @@ export function defineSiteConfig(options: SiteOptions) {
             const html = await md.renderAsync(src, Object.assign(env, { [KEEP_POST_TITLE]: true }))
             return env.frontmatter?.search === false ? '' : html
           },
-          translations: {
-            button: { buttonText: '搜索', buttonAriaLabel: '搜索' },
-            modal: {
-              displayDetails: '显示详细列表',
-              resetButtonTitle: '清除',
-              backButtonTitle: '关闭搜索',
-              noResultsText: '没有找到相关结果',
-              footer: { selectText: '打开', navigateText: '切换', closeText: '关闭' },
-            },
-          },
+          translations: uiText(ROOT_LANG).search,
+          locales: Object.fromEntries(Object.entries(locales).map(([key, l]) => [key, { translations: uiText(l.lang).search }])),
         },
       },
 
-      footer: {
-        message: licenseUrl ? `<a href="${licenseUrl}" target="_blank" rel="noopener">软件许可协议</a>` : undefined,
-        copyright: `© 2018-${year} Spark Studio`,
-      },
-
-      editLink: {
-        pattern: `${REPO}/edit/main/${dir}/:path`,
-        text: '在 GitHub 上编辑此页',
-      },
-      lastUpdated: {
-        text: '最后更新于',
-        formatOptions: { dateStyle: 'medium' },
-      },
-      docFooter: { prev: '上一页', next: '下一页' },
-      outline: { level: [2, 3], label: '本页目录' },
-      notFound: {
-        title: '页面不存在',
-        quote: '地址可能输错了，或者页面已经移走',
-        linkLabel: '返回首页',
-        linkText: '返回首页',
-        code: '404',
-      },
-
-      langMenuLabel: '语言',
-      returnToTopLabel: '回到顶部',
-      sidebarMenuLabel: '菜单',
-      darkModeSwitchLabel: '外观',
-      lightModeSwitchTitle: '切换到浅色',
-      darkModeSwitchTitle: '切换到深色',
-      skipToContentLabel: '跳到正文',
+      ...localeTheme(uiText(ROOT_LANG)),
+      // 语言菜单切换到目标语言的首页：其他语言目前只有首页，按路径对应会进到不存在的页面
+      i18nRouting: false,
     },
   })
 }

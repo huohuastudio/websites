@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import type manifest from '../screenshots.json'
 import LsWindow from './LsWindow.vue'
-
-export interface LsPoint {
-  title: string
-  /** 说明，允许站内维护的 HTML（如链接） */
-  text: string
-}
+import type { LsPoint } from './text'
 
 // 功能版块：标题和说明、一张完整界面的截图、下方几条要点
 defineProps<{ title: string; lead: string; shot: keyof typeof manifest; alt: string; gray?: boolean; points: LsPoint[] }>()

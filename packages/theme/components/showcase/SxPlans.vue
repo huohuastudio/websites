@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useData } from 'vitepress'
+import { computed } from 'vue'
+import { uiText } from '../../i18n.ts'
+
 export interface SxAction {
   text: string
   link: string
@@ -31,13 +35,16 @@ defineProps<{
   plans: SxPlan[]
   rows?: SxPricingRow[]
 }>()
+
+const { lang } = useData()
+const text = computed(() => uiText(lang.value))
 </script>
 
 <template>
   <section id="pricing" class="sx-sec sx-alt">
     <div class="sx-wrap">
       <div class="sx-head">
-        <h2 class="sx-title">价格</h2>
+        <h2 class="sx-title">{{ text.pricing }}</h2>
         <p v-if="lead" class="sx-lead">{{ lead }}</p>
       </div>
       <div class="plans">
@@ -57,12 +64,12 @@ defineProps<{
         </div>
       </div>
       <details v-if="rows?.length" class="compare">
-        <summary>查看完整对比</summary>
+        <summary>{{ text.compare }}</summary>
         <div class="scroll">
           <table>
             <thead>
               <tr>
-                <th scope="col">功能</th>
+                <th scope="col">{{ text.feature }}</th>
                 <th v-for="plan in plans" :key="plan.name" scope="col">{{ plan.name }}</th>
               </tr>
             </thead>
@@ -70,7 +77,7 @@ defineProps<{
               <tr v-for="row in rows" :key="row.name">
                 <th scope="row">{{ row.name }}</th>
                 <td v-for="(value, i) in row.values" :key="i" :class="{ yes: value === true, no: value === false }">
-                  {{ value === true ? '有' : value === false ? '—' : value }}
+                  {{ value === true ? text.included : value === false ? '—' : value }}
                 </td>
               </tr>
             </tbody>
