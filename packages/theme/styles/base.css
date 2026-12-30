@@ -141,3 +141,9 @@ ul.VPDocOutlineItem .outline-link {
 html:not(:lang(zh)) .VPNavBarSearch {
   display: none;
 }
+
+/* X 的标识是撑满画布的方块字形，同尺寸下比 GitHub 的圆形标识显得大，缩小到视觉上一致 */
+.VPSocialLink[aria-label='x'] > span {
+  width: 1rem;
+  height: 1rem;
+}
