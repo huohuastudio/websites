@@ -55,7 +55,9 @@
 |---|---|
 | 等待执行、正在备份 | |
 | 成功 | |
-| 失败 | 有备份管理权限的管理员默认会收到"数据库备份失败"的通知，可以在通知设置中关闭 |
+| 失败 | 记录中显示失败原因，数据库导出失败时在原因下方显示导出程序的报错。有备份管理权限的管理员默认会收到"数据库备份失败"的通知，可以在通知设置中关闭 |
+
+导出程序的报错是原文，可能含有数据库主机、账号名和临时文件的路径，只对有备份管理权限的管理员显示。其中的数据库密码会替换为 `******`。
 
 程序无法确认备份文件是否完整写入时，记录另外标有「待核对」。这类备份不参与保留份数的清理，程序不会自动删除，请核对目标中的文件。
 
@@ -69,6 +71,7 @@
 | PostgreSQL 17 | 用 `pg_dump` 导出 SQL | 安装同版本的 PostgreSQL 客户端（含 `pg_dump`、`psql`） |
 
 - 程序不附带数据库的客户端。缺少时备份失败，不影响站点运行。运行环境检查中的「数据库导出程序」一项显示找到的程序和版本
+- MySQL 的站点除了同版本的 MySQL 客户端，也可以使用 MySQL 8.0 的客户端（如 Ubuntu 22.04、24.04 的 `mysql-client`）或 MariaDB 的客户端（如 Debian 12 的 `default-mysql-client`），程序按客户端的类型和版本选择导出参数。低于 5.7.11 的 MySQL 客户端和无法识别版本的客户端不能用于导出，运行环境检查会给出警告
 - 导出最长 6 小时，超时后终止并记为失败
 - 导出期间请不要升级或执行数据库迁移
 - MariaDB 优先使用 `mariadb-dump`，找不到时使用旧名 `mysqldump`。必须是 MariaDB 的客户端：Oracle MySQL 的 `mysqldump` 导出会失败，运行环境检查会给出警告。MariaDB 站点的备份记录中，数据库类型显示为 MySQL
@@ -102,6 +105,45 @@ cp /opt/lsky/.env "/backup/env-$TS"
 ```
 
 请不要在运行时直接复制 `database.sqlite` 文件，否则可能得到不完整的副本。
+
+## 手动备份 MySQL、MariaDB 和 PostgreSQL 站点 {#manual-sql}
+
+在线升级前不想使用自动备份，或备份目标不可用时，可以先用以下命令自行备份。命令按程序的导出参数整理，在运行程序的服务器上以 root 或服务账号执行。
+
+**MySQL**：`--defaults-file` 必须是第一个参数。
+
+```bash
+umask 077
+cat > /root/lsky-db.cnf <<'EOF'
+[client]
+host=127.0.0.1
+port=3306
+user=lsky
+password=数据库密码
+EOF
+mysqldump --defaults-file=/root/lsky-db.cnf --single-transaction --quick --skip-lock-tables \
+  --no-tablespaces --hex-blob --set-gtid-purged=OFF --max-allowed-packet=128M \
+  --default-character-set=utf8mb4 lsky > lsky-$(date +%Y%m%d%H%M%S).sql
+tail -n 1 lsky-*.sql   # 应为 -- Dump completed on …
+sha256sum lsky-*.sql
+```
+
+使用 MariaDB 的客户端（`mysqldump --version` 的输出含 `MariaDB`）时，去掉 `--set-gtid-purged=OFF`。MySQL 8.2 及以上的客户端可以在 `--defaults-file` 之后加 `--no-login-paths`。
+
+**PostgreSQL**：
+
+```bash
+umask 077
+echo '*:*:*:*:数据库密码' > /root/lsky-db.pgpass
+PGHOST=127.0.0.1 PGPORT=5432 PGUSER=lsky PGDATABASE=lsky PGPASSFILE=/root/lsky-db.pgpass \
+  pg_dump --no-password --format=plain --no-owner --no-acl > lsky-$(date +%Y%m%d%H%M%S).sql
+tail -n 3 lsky-*.sql   # 应含 -- PostgreSQL database dump complete
+sha256sum lsky-*.sql
+```
+
+密码中的 `:` 和 `\` 在 `.pgpass` 中写为 `\:`、`\\`。
+
+备份完成后删除凭证文件。恢复见[恢复](#restore-sql)，请恢复到新的空库。
 
 ## 恢复 {#restore}
 

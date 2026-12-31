@@ -105,7 +105,7 @@ const zh = {
     lead: '开放注册后，用户按角色组获得容量和上传限制，也可以购买套餐。自用的站点不开启注册和支付即可。',
     alt: '站点的公开定价页：两个会员套餐的年付价格，其中一个显示活动价和剩余时间',
     points: [
-      { title: '注册与安全', text: '邮箱或手机验证码注册，人机验证，两步验证和通行密钥，GitHub、Google 和彩虹聚合登录。' },
+      { title: '注册与安全', text: '邮箱或手机验证码注册，人机验证，两步验证和通行密钥，GitHub、Google、QQ、微信和彩虹聚合登录。' },
       { title: '角色组', text: '按角色组设定容量、单文件大小、每日上传数，以及可用的存储和分发域名。' },
       { title: '套餐与订阅', text: '会员套餐和容量包按时长定价。升级按剩余金额折算，支持首购价、活动价和免费试用。' },
       { title: '支付和优惠', text: '支付宝、微信支付、银联、易支付、Stripe、PayPal。优惠券、兑换码和邀请奖励，订单可以退款和打印收据。' },
@@ -248,7 +248,7 @@ const en: HomeText = {
     lead: 'With registration open, users get storage and upload limits from their user group and can buy plans. For a private site, leave registration and payments turned off.',
     alt: 'The site’s public pricing page: annual prices for two membership plans, one with a promotional price and the time remaining',
     points: [
-      { title: 'Registration and security', text: 'Sign-up with email or SMS verification codes, CAPTCHA, two-factor authentication and passkeys, and sign-in with GitHub, Google or Rainbow aggregated sign-in.' },
+      { title: 'Registration and security', text: 'Sign-up with email or SMS verification codes, CAPTCHA, two-factor authentication and passkeys, and sign-in with GitHub, Google, QQ, WeChat or Rainbow aggregated sign-in.' },
       { title: 'User groups', text: 'Each user group sets the storage quota, maximum file size and daily uploads, and which storages and delivery domains are available.' },
       { title: 'Plans and subscriptions', text: 'Membership plans and capacity packs are priced by duration. Upgrades are prorated by the remaining value, with first-purchase prices, promotional prices and free trials.' },
       { title: 'Payments and promotions', text: 'Alipay, WeChat Pay, UnionPay, Epay, Stripe and PayPal. Coupons, redemption codes and referral rewards. Orders can be refunded, and receipts can be printed.' },
